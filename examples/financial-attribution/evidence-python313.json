@@ -1,0 +1,305 @@
+{
+  "actual_full": [
+    [
+      "t1",
+      "east",
+      52
+    ],
+    [
+      "t1",
+      "west",
+      51
+    ],
+    [
+      "t2",
+      "east",
+      34
+    ],
+    [
+      "t2",
+      "north",
+      34
+    ],
+    [
+      "t2",
+      "west",
+      34
+    ],
+    [
+      "t3",
+      "east",
+      -3
+    ],
+    [
+      "t3",
+      "west",
+      -2
+    ]
+  ],
+  "actual_incremental": [
+    [
+      "t1",
+      "east",
+      52
+    ],
+    [
+      "t1",
+      "west",
+      51
+    ],
+    [
+      "t2",
+      "east",
+      34
+    ],
+    [
+      "t2",
+      "north",
+      34
+    ],
+    [
+      "t2",
+      "west",
+      34
+    ],
+    [
+      "t3",
+      "east",
+      -3
+    ],
+    [
+      "t3",
+      "west",
+      -2
+    ]
+  ],
+  "actual_initial": [
+    [
+      "t1",
+      "east",
+      51
+    ],
+    [
+      "t1",
+      "west",
+      50
+    ],
+    [
+      "t2",
+      "east",
+      34
+    ],
+    [
+      "t2",
+      "north",
+      33
+    ],
+    [
+      "t2",
+      "west",
+      33
+    ]
+  ],
+  "binding": {
+    "attribution.py": "c4c86c2c69fd84469077e8845cbb7b210fc440430083ae7166bb85c240c76fe8",
+    "case.py": "4ac756775f66026b2cb7b33116e5fa5d7eebdd5df1b781e54ccbbed66e704396",
+    "contract.json": "3d4edeb2fdf73c9c3522cc6bd34a124cbb61e02e88d3630f0f74ce6e34764276",
+    "cutoff": 7,
+    "events.json": "f22c3e5026ca8a783eab620835cdae59be5d4de90bcc95c19716f904b4def30d",
+    "expected.json": "c6c03d28a7f2b09a8357ae0f25359e615efd508375ae0893f688bea0b69963f7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.18",
+    "sqlite": "3.53.1",
+    "test_attribution.py": "a074bf84a08af7b9f6cf1cf3d314a8d8bf4b562e82aef9207e5d195f05ba7f50",
+    "test_case.py": "d12a1ec1e346beafd44d9f3df23902a5811897739a6fe2d3499ce763652805e7"
+  },
+  "case_id": "FIN-ATTR-CASE-1",
+  "environment": {
+    "command": "python3 examples/financial-attribution/case.py --output <new-evidence-path>",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.18",
+    "sqlite": "3.53.1"
+  },
+  "expected_final": [
+    [
+      "t1",
+      "east",
+      52
+    ],
+    [
+      "t1",
+      "west",
+      51
+    ],
+    [
+      "t2",
+      "east",
+      34
+    ],
+    [
+      "t2",
+      "north",
+      34
+    ],
+    [
+      "t2",
+      "west",
+      34
+    ],
+    [
+      "t3",
+      "east",
+      -3
+    ],
+    [
+      "t3",
+      "west",
+      -2
+    ]
+  ],
+  "expected_initial": [
+    [
+      "t1",
+      "east",
+      51
+    ],
+    [
+      "t1",
+      "west",
+      50
+    ],
+    [
+      "t2",
+      "east",
+      34
+    ],
+    [
+      "t2",
+      "north",
+      33
+    ],
+    [
+      "t2",
+      "west",
+      33
+    ]
+  ],
+  "recovery": {
+    "interruption": "before transaction commit",
+    "replay_idempotent": true,
+    "unchanged_after_reopen": true,
+    "unique_events": 7
+  },
+  "requirements": [
+    "FA1",
+    "FA2",
+    "FA3",
+    "DATA-INCR-001"
+  ],
+  "scenarios": {
+    "changed_contract": {
+      "changed_binding": {
+        "attribution.py": "c4c86c2c69fd84469077e8845cbb7b210fc440430083ae7166bb85c240c76fe8",
+        "case.py": "4ac756775f66026b2cb7b33116e5fa5d7eebdd5df1b781e54ccbbed66e704396",
+        "contract.json": "dac2cfe0dd538a4f16c725c388bf6dbc84c00c958aa8a3af47e372fe2ea7ea42",
+        "cutoff": 7,
+        "events.json": "f22c3e5026ca8a783eab620835cdae59be5d4de90bcc95c19716f904b4def30d",
+        "expected.json": "c6c03d28a7f2b09a8357ae0f25359e615efd508375ae0893f688bea0b69963f7",
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "python": "3.13.18",
+        "sqlite": "3.53.1",
+        "test_attribution.py": "a074bf84a08af7b9f6cf1cf3d314a8d8bf4b562e82aef9207e5d195f05ba7f50",
+        "test_case.py": "d12a1ec1e346beafd44d9f3df23902a5811897739a6fe2d3499ce763652805e7"
+      },
+      "decision": "hold",
+      "fresh": false,
+      "requirement_status": "unsatisfied"
+    },
+    "changed_input": {
+      "changed_binding": {
+        "attribution.py": "c4c86c2c69fd84469077e8845cbb7b210fc440430083ae7166bb85c240c76fe8",
+        "case.py": "4ac756775f66026b2cb7b33116e5fa5d7eebdd5df1b781e54ccbbed66e704396",
+        "contract.json": "3d4edeb2fdf73c9c3522cc6bd34a124cbb61e02e88d3630f0f74ce6e34764276",
+        "cutoff": 7,
+        "events.json": "4764ca35e219794fd0fae9ce113c0430352ead4ce21a3687755d3a8591dea123",
+        "expected.json": "c6c03d28a7f2b09a8357ae0f25359e615efd508375ae0893f688bea0b69963f7",
+        "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+        "python": "3.13.18",
+        "sqlite": "3.53.1",
+        "test_attribution.py": "a074bf84a08af7b9f6cf1cf3d314a8d8bf4b562e82aef9207e5d195f05ba7f50",
+        "test_case.py": "d12a1ec1e346beafd44d9f3df23902a5811897739a6fe2d3499ce763652805e7"
+      },
+      "decision": "hold",
+      "fresh": false,
+      "requirement_status": "unsatisfied"
+    },
+    "faulty_prior": {
+      "actual": [
+        [
+          "t1",
+          "east",
+          51
+        ],
+        [
+          "t1",
+          "west",
+          52
+        ],
+        [
+          "t2",
+          "east",
+          34
+        ],
+        [
+          "t2",
+          "north",
+          34
+        ],
+        [
+          "t2",
+          "west",
+          34
+        ],
+        [
+          "t3",
+          "east",
+          -3
+        ],
+        [
+          "t3",
+          "west",
+          -2
+        ]
+      ],
+      "checks": {
+        "incremental_equals_full": "fail",
+        "independent_expected_final": "fail",
+        "independent_expected_initial": "pass",
+        "interrupted_recovery": "pass"
+      },
+      "decision": "hold",
+      "requirement_status": "unsatisfied",
+      "same_count_and_sum": true
+    },
+    "required_check_inconclusive": {
+      "checks": {
+        "incremental_equals_full": "inconclusive",
+        "independent_expected_final": "pass",
+        "independent_expected_initial": "pass",
+        "interrupted_recovery": "pass"
+      },
+      "decision": "hold",
+      "requirement_status": "unsatisfied"
+    },
+    "valid_fixed": {
+      "checks": {
+        "incremental_equals_full": "pass",
+        "independent_expected_final": "pass",
+        "independent_expected_initial": "pass",
+        "interrupted_recovery": "pass"
+      },
+      "decision": "proceed",
+      "requirement_status": "satisfied"
+    }
+  }
+}

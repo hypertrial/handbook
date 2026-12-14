@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "scientific-point-in-time-v1",
+  "cases": [
+    {
+      "name": "healthy",
+      "snapshot": {"observations": [
+        {"id": "a", "day": "2025-01-01", "available": "2024-12-31", "value": 2.0},
+        {"id": "b", "day": "2025-01-02", "available": "2025-01-01", "value": 4.0},
+        {"id": "c", "day": "2025-01-03", "available": "2025-01-02", "value": 6.0},
+        {"id": "d", "day": "2025-01-04", "available": "2025-01-03", "value": 8.0}
+      ]},
+      "expected": {"status": "pass", "train_mean": 3.0, "test_mean": 7.0}
+    },
+    {
+      "name": "leakage",
+      "snapshot": {"observations": [
+        {"id": "a", "day": "2025-01-01", "available": "2024-12-31", "value": 2.0},
+        {"id": "b", "day": "2025-01-03", "available": "2025-01-04", "value": 7.0}
+      ]},
+      "expected": {"status": "fail", "reason": "leakage, cutoff, or nonfinite value"}
+    },
+    {
+      "name": "empty-held-out",
+      "snapshot": {"observations": [
+        {"id": "a", "day": "2025-01-01", "available": "2024-12-31", "value": 2.0}
+      ]},
+      "expected": {"status": "inconclusive", "reason": "empty train or test split"}
+    }
+  ],
+  "protocol": {"train_end": "2025-01-02", "test_start": "2025-01-03", "cutoff": "2025-01-04", "expected_train_mean": 3.0, "expected_test_mean": 7.0, "tolerance": 1e-12}
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a queue job</title>
+  <style>
+    body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+    label { display: block; font-weight: 600; }
+    input, button { box-sizing: border-box; font: inherit; padding: .4rem .6rem; }
+    input { max-width: 100%; }
+    button { display: block; margin-top: 1rem; }
+    :focus-visible { outline: 3px solid #005ea2; outline-offset: 3px; }
+    [role="alert"] { color: #a30000; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Add a queue job</h1>
+    <form novalidate>
+      <label for="job">Job name</label>
+      <input id="job" name="job" required>
+      <p id="job-error" role="alert" hidden></p>
+      <button type="submit">Add job</button>
+    </form>
+    <p role="status" id="status"></p>
+  </main>
+  <script>
+    const form = document.querySelector("form");
+    const job = document.getElementById("job");
+    const error = document.getElementById("job-error");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = job.value.trim();
+      if (!name) {
+        status.textContent = "";
+        error.hidden = false;
+        error.textContent = "Enter a job name.";
+        job.setAttribute("aria-invalid", "true");
+        job.setAttribute("aria-describedby", error.id);
+        job.focus();
+        return;
+      }
+      error.hidden = true;
+      error.textContent = "";
+      job.removeAttribute("aria-invalid");
+      job.removeAttribute("aria-describedby");
+      status.textContent = `Added ${name} to the queue.`;
+    });
+  </script>
+</body>
+</html>

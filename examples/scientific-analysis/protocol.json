@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "train_end": "2025-01-02",
+  "test_start": "2025-01-03",
+  "cutoff": "2025-01-04",
+  "expected_train_mean": 3.0,
+  "expected_test_mean": 7.0,
+  "tolerance": 1e-12
+}

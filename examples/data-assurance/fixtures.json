@@ -1,0 +1,13 @@
+{
+  "events": [
+    {"version": 1, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+    {"version": 2, "event_id": "e3", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:03Z", "source_region": "east"},
+    {"version": 2, "event_id": "e2", "job_id": "j2", "event_type": "submitted", "timestamp": "2026-01-01T00:00:02Z"},
+    {"version": 1, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"}
+  ],
+  "malformed": {"version": 1, "event_id": "bad", "job_id": "j3", "event_type": "submitted", "timestamp": "invalid"},
+  "conflict": {"version": 2, "event_id": "e2", "job_id": "j9", "event_type": "submitted", "timestamp": "2026-01-01T00:00:02Z"},
+  "stable_first": ["east", "east", "west", "west"],
+  "stable_second": ["west", "east", "west", "east"],
+  "shifted": ["east", "east", "east", "east"]
+}

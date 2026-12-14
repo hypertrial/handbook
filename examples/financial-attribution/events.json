@@ -1,0 +1,13 @@
+{
+  "dataset_id": "financial-events-v1",
+  "events": [
+    {"event_id":"e1","transaction_id":"t1","version":1,"event_time":1,"arrival_time":1,"operation":"upsert","amount_cents":100,"weights":{"east":1,"west":1}},
+    {"event_id":"e1","transaction_id":"t1","version":1,"event_time":1,"arrival_time":1,"operation":"upsert","amount_cents":100,"weights":{"east":1,"west":1}},
+    {"event_id":"e2","transaction_id":"t2","version":1,"event_time":2,"arrival_time":2,"operation":"upsert","amount_cents":100,"weights":{"east":1,"north":1,"west":1}},
+    {"event_id":"e3","transaction_id":"t1","version":2,"event_time":3,"arrival_time":3,"operation":"upsert","amount_cents":101,"weights":{"east":1,"west":1}},
+    {"event_id":"e4","transaction_id":"t2","version":2,"event_time":4,"arrival_time":4,"operation":"delete"},
+    {"event_id":"e5","transaction_id":"t3","version":1,"event_time":1,"arrival_time":5,"operation":"upsert","amount_cents":-5,"weights":{"east":1,"west":1}},
+    {"event_id":"e6","transaction_id":"t1","version":3,"event_time":3,"arrival_time":6,"operation":"upsert","amount_cents":103,"weights":{"east":1,"west":1}},
+    {"event_id":"e7","transaction_id":"t2","version":3,"event_time":2,"arrival_time":7,"operation":"upsert","amount_cents":102,"weights":{"east":1,"north":1,"west":1}}
+  ]
+}

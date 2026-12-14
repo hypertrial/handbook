@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "observations": [
+    {"id": "a", "day": "2025-01-01", "available": "2024-12-31", "value": 2.0},
+    {"id": "b", "day": "2025-01-02", "available": "2025-01-01", "value": 4.0},
+    {"id": "c", "day": "2025-01-03", "available": "2025-01-02", "value": 6.0},
+    {"id": "d", "day": "2025-01-04", "available": "2025-01-03", "value": 8.0}
+  ]
+}

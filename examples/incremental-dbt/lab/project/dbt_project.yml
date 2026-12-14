@@ -1,0 +1,9 @@
+name: assurance_example
+version: 1.0.0
+config-version: 2
+profile: assurance_example
+model-paths: [models]
+seed-paths: [seeds]
+models:
+  assurance_example:
+    +schema: main

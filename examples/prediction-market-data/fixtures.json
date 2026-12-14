@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "required_partitions": ["2025-01-01", "2025-01-02"],
+  "partitions": {
+    "2025-01-01": [{"id": "m1", "resolution": "yes", "available_at": "2025-01-02T10:00:00Z"}],
+    "2025-01-02": [{"id": "m2", "resolution": "no", "available_at": "2025-01-03T10:00:00Z"}]
+  },
+  "cutoff": "2025-01-03T12:00:00Z",
+  "expected": {"m1": "yes", "m2": "no"}
+}

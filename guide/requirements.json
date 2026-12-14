@@ -1,0 +1,2044 @@
+{
+  "schema_version": 1,
+  "notion_baseline": "2026-11-29T17:25:17.687Z",
+  "requirements": [
+    {
+      "id": "CH01-R01",
+      "chapter": "guide/chapters/01-software-assurance-principles.md",
+      "level": "MUST",
+      "behavior": "State the property, artifact revision, evidence method, assumptions and bounds for every claim.",
+      "applicability": "This chapter guides assurance owners evaluating confidence in a software decision. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance owner",
+      "evidence": [
+        "guide/chapters/01-software-assurance-principles.md#verification",
+        "guide/chapters/01-software-assurance-principles.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH01-R02",
+      "chapter": "guide/chapters/01-software-assurance-principles.md",
+      "level": "MUST",
+      "behavior": "Distinguish specification validation from conformance evidence in the decision record.",
+      "applicability": "This chapter guides assurance owners evaluating confidence in a software decision. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance owner",
+      "evidence": [
+        "guide/chapters/01-software-assurance-principles.md#verification",
+        "guide/chapters/01-software-assurance-principles.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH02-R01",
+      "chapter": "guide/chapters/02-assurance-operating-model.md",
+      "level": "MUST",
+      "behavior": "Assign an accountable owner and acceptance criterion to every requirement before implementation.",
+      "applicability": "This chapter guides teams coordinating assurance from specification to retirement. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Decision owner",
+      "evidence": [
+        "guide/chapters/02-assurance-operating-model.md#verification",
+        "guide/chapters/02-assurance-operating-model.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH02-R02",
+      "chapter": "guide/chapters/02-assurance-operating-model.md",
+      "level": "MUST",
+      "behavior": "Record decision, evidence, unresolved risks and reopening triggers for each lifecycle transition.",
+      "applicability": "This chapter guides teams coordinating assurance from specification to retirement. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Decision owner",
+      "evidence": [
+        "guide/chapters/02-assurance-operating-model.md#verification",
+        "guide/chapters/02-assurance-operating-model.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH02-R04",
+      "chapter": "guide/chapters/02-assurance-operating-model.md",
+      "level": "MUST",
+      "behavior": "Maintain a versioned [assurance case](../../templates/assurance-case.md), proportionate to risk, for every material claim. Record its stable ID, scope, acceptance criteria and applicable requirement IDs. Include the argument for evidence relevance and sufficiency, attributable evidence, assumptions, counterevidence and uncertainty, and an accountable decision with residual risks and reopening triggers. A passing check is a result requiring an argument, not an automatic acceptance of the claim.",
+      "applicability": "This chapter guides teams coordinating assurance from specification to retirement. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Decision owner",
+      "evidence": [
+        "guide/chapters/02-assurance-operating-model.md#verification",
+        "guide/chapters/02-assurance-operating-model.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH02-R05",
+      "chapter": "guide/chapters/02-assurance-operating-model.md",
+      "level": "MUST",
+      "behavior": "Distinguish a check result (`pass`, `fail`, `error`, `inconclusive`, `not run`), a requirement status (`satisfied`, `unsatisfied`, `not applicable` with a scope-based reason), and an operational decision (`proceed`, `hold`, `reject`). Failed, errored, missing, inconclusive or unimplemented required checks keep the automated gate failing and the applicable requirement unsatisfied.",
+      "applicability": "This chapter guides teams coordinating assurance from specification to retirement. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Decision owner",
+      "evidence": [
+        "guide/chapters/02-assurance-operating-model.md#verification",
+        "guide/chapters/02-assurance-operating-model.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH02-R06",
+      "chapter": "guide/chapters/02-assurance-operating-model.md",
+      "level": "MUST",
+      "behavior": "Refer an unresolved requirement to the accountable decision owner. An authorized owner may approve a bounded action for a waivable requirement with a [waiver](../../templates/waiver.md) recording the requirement, reason, scope, residual risk, compensating controls, authority, expiry and reopening trigger. The underlying result remains unchanged and the requirement remains unsatisfied. Non-waivable controls block the action. Agents cannot approve exceptions to their own work.",
+      "applicability": "This chapter guides teams coordinating assurance from specification to retirement. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Decision owner",
+      "evidence": [
+        "guide/chapters/02-assurance-operating-model.md#verification",
+        "guide/chapters/02-assurance-operating-model.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH03-R01",
+      "chapter": "guide/chapters/03-risk-and-assurance-levels.md",
+      "level": "MUST",
+      "behavior": "Record failure consequences, affected populations, likelihood basis and uncertainties for each material risk.",
+      "applicability": "This chapter guides owners selecting assurance effort for impacts and uncertainties. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Risk owner",
+      "evidence": [
+        "guide/chapters/03-risk-and-assurance-levels.md#verification",
+        "guide/chapters/03-risk-and-assurance-levels.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH03-R02",
+      "chapter": "guide/chapters/03-risk-and-assurance-levels.md",
+      "level": "MUST",
+      "behavior": "Define required independence, methods and gates for each project assurance level before evaluation.",
+      "applicability": "This chapter guides owners selecting assurance effort for impacts and uncertainties. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Risk owner",
+      "evidence": [
+        "guide/chapters/03-risk-and-assurance-levels.md#verification",
+        "guide/chapters/03-risk-and-assurance-levels.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH03-R04",
+      "chapter": "guide/chapters/03-risk-and-assurance-levels.md",
+      "level": "MUST",
+      "behavior": "Record the repository owner, system boundary, profile, applicable requirement IDs and justified scope exclusions before material work. Select a profile using consequences, exposure, reversibility, sensitive data, complexity, dependency reach and uncertainty.",
+      "applicability": "This chapter guides owners selecting assurance effort for impacts and uncertainties. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Risk owner",
+      "evidence": [
+        "guide/chapters/03-risk-and-assurance-levels.md#verification",
+        "guide/chapters/03-risk-and-assurance-levels.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH04-R01",
+      "chapter": "guide/chapters/04-humanagent-collaboration.md",
+      "level": "MUST",
+      "behavior": "Record delegated actions, prohibited actions, authorized scope and escalation conditions.",
+      "applicability": "This chapter guides humans delegating generation or verification to automated agents. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Delegating owner",
+      "evidence": [
+        "guide/chapters/04-humanagent-collaboration.md#verification",
+        "guide/chapters/04-humanagent-collaboration.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH04-R02",
+      "chapter": "guide/chapters/04-humanagent-collaboration.md",
+      "level": "MUST",
+      "behavior": "Prevent an agent from approving its own exceptions or weakening an approved requirement.",
+      "applicability": "This chapter guides humans delegating generation or verification to automated agents. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Delegating owner",
+      "evidence": [
+        "guide/chapters/04-humanagent-collaboration.md#verification",
+        "guide/chapters/04-humanagent-collaboration.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH05-R01",
+      "chapter": "guide/chapters/05-repository-structure.md",
+      "level": "MUST",
+      "behavior": "Provide a root README and agent instructions that locate the project contract and validation entry points.",
+      "applicability": "This chapter guides maintainers making repositories discoverable and reproducible. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Repository maintainer",
+      "evidence": [
+        "guide/chapters/05-repository-structure.md#verification",
+        "guide/chapters/05-repository-structure.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH05-R02",
+      "chapter": "guide/chapters/05-repository-structure.md",
+      "level": "MUST",
+      "behavior": "Keep code, tests, configurations and generated outputs identifiable and retain stable routes to published material.",
+      "applicability": "This chapter guides maintainers making repositories discoverable and reproducible. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Repository maintainer",
+      "evidence": [
+        "guide/chapters/05-repository-structure.md#verification",
+        "guide/chapters/05-repository-structure.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH06-R01",
+      "chapter": "guide/chapters/06-repository-interface.md",
+      "level": "SHOULD",
+      "behavior": "Provide a root Makefile exposing the applicable core targets and document applicability and justified exceptions.",
+      "applicability": "This chapter guides maintainers exposing a consistent interface to contributors and automation. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Build maintainer",
+      "evidence": [
+        "guide/chapters/06-repository-interface.md#verification",
+        "guide/chapters/06-repository-interface.md#worked-example"
+      ],
+      "gate": "Apply by default. Record the scope-based rationale and authority for a deviation.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH06-R02",
+      "chapter": "guide/chapters/06-repository-interface.md",
+      "level": "MUST",
+      "behavior": "Return nonzero for failed, unavailable or inconclusive required checks and explicitly report optional skips.",
+      "applicability": "This chapter guides maintainers exposing a consistent interface to contributors and automation. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Build maintainer",
+      "evidence": [
+        "guide/chapters/06-repository-interface.md#verification",
+        "guide/chapters/06-repository-interface.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH07-R01",
+      "chapter": "guide/chapters/07-documentation-and-knowledge.md",
+      "level": "MUST",
+      "behavior": "Maintain a canonical topic page and link versioned decisions, contracts and reproducible instructions.",
+      "applicability": "This chapter guides authors preserving decisions and instructions for people and agents. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Documentation owner",
+      "evidence": [
+        "guide/chapters/07-documentation-and-knowledge.md#verification",
+        "guide/chapters/07-documentation-and-knowledge.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH07-R02",
+      "chapter": "guide/chapters/07-documentation-and-knowledge.md",
+      "level": "MUST",
+      "behavior": "Identify document owners and reopen guidance when cited requirements or tool behavior change.",
+      "applicability": "This chapter guides authors preserving decisions and instructions for people and agents. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Documentation owner",
+      "evidence": [
+        "guide/chapters/07-documentation-and-knowledge.md#verification",
+        "guide/chapters/07-documentation-and-knowledge.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH08-R01",
+      "chapter": "guide/chapters/08-development-environments.md",
+      "level": "MUST",
+      "behavior": "Document platform, shell, toolchain versions, setup commands and required external services.",
+      "applicability": "This chapter guides teams reproducing builds and evidence across supported environments. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Environment owner",
+      "evidence": [
+        "guide/chapters/08-development-environments.md#verification",
+        "guide/chapters/08-development-environments.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH08-R02",
+      "chapter": "guide/chapters/08-development-environments.md",
+      "level": "MUST",
+      "behavior": "Separate generated files and credentials from tracked source and record any environment-dependent assumptions.",
+      "applicability": "This chapter guides teams reproducing builds and evidence across supported environments. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Environment owner",
+      "evidence": [
+        "guide/chapters/08-development-environments.md#verification",
+        "guide/chapters/08-development-environments.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH09-R01",
+      "chapter": "guide/chapters/09-version-control.md",
+      "level": "MUST",
+      "behavior": "Identify the exact revision under review and retain prior evidence with its original revision.",
+      "applicability": "This chapter guides maintainers relating source changes and evidence to a revision. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Repository maintainer",
+      "evidence": [
+        "guide/chapters/09-version-control.md#verification",
+        "guide/chapters/09-version-control.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH09-R02",
+      "chapter": "guide/chapters/09-version-control.md",
+      "level": "MUST",
+      "behavior": "Review changes to contracts, code, dependencies and checks for evidence invalidation.",
+      "applicability": "This chapter guides maintainers relating source changes and evidence to a revision. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Repository maintainer",
+      "evidence": [
+        "guide/chapters/09-version-control.md#verification",
+        "guide/chapters/09-version-control.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH10-R01",
+      "chapter": "guide/chapters/10-requirements-engineering.md",
+      "level": "MUST",
+      "behavior": "Give each requirement a stable identifier, owner, observable outcome and acceptance criterion.",
+      "applicability": "This chapter guides stakeholders specifying intended use and acceptance. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Product owner",
+      "evidence": [
+        "guide/chapters/10-requirements-engineering.md#verification",
+        "guide/chapters/10-requirements-engineering.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH10-R02",
+      "chapter": "guide/chapters/10-requirements-engineering.md",
+      "level": "MUST",
+      "behavior": "Validate assumptions and representative scenarios with affected stakeholders before approval.",
+      "applicability": "This chapter guides stakeholders specifying intended use and acceptance. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Product owner",
+      "evidence": [
+        "guide/chapters/10-requirements-engineering.md#verification",
+        "guide/chapters/10-requirements-engineering.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH11-R01",
+      "chapter": "guide/chapters/11-contracts-and-invariants.md",
+      "level": "MUST",
+      "behavior": "Specify preconditions, postconditions, state invariants and failure behavior at relevant boundaries.",
+      "applicability": "This chapter guides designers specifying caller obligations and state properties. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Contract owner",
+      "evidence": [
+        "guide/chapters/11-contracts-and-invariants.md#verification",
+        "guide/chapters/11-contracts-and-invariants.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH11-R02",
+      "chapter": "guide/chapters/11-contracts-and-invariants.md",
+      "level": "MUST",
+      "behavior": "Identify evidence for each caller obligation and retain assumptions that remain unverified.",
+      "applicability": "This chapter guides designers specifying caller obligations and state properties. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Contract owner",
+      "evidence": [
+        "guide/chapters/11-contracts-and-invariants.md#verification",
+        "guide/chapters/11-contracts-and-invariants.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH12-R01",
+      "chapter": "guide/chapters/12-architecture-and-system-design.md",
+      "level": "MUST",
+      "behavior": "Record component boundaries, data flows, trust boundaries, dependencies and ownership.",
+      "applicability": "This chapter guides engineers relating system structure to quality requirements. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Architecture owner",
+      "evidence": [
+        "guide/chapters/12-architecture-and-system-design.md#verification",
+        "guide/chapters/12-architecture-and-system-design.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH12-R02",
+      "chapter": "guide/chapters/12-architecture-and-system-design.md",
+      "level": "MUST",
+      "behavior": "Trace each material architecture decision to a measurable quality requirement and tradeoff.",
+      "applicability": "This chapter guides engineers relating system structure to quality requirements. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Architecture owner",
+      "evidence": [
+        "guide/chapters/12-architecture-and-system-design.md#verification",
+        "guide/chapters/12-architecture-and-system-design.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH13-R01",
+      "chapter": "guide/chapters/13-failure-and-threat-modelling.md",
+      "level": "MUST",
+      "behavior": "Record assets, actors, entry points, failure modes and assumptions for the stated system boundary.",
+      "applicability": "This chapter guides teams identifying failure paths and adversarial actions. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Risk owner",
+      "evidence": [
+        "guide/chapters/13-failure-and-threat-modelling.md#verification",
+        "guide/chapters/13-failure-and-threat-modelling.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH13-R02",
+      "chapter": "guide/chapters/13-failure-and-threat-modelling.md",
+      "level": "MUST",
+      "behavior": "Assign each material scenario a control, owner and verification or explicit unresolved risk.",
+      "applicability": "This chapter guides teams identifying failure paths and adversarial actions. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Risk owner",
+      "evidence": [
+        "guide/chapters/13-failure-and-threat-modelling.md#verification",
+        "guide/chapters/13-failure-and-threat-modelling.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH14-R01",
+      "chapter": "guide/chapters/14-implementation-standards.md",
+      "level": "MUST",
+      "behavior": "Trace material code changes to requirements and preserve specified error behavior and caller obligations.",
+      "applicability": "This chapter guides implementers making changes that preserve approved behavior. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Implementation owner",
+      "evidence": [
+        "guide/chapters/14-implementation-standards.md#verification",
+        "guide/chapters/14-implementation-standards.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH14-R02",
+      "chapter": "guide/chapters/14-implementation-standards.md",
+      "level": "MUST",
+      "behavior": "Review dependency, resource, concurrency and input-handling changes according to their risk.",
+      "applicability": "This chapter guides implementers making changes that preserve approved behavior. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Implementation owner",
+      "evidence": [
+        "guide/chapters/14-implementation-standards.md#verification",
+        "guide/chapters/14-implementation-standards.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH15-R01",
+      "chapter": "guide/chapters/15-verification-planning.md",
+      "level": "MUST",
+      "behavior": "Create a versioned plan mapping each property to an oracle, method, bounds and required independence.",
+      "applicability": "This chapter guides assurance leads choosing evidence before execution. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Verification lead",
+      "evidence": [
+        "guide/chapters/15-verification-planning.md#verification",
+        "guide/chapters/15-verification-planning.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH15-R02",
+      "chapter": "guide/chapters/15-verification-planning.md",
+      "level": "MUST",
+      "behavior": "Record premises, coverage limits and acceptance thresholds before observing results.",
+      "applicability": "This chapter guides assurance leads choosing evidence before execution. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Verification lead",
+      "evidence": [
+        "guide/chapters/15-verification-planning.md#verification",
+        "guide/chapters/15-verification-planning.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH16-R01",
+      "chapter": "guide/chapters/16-software-testing.md",
+      "level": "MUST",
+      "behavior": "Associate each test with a property, input domain, oracle and expected outcome.",
+      "applicability": "This chapter guides engineers checking observed behavior against a concrete oracle. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Test owner",
+      "evidence": [
+        "guide/chapters/16-software-testing.md#verification",
+        "guide/chapters/16-software-testing.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH16-R02",
+      "chapter": "guide/chapters/16-software-testing.md",
+      "level": "MUST",
+      "behavior": "Exercise representative boundaries, failure behavior and known-bad controls where applicable.",
+      "applicability": "This chapter guides engineers checking observed behavior against a concrete oracle. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Test owner",
+      "evidence": [
+        "guide/chapters/16-software-testing.md#verification",
+        "guide/chapters/16-software-testing.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH17-R01",
+      "chapter": "guide/chapters/17-static-and-dynamic-analysis.md",
+      "level": "MUST",
+      "behavior": "Record analyzer version, configuration, property class, exclusions and findings.",
+      "applicability": "This chapter guides teams checking code under analyzer models and runtime instrumentation. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Analysis owner",
+      "evidence": [
+        "guide/chapters/17-static-and-dynamic-analysis.md#verification",
+        "guide/chapters/17-static-and-dynamic-analysis.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH17-R02",
+      "chapter": "guide/chapters/17-static-and-dynamic-analysis.md",
+      "level": "MUST",
+      "behavior": "Triage relevant reports and distinguish instrumented executions from properties of all executions.",
+      "applicability": "This chapter guides teams checking code under analyzer models and runtime instrumentation. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Analysis owner",
+      "evidence": [
+        "guide/chapters/17-static-and-dynamic-analysis.md#verification",
+        "guide/chapters/17-static-and-dynamic-analysis.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH18-R01",
+      "chapter": "guide/chapters/18-formal-verification.md",
+      "level": "MUST",
+      "behavior": "State the formula or theorem, assumptions, trusted base and relation between model and implementation.",
+      "applicability": "This chapter guides engineers using mathematical models, solvers or proof assistants. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Formal verification lead",
+      "evidence": [
+        "guide/chapters/18-formal-verification.md#verification",
+        "guide/chapters/18-formal-verification.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH18-R02",
+      "chapter": "guide/chapters/18-formal-verification.md",
+      "level": "MUST",
+      "behavior": "Record solver outcome and bounds separately and keep unknown or timeout obligations open.",
+      "applicability": "This chapter guides engineers using mathematical models, solvers or proof assistants. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Formal verification lead",
+      "evidence": [
+        "guide/chapters/18-formal-verification.md#verification",
+        "guide/chapters/18-formal-verification.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH19-R01",
+      "chapter": "guide/chapters/19-independent-review.md",
+      "level": "MUST",
+      "behavior": "Identify reviewer, independence, qualifications, artifact revision, criteria and findings.",
+      "applicability": "This chapter guides decision owners requesting an assessment separate from authorship. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance lead",
+      "evidence": [
+        "guide/chapters/19-independent-review.md#verification",
+        "guide/chapters/19-independent-review.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH19-R02",
+      "chapter": "guide/chapters/19-independent-review.md",
+      "level": "MUST",
+      "behavior": "Have an independent reviewer assess material fixes and record unresolved disagreements.",
+      "applicability": "This chapter guides decision owners requesting an assessment separate from authorship. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance lead",
+      "evidence": [
+        "guide/chapters/19-independent-review.md#verification",
+        "guide/chapters/19-independent-review.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH19-R03",
+      "chapter": "guide/chapters/19-independent-review.md",
+      "level": "SHOULD",
+      "behavior": "Independently review material risks and record the reviewer, criteria, findings and disposition. Document an exception and its authority when this default does not apply.",
+      "applicability": "This chapter guides decision owners requesting an assessment separate from authorship. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance lead",
+      "evidence": [
+        "guide/chapters/19-independent-review.md#verification",
+        "guide/chapters/19-independent-review.md#worked-example"
+      ],
+      "gate": "Apply by default. Record the scope-based rationale and authority for a deviation.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH20-R01",
+      "chapter": "guide/chapters/20-evidence-management.md",
+      "level": "MUST",
+      "behavior": "Bind evidence to its property, artifact and contract revisions, environment, method, assumptions, bounds and outcome.",
+      "applicability": "This chapter guides teams collecting and maintaining auditable assurance records. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Evidence custodian",
+      "evidence": [
+        "guide/chapters/20-evidence-management.md#verification",
+        "guide/chapters/20-evidence-management.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH20-R02",
+      "chapter": "guide/chapters/20-evidence-management.md",
+      "level": "MUST",
+      "behavior": "Mark evidence invalid and bar its reuse when its provenance no longer matches the artifact, contract, dependency, data, environment, method or assumptions. Reopen affected claims and decisions as required by [CH27-R04](27-continuous-assurance.md#reassessment-triggers).",
+      "applicability": "This chapter guides teams collecting and maintaining auditable assurance records. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Evidence custodian",
+      "evidence": [
+        "guide/chapters/20-evidence-management.md#verification",
+        "guide/chapters/20-evidence-management.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH20-R04",
+      "chapter": "guide/chapters/20-evidence-management.md",
+      "level": "MUST",
+      "behavior": "Retain attributable evidence identifying requirement IDs, exact artifact revision, contract and data versions, environment, method and configuration, expected and actual results, limitations and artifact location. Record retention owner and duration, including any applicable restrictions. Protect retained evidence from unauthorized alteration and preserve earlier outcomes when superseded.",
+      "applicability": "This chapter guides teams collecting and maintaining auditable assurance records. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Evidence custodian",
+      "evidence": [
+        "guide/chapters/20-evidence-management.md#verification",
+        "guide/chapters/20-evidence-management.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH20-R05",
+      "chapter": "guide/chapters/20-evidence-management.md",
+      "level": "MUST",
+      "behavior": "Reuse evidence only when its provenance and validity match the artifact revision, contracts, input versions, configuration and relevant tool versions and no [invalidation trigger](27-continuous-assurance.md) has fired. Otherwise rerun the affected checks. Evidence provenance describes production of an artifact; its relevance and sufficiency for a claim require the argument in [chapter 02](02-assurance-operating-model.md).",
+      "applicability": "This chapter guides teams collecting and maintaining auditable assurance records. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Evidence custodian",
+      "evidence": [
+        "guide/chapters/20-evidence-management.md#verification",
+        "guide/chapters/20-evidence-management.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH21-R01",
+      "chapter": "guide/chapters/21-continuous-integration.md",
+      "level": "MUST",
+      "behavior": "Run required shared checks against the candidate revision and fail required missing or inconclusive checks.",
+      "applicability": "This chapter guides maintainers automating repeatable gates. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "CI owner",
+      "evidence": [
+        "guide/chapters/21-continuous-integration.md#verification",
+        "guide/chapters/21-continuous-integration.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH21-R02",
+      "chapter": "guide/chapters/21-continuous-integration.md",
+      "level": "MUST",
+      "behavior": "Document CI-only prerequisites and make selection of affected specialist checks conservative.",
+      "applicability": "This chapter guides maintainers automating repeatable gates. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "CI owner",
+      "evidence": [
+        "guide/chapters/21-continuous-integration.md#verification",
+        "guide/chapters/21-continuous-integration.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH22-R01",
+      "chapter": "guide/chapters/22-agentic-verification-systems.md",
+      "level": "MUST",
+      "behavior": "Bind approved specifications and evidence to the candidate revision and reject stale or unsupported evidence.",
+      "applicability": "This chapter guides builders of systems that delegate verification or actions to agents. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Agent policy owner",
+      "evidence": [
+        "guide/chapters/22-agentic-verification-systems.md#verification",
+        "guide/chapters/22-agentic-verification-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH22-R02",
+      "chapter": "guide/chapters/22-agentic-verification-systems.md",
+      "level": "MUST",
+      "behavior": "Enforce the authority and approved-contract rules in [chapter 04](04-humanagent-collaboration.md#requirements) when agent-produced verification is evaluated or acts on evidence.",
+      "applicability": "This chapter guides builders of systems that delegate verification or actions to agents. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Agent policy owner",
+      "evidence": [
+        "guide/chapters/22-agentic-verification-systems.md#verification",
+        "guide/chapters/22-agentic-verification-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH23-R01",
+      "chapter": "guide/chapters/23-release-assurance.md",
+      "level": "MUST",
+      "behavior": "Identify candidate revision, required gates, decision owner, residual risks and reopening triggers.",
+      "applicability": "This chapter guides release owners deciding whether evidence supports a candidate. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Release owner",
+      "evidence": [
+        "guide/chapters/23-release-assurance.md#verification",
+        "guide/chapters/23-release-assurance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH23-R02",
+      "chapter": "guide/chapters/23-release-assurance.md",
+      "level": "MUST",
+      "behavior": "Keep the automated gate failing when a required check fails, is missing, errors or is inconclusive, and refer the operational decision to its authorized owner.",
+      "applicability": "This chapter guides release owners deciding whether evidence supports a candidate. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Release owner",
+      "evidence": [
+        "guide/chapters/23-release-assurance.md#verification",
+        "guide/chapters/23-release-assurance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH24-R01",
+      "chapter": "guide/chapters/24-deployment-and-rollback.md",
+      "level": "MUST",
+      "behavior": "Declare deployment scope, health criteria, rollback trigger and responsible owner before rollout.",
+      "applicability": "This chapter guides operators changing running systems while preserving recovery options. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Deployment owner",
+      "evidence": [
+        "guide/chapters/24-deployment-and-rollback.md#verification",
+        "guide/chapters/24-deployment-and-rollback.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH24-R02",
+      "chapter": "guide/chapters/24-deployment-and-rollback.md",
+      "level": "MUST",
+      "behavior": "Establish whether rollback can read and preserve current persisted data before executing it.",
+      "applicability": "This chapter guides operators changing running systems while preserving recovery options. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Deployment owner",
+      "evidence": [
+        "guide/chapters/24-deployment-and-rollback.md#verification",
+        "guide/chapters/24-deployment-and-rollback.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH25-R01",
+      "chapter": "guide/chapters/25-observability.md",
+      "level": "MUST",
+      "behavior": "Define each signal, source, aggregation window, threshold and accountable responder.",
+      "applicability": "This chapter guides operators interpreting production signals against service claims. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Service owner",
+      "evidence": [
+        "guide/chapters/25-observability.md#verification",
+        "guide/chapters/25-observability.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH25-R02",
+      "chapter": "guide/chapters/25-observability.md",
+      "level": "MUST",
+      "behavior": "Record monitoring blind spots and link alerts to a diagnosis and response path.",
+      "applicability": "This chapter guides operators interpreting production signals against service claims. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Service owner",
+      "evidence": [
+        "guide/chapters/25-observability.md#verification",
+        "guide/chapters/25-observability.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH26-R01",
+      "chapter": "guide/chapters/26-incident-management.md",
+      "level": "MUST",
+      "behavior": "Record incident timeline, affected scope, decisions, evidence and communication owner.",
+      "applicability": "This chapter guides responders containing failures and retaining learning. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Incident owner",
+      "evidence": [
+        "guide/chapters/26-incident-management.md#verification",
+        "guide/chapters/26-incident-management.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH26-R02",
+      "chapter": "guide/chapters/26-incident-management.md",
+      "level": "MUST",
+      "behavior": "Track corrective actions to owners and verify their effectiveness before closing them.",
+      "applicability": "This chapter guides responders containing failures and retaining learning. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Incident owner",
+      "evidence": [
+        "guide/chapters/26-incident-management.md#verification",
+        "guide/chapters/26-incident-management.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH27-R01",
+      "chapter": "guide/chapters/27-continuous-assurance.md",
+      "level": "MUST",
+      "behavior": "Identify dependencies and triggers that invalidate each release or assurance decision.",
+      "applicability": "This chapter guides owners maintaining claims as software and its environment change. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Claim owner",
+      "evidence": [
+        "guide/chapters/27-continuous-assurance.md#verification",
+        "guide/chapters/27-continuous-assurance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH27-R02",
+      "chapter": "guide/chapters/27-continuous-assurance.md",
+      "level": "MUST",
+      "behavior": "Monitor relevant changes and repeat or replace affected evidence before restoring the claim.",
+      "applicability": "This chapter guides owners maintaining claims as software and its environment change. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Claim owner",
+      "evidence": [
+        "guide/chapters/27-continuous-assurance.md#verification",
+        "guide/chapters/27-continuous-assurance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH27-R04",
+      "chapter": "guide/chapters/27-continuous-assurance.md",
+      "level": "MUST",
+      "behavior": "Reopen affected claims and decisions when requirements, code, data, dependencies, verification methods, environments or assumptions change. Record the impacted scope, invalidated evidence, owner and replacement evidence. Continue a bounded action only under the [decision and exception rules](02-assurance-operating-model.md).",
+      "applicability": "This chapter guides owners maintaining claims as software and its environment change. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Claim owner",
+      "evidence": [
+        "guide/chapters/27-continuous-assurance.md#verification",
+        "guide/chapters/27-continuous-assurance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH28-R01",
+      "chapter": "guide/chapters/28-software-retirement.md",
+      "level": "MUST",
+      "behavior": "Define migration, access revocation, retention, deletion and recovery obligations at each affected boundary.",
+      "applicability": "This chapter guides owners removing a service or data store. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Retirement owner",
+      "evidence": [
+        "guide/chapters/28-software-retirement.md#verification",
+        "guide/chapters/28-software-retirement.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH28-R02",
+      "chapter": "guide/chapters/28-software-retirement.md",
+      "level": "MUST",
+      "behavior": "Verify scoped deletion and record authorized retained copies and their expiry.",
+      "applicability": "This chapter guides owners removing a service or data store. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Retirement owner",
+      "evidence": [
+        "guide/chapters/28-software-retirement.md#verification",
+        "guide/chapters/28-software-retirement.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH29-R01",
+      "chapter": "guide/chapters/29-data-architecture.md",
+      "level": "MUST",
+      "behavior": "Document source systems, dataset grain, keys, ownership, transformations and downstream consumers.",
+      "applicability": "This chapter guides data owners defining sources, state and trust boundaries. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Data architect",
+      "evidence": [
+        "guide/chapters/29-data-architecture.md#verification",
+        "guide/chapters/29-data-architecture.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH29-R02",
+      "chapter": "guide/chapters/29-data-architecture.md",
+      "level": "MUST",
+      "behavior": "Identify consistency, retention, authorization and recovery assumptions at each storage boundary.",
+      "applicability": "This chapter guides data owners defining sources, state and trust boundaries. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Data architect",
+      "evidence": [
+        "guide/chapters/29-data-architecture.md#verification",
+        "guide/chapters/29-data-architecture.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH30-R01",
+      "chapter": "guide/chapters/30-data-contracts-and-schemas.md",
+      "level": "MUST",
+      "behavior": "Specify grain, keys, fields, types, units, null meaning, time semantics and supported schema versions.",
+      "applicability": "This chapter guides producers and consumers agreeing on meaning and compatibility. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Dataset owner",
+      "evidence": [
+        "guide/chapters/30-data-contracts-and-schemas.md#verification",
+        "guide/chapters/30-data-contracts-and-schemas.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH30-R02",
+      "chapter": "guide/chapters/30-data-contracts-and-schemas.md",
+      "level": "MUST",
+      "behavior": "Check compatibility against named producers and consumers before accepting schema changes.",
+      "applicability": "This chapter guides producers and consumers agreeing on meaning and compatibility. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Dataset owner",
+      "evidence": [
+        "guide/chapters/30-data-contracts-and-schemas.md#verification",
+        "guide/chapters/30-data-contracts-and-schemas.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH31-R01",
+      "chapter": "guide/chapters/31-data-ingestion.md",
+      "level": "MUST",
+      "behavior": "Declare source scope, cursor or window, identity, delivery assumptions and quarantine behavior.",
+      "applicability": "This chapter guides teams importing records from external sources. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Ingestion owner",
+      "evidence": [
+        "guide/chapters/31-data-ingestion.md#verification",
+        "guide/chapters/31-data-ingestion.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH31-R02",
+      "chapter": "guide/chapters/31-data-ingestion.md",
+      "level": "MUST",
+      "behavior": "Check source-to-ingest completeness and duplicate handling against independently captured source evidence.",
+      "applicability": "This chapter guides teams importing records from external sources. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Ingestion owner",
+      "evidence": [
+        "guide/chapters/31-data-ingestion.md#verification",
+        "guide/chapters/31-data-ingestion.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH32-R01",
+      "chapter": "guide/chapters/32-data-transformation.md",
+      "level": "MUST",
+      "behavior": "Specify transformation semantics, source versions, grain, units and null behavior.",
+      "applicability": "This chapter guides teams deriving output data from approved inputs. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Transformation owner",
+      "evidence": [
+        "guide/chapters/32-data-transformation.md#verification",
+        "guide/chapters/32-data-transformation.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH32-R02",
+      "chapter": "guide/chapters/32-data-transformation.md",
+      "level": "MUST",
+      "behavior": "Check identity and value invariants, determinism and invalid-input behavior within the declared domain.",
+      "applicability": "This chapter guides teams deriving output data from approved inputs. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Transformation owner",
+      "evidence": [
+        "guide/chapters/32-data-transformation.md#verification",
+        "guide/chapters/32-data-transformation.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH33-R01",
+      "chapter": "guide/chapters/33-analytics-engineering.md",
+      "level": "MUST",
+      "behavior": "Define model grain, dimensions, measures, owners and acceptable freshness.",
+      "applicability": "This chapter guides teams publishing analytical models for specific uses. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Model owner",
+      "evidence": [
+        "guide/chapters/33-analytics-engineering.md#verification",
+        "guide/chapters/33-analytics-engineering.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH33-R02",
+      "chapter": "guide/chapters/33-analytics-engineering.md",
+      "level": "MUST",
+      "behavior": "Test join cardinality, filtering, null treatment and aggregations against a declared reference.",
+      "applicability": "This chapter guides teams publishing analytical models for specific uses. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Model owner",
+      "evidence": [
+        "guide/chapters/33-analytics-engineering.md#verification",
+        "guide/chapters/33-analytics-engineering.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "DATA-INCR-001",
+      "chapter": "guide/chapters/33-analytics-engineering.md",
+      "level": "MUST",
+      "behavior": "Where a dataset or model is maintained incrementally, incremental results match a full rebuild using the same versioned inputs, cutoff and temporal policy. Declare keys, ordering, null semantics, numerical tolerances and allowed differences in the comparator. Exercise inserts, updates, deletes, duplicates, late arrivals, corrections and interrupted execution against independently expected business results. A mismatch, missing check or inconclusive evidence leaves the requirement unsatisfied. Changes to the transformation, source contract, input version, temporal policy, comparator or relevant execution environment reopen the claim. Finite fixture evidence supports only the exercised cases unless a wider argument is justified. Assign an owner and link retained evidence in the adopting repository's [requirement register](../adoption.md#requirement-register).",
+      "applicability": "A dataset or model is maintained incrementally.",
+      "owner": "Model owner",
+      "evidence": [
+        "guide/chapters/33-analytics-engineering.md#verification",
+        "examples/incremental-dbt/report.md",
+        "examples/financial-attribution/report.md"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Changes to the transformation, source contract, input version, temporal policy, comparator, or relevant execution environment."
+    },
+    {
+      "id": "CH34-R01",
+      "chapter": "guide/chapters/34-metrics-and-semantic-layers.md",
+      "level": "MUST",
+      "behavior": "Version each metric definition including population, numerator, denominator, units, time zone and exclusions.",
+      "applicability": "This chapter guides owners defining shared business measures. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Metric owner",
+      "evidence": [
+        "guide/chapters/34-metrics-and-semantic-layers.md#verification",
+        "guide/chapters/34-metrics-and-semantic-layers.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH34-R02",
+      "chapter": "guide/chapters/34-metrics-and-semantic-layers.md",
+      "level": "MUST",
+      "behavior": "Check aggregation and comparison rules using independently calculated cases and explicit tolerances.",
+      "applicability": "This chapter guides owners defining shared business measures. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Metric owner",
+      "evidence": [
+        "guide/chapters/34-metrics-and-semantic-layers.md#verification",
+        "guide/chapters/34-metrics-and-semantic-layers.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH35-R01",
+      "chapter": "guide/chapters/35-data-pipeline-orchestration.md",
+      "level": "MUST",
+      "behavior": "Record task dependencies, idempotency keys, retry policy, state transitions and recovery owner.",
+      "applicability": "This chapter guides operators scheduling dependent data tasks. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Pipeline owner",
+      "evidence": [
+        "guide/chapters/35-data-pipeline-orchestration.md#verification",
+        "guide/chapters/35-data-pipeline-orchestration.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH35-R02",
+      "chapter": "guide/chapters/35-data-pipeline-orchestration.md",
+      "level": "MUST",
+      "behavior": "Exercise interrupted runs, duplicate triggers and partial failure against an independently stated final-state oracle.",
+      "applicability": "This chapter guides operators scheduling dependent data tasks. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Pipeline owner",
+      "evidence": [
+        "guide/chapters/35-data-pipeline-orchestration.md#verification",
+        "guide/chapters/35-data-pipeline-orchestration.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH36-R01",
+      "chapter": "guide/chapters/36-data-verification-and-reconciliation.md",
+      "level": "MUST",
+      "behavior": "Compare identities and material content with an authoritative snapshot under a declared window and normalization rule.",
+      "applicability": "This chapter guides data stewards deciding whether a dataset meets its contract. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Reconciliation owner",
+      "evidence": [
+        "guide/chapters/36-data-verification-and-reconciliation.md#verification",
+        "guide/chapters/36-data-verification-and-reconciliation.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH36-R02",
+      "chapter": "guide/chapters/36-data-verification-and-reconciliation.md",
+      "level": "MUST",
+      "behavior": "Report missing, extra, changed and quarantined records separately with an owner and decision.",
+      "applicability": "This chapter guides data stewards deciding whether a dataset meets its contract. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Reconciliation owner",
+      "evidence": [
+        "guide/chapters/36-data-verification-and-reconciliation.md#verification",
+        "guide/chapters/36-data-verification-and-reconciliation.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH37-R01",
+      "chapter": "guide/chapters/37-data-storage-and-evolution.md",
+      "level": "MUST",
+      "behavior": "Specify snapshot, transactional, schema and partition assumptions for the store and deployed readers.",
+      "applicability": "This chapter guides maintainers evolving persistent stores. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Storage owner",
+      "evidence": [
+        "guide/chapters/37-data-storage-and-evolution.md#verification",
+        "guide/chapters/37-data-storage-and-evolution.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH37-R02",
+      "chapter": "guide/chapters/37-data-storage-and-evolution.md",
+      "level": "MUST",
+      "behavior": "Test migrations and restore using actual data representations within an explicit recovery point.",
+      "applicability": "This chapter guides maintainers evolving persistent stores. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Storage owner",
+      "evidence": [
+        "guide/chapters/37-data-storage-and-evolution.md#verification",
+        "guide/chapters/37-data-storage-and-evolution.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH38-R01",
+      "chapter": "guide/chapters/38-query-engines-and-optimizers.md",
+      "level": "MUST",
+      "behavior": "State the query semantics, input types, duplicates, nulls, numeric assumptions and ordering guarantees.",
+      "applicability": "This chapter guides engineers verifying query transformations and cross-engine behavior. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Query engine owner",
+      "evidence": [
+        "guide/chapters/38-query-engines-and-optimizers.md#verification",
+        "guide/chapters/38-query-engines-and-optimizers.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH38-R02",
+      "chapter": "guide/chapters/38-query-engines-and-optimizers.md",
+      "level": "MUST",
+      "behavior": "Compare rewritten queries against an independent oracle and report engine versions and observed domain.",
+      "applicability": "This chapter guides engineers verifying query transformations and cross-engine behavior. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Query engine owner",
+      "evidence": [
+        "guide/chapters/38-query-engines-and-optimizers.md#verification",
+        "guide/chapters/38-query-engines-and-optimizers.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH39-R01",
+      "chapter": "guide/chapters/39-open-standards-and-interoperability.md",
+      "level": "MUST",
+      "behavior": "Name the standard edition, supported feature subset and any implementation-specific behavior.",
+      "applicability": "This chapter guides teams exchanging data across formats, engines and catalogs. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Interoperability owner",
+      "evidence": [
+        "guide/chapters/39-open-standards-and-interoperability.md#verification",
+        "guide/chapters/39-open-standards-and-interoperability.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH39-R02",
+      "chapter": "guide/chapters/39-open-standards-and-interoperability.md",
+      "level": "MUST",
+      "behavior": "Exercise writer-reader combinations and schema evolution using recorded fixtures and versions.",
+      "applicability": "This chapter guides teams exchanging data across formats, engines and catalogs. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Interoperability owner",
+      "evidence": [
+        "guide/chapters/39-open-standards-and-interoperability.md#verification",
+        "guide/chapters/39-open-standards-and-interoperability.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH40-R01",
+      "chapter": "guide/chapters/40-streaming-and-event-processing.md",
+      "level": "MUST",
+      "behavior": "Define event time, processing time, lateness, watermarks, ordering, delivery and replay semantics.",
+      "applicability": "This chapter guides teams processing ordered or late event streams. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Stream owner",
+      "evidence": [
+        "guide/chapters/40-streaming-and-event-processing.md#verification",
+        "guide/chapters/40-streaming-and-event-processing.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH40-R02",
+      "chapter": "guide/chapters/40-streaming-and-event-processing.md",
+      "level": "MUST",
+      "behavior": "Test duplicate delivery, late events and restart behavior at the declared system boundary.",
+      "applicability": "This chapter guides teams processing ordered or late event streams. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Stream owner",
+      "evidence": [
+        "guide/chapters/40-streaming-and-event-processing.md#verification",
+        "guide/chapters/40-streaming-and-event-processing.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH41-R01",
+      "chapter": "guide/chapters/41-data-lineage-and-provenance.md",
+      "level": "MUST",
+      "behavior": "Record dataset versions, source identities, transformation revisions and run identifiers for each published output.",
+      "applicability": "This chapter guides owners tracking datasets and transformations used in decisions. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Lineage owner",
+      "evidence": [
+        "guide/chapters/41-data-lineage-and-provenance.md#verification",
+        "guide/chapters/41-data-lineage-and-provenance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH41-R02",
+      "chapter": "guide/chapters/41-data-lineage-and-provenance.md",
+      "level": "MUST",
+      "behavior": "Check that lineage refers to actual consumed inputs and captures relevant partitions and corrections.",
+      "applicability": "This chapter guides owners tracking datasets and transformations used in decisions. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Lineage owner",
+      "evidence": [
+        "guide/chapters/41-data-lineage-and-provenance.md#verification",
+        "guide/chapters/41-data-lineage-and-provenance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH42-R01",
+      "chapter": "guide/chapters/42-data-observability.md",
+      "level": "MUST",
+      "behavior": "Define freshness, completeness and distribution signals with populations, windows and investigation thresholds.",
+      "applicability": "This chapter guides data teams detecting quality and freshness changes. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Data operations owner",
+      "evidence": [
+        "guide/chapters/42-data-observability.md#verification",
+        "guide/chapters/42-data-observability.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH42-R02",
+      "chapter": "guide/chapters/42-data-observability.md",
+      "level": "MUST",
+      "behavior": "Separate missing telemetry from healthy data and record owners for alerts and remediation.",
+      "applicability": "This chapter guides data teams detecting quality and freshness changes. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Data operations owner",
+      "evidence": [
+        "guide/chapters/42-data-observability.md#verification",
+        "guide/chapters/42-data-observability.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH43-R01",
+      "chapter": "guide/chapters/43-data-governance.md",
+      "level": "MUST",
+      "behavior": "Document classification, approved use, owner, access rules, retention and deletion obligations.",
+      "applicability": "This chapter guides stewards controlling data use and lifecycle. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Data governance owner",
+      "evidence": [
+        "guide/chapters/43-data-governance.md#verification",
+        "guide/chapters/43-data-governance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH43-R02",
+      "chapter": "guide/chapters/43-data-governance.md",
+      "level": "MUST",
+      "behavior": "Review authorization and retention exceptions against actual consumers and persisted copies.",
+      "applicability": "This chapter guides stewards controlling data use and lifecycle. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Data governance owner",
+      "evidence": [
+        "guide/chapters/43-data-governance.md#verification",
+        "guide/chapters/43-data-governance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH44-R01",
+      "chapter": "guide/chapters/44-numerical-and-mathematical-computation.md",
+      "level": "MUST",
+      "behavior": "Specify equations, input domains, units, boundary conditions, precision and acceptance tolerances.",
+      "applicability": "This chapter guides engineers implementing numerical methods. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Numerical method owner",
+      "evidence": [
+        "guide/chapters/44-numerical-and-mathematical-computation.md#verification",
+        "guide/chapters/44-numerical-and-mathematical-computation.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH44-R02",
+      "chapter": "guide/chapters/44-numerical-and-mathematical-computation.md",
+      "level": "MUST",
+      "behavior": "Compare results to analytic or higher-precision references and investigate stability and convergence.",
+      "applicability": "This chapter guides engineers implementing numerical methods. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Numerical method owner",
+      "evidence": [
+        "guide/chapters/44-numerical-and-mathematical-computation.md#verification",
+        "guide/chapters/44-numerical-and-mathematical-computation.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH45-R01",
+      "chapter": "guide/chapters/45-statistical-and-quantitative-research.md",
+      "level": "MUST",
+      "behavior": "Predefine populations, evaluation protocol, splits, outcome measures and uncertainty reporting.",
+      "applicability": "This chapter guides researchers evaluating statistical and predictive claims. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Research lead",
+      "evidence": [
+        "guide/chapters/45-statistical-and-quantitative-research.md#verification",
+        "guide/chapters/45-statistical-and-quantitative-research.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH45-R02",
+      "chapter": "guide/chapters/45-statistical-and-quantitative-research.md",
+      "level": "MUST",
+      "behavior": "Test leakage and look-ahead bias and distinguish statistical significance from practical conclusions.",
+      "applicability": "This chapter guides researchers evaluating statistical and predictive claims. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Research lead",
+      "evidence": [
+        "guide/chapters/45-statistical-and-quantitative-research.md#verification",
+        "guide/chapters/45-statistical-and-quantitative-research.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH46-R01",
+      "chapter": "guide/chapters/46-scientific-computing.md",
+      "level": "MUST",
+      "behavior": "Separate implementation correctness, model validity and inference in the analysis record.",
+      "applicability": "This chapter guides researchers linking computational results to scientific conclusions. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Scientific method owner",
+      "evidence": [
+        "guide/chapters/46-scientific-computing.md#verification",
+        "guide/chapters/46-scientific-computing.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH46-R02",
+      "chapter": "guide/chapters/46-scientific-computing.md",
+      "level": "MUST",
+      "behavior": "Record calibration, parameters, seeds, environment, tolerances, sensitivity and reproducible input artifacts.",
+      "applicability": "This chapter guides researchers linking computational results to scientific conclusions. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Scientific method owner",
+      "evidence": [
+        "guide/chapters/46-scientific-computing.md#verification",
+        "guide/chapters/46-scientific-computing.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH47-R01",
+      "chapter": "guide/chapters/47-security-and-privacy.md",
+      "level": "MUST",
+      "behavior": "Define threat actors, assets, authorization boundaries and privacy properties for the stated deployment.",
+      "applicability": "This chapter guides teams assessing access, misuse and personal data exposure. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Security and privacy owner",
+      "evidence": [
+        "guide/chapters/47-security-and-privacy.md#verification",
+        "guide/chapters/47-security-and-privacy.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH47-R02",
+      "chapter": "guide/chapters/47-security-and-privacy.md",
+      "level": "MUST",
+      "behavior": "Exercise allowed and denied operations and record what identity, enforcement and audit components remain trusted.",
+      "applicability": "This chapter guides teams assessing access, misuse and personal data exposure. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Security and privacy owner",
+      "evidence": [
+        "guide/chapters/47-security-and-privacy.md#verification",
+        "guide/chapters/47-security-and-privacy.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH48-R01",
+      "chapter": "guide/chapters/48-software-supply-chain.md",
+      "level": "MUST",
+      "behavior": "Inventory release components and verify required integrity, provenance and vulnerability evidence for each applicable component.",
+      "applicability": "This chapter guides release teams assessing inputs and provenance. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Supply-chain owner",
+      "evidence": [
+        "guide/chapters/48-software-supply-chain.md#verification",
+        "guide/chapters/48-software-supply-chain.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH48-R02",
+      "chapter": "guide/chapters/48-software-supply-chain.md",
+      "level": "MUST",
+      "behavior": "Keep the automated gate failing when a required component or provenance record is missing or incompatible and refer the decision to the authorized owner under chapter 02.",
+      "applicability": "This chapter guides release teams assessing inputs and provenance. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Supply-chain owner",
+      "evidence": [
+        "guide/chapters/48-software-supply-chain.md#verification",
+        "guide/chapters/48-software-supply-chain.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH49-R01",
+      "chapter": "guide/chapters/49-distributed-and-concurrent-systems.md",
+      "level": "MUST",
+      "behavior": "Name the concurrency property, memory and failure model, fairness assumptions and observable boundary.",
+      "applicability": "This chapter guides teams reasoning about overlapping operations and failures. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Distributed system owner",
+      "evidence": [
+        "guide/chapters/49-distributed-and-concurrent-systems.md#verification",
+        "guide/chapters/49-distributed-and-concurrent-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH49-R02",
+      "chapter": "guide/chapters/49-distributed-and-concurrent-systems.md",
+      "level": "MUST",
+      "behavior": "Distinguish observed histories, bounded model checks and unbounded proofs and identify their relationship to the implementation.",
+      "applicability": "This chapter guides teams reasoning about overlapping operations and failures. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Distributed system owner",
+      "evidence": [
+        "guide/chapters/49-distributed-and-concurrent-systems.md#verification",
+        "guide/chapters/49-distributed-and-concurrent-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH50-R01",
+      "chapter": "guide/chapters/50-reliability-and-performance.md",
+      "level": "MUST",
+      "behavior": "Specify service objectives, workload distributions, failure modes and measurement boundaries.",
+      "applicability": "This chapter guides owners establishing recovery and workload behavior. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Reliability owner",
+      "evidence": [
+        "guide/chapters/50-reliability-and-performance.md#verification",
+        "guide/chapters/50-reliability-and-performance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH50-R02",
+      "chapter": "guide/chapters/50-reliability-and-performance.md",
+      "level": "MUST",
+      "behavior": "Exercise recovery and quantify performance under representative configurations with uncertainty and resource constraints.",
+      "applicability": "This chapter guides owners establishing recovery and workload behavior. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Reliability owner",
+      "evidence": [
+        "guide/chapters/50-reliability-and-performance.md#verification",
+        "guide/chapters/50-reliability-and-performance.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH51-R01",
+      "chapter": "guide/chapters/51-ai-and-ml-systems.md",
+      "level": "MUST",
+      "behavior": "Define intended use, populations, data provenance, model version, evaluation metrics and decision thresholds.",
+      "applicability": "This chapter guides owners evaluating model behavior and operational controls. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "AI product owner",
+      "evidence": [
+        "guide/chapters/51-ai-and-ml-systems.md#verification",
+        "guide/chapters/51-ai-and-ml-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH51-R02",
+      "chapter": "guide/chapters/51-ai-and-ml-systems.md",
+      "level": "MUST",
+      "behavior": "Evaluate subgroup behavior and distribution changes and document uncertainty and deployment assumptions.",
+      "applicability": "This chapter guides owners evaluating model behavior and operational controls. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "AI product owner",
+      "evidence": [
+        "guide/chapters/51-ai-and-ml-systems.md#verification",
+        "guide/chapters/51-ai-and-ml-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH52-R01",
+      "chapter": "guide/chapters/52-safety-critical-systems.md",
+      "level": "MUST",
+      "behavior": "Trace hazards to safety constraints, architecture, controls, evidence and accountable authority.",
+      "applicability": "This chapter guides engineers developing software that controls hazards. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Safety owner",
+      "evidence": [
+        "guide/chapters/52-safety-critical-systems.md#verification",
+        "guide/chapters/52-safety-critical-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH52-R02",
+      "chapter": "guide/chapters/52-safety-critical-systems.md",
+      "level": "MUST",
+      "behavior": "Record timing, environmental, hardware and independence assumptions and test control failure paths.",
+      "applicability": "This chapter guides engineers developing software that controls hazards. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Safety owner",
+      "evidence": [
+        "guide/chapters/52-safety-critical-systems.md#verification",
+        "guide/chapters/52-safety-critical-systems.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH53-R01",
+      "chapter": "guide/chapters/53-usability-and-accessibility.md",
+      "level": "MUST",
+      "behavior": "Specify users, tasks, contexts and applicable accessibility criteria for the intended interface.",
+      "applicability": "This chapter guides teams assessing whether people can complete important tasks. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Accessibility owner",
+      "evidence": [
+        "guide/chapters/53-usability-and-accessibility.md#verification",
+        "guide/chapters/53-usability-and-accessibility.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH53-R02",
+      "chapter": "guide/chapters/53-usability-and-accessibility.md",
+      "level": "MUST",
+      "behavior": "Exercise keyboard operation, semantics and feedback and record browser and assistive technology boundaries.",
+      "applicability": "This chapter guides teams assessing whether people can complete important tasks. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Accessibility owner",
+      "evidence": [
+        "guide/chapters/53-usability-and-accessibility.md#verification",
+        "guide/chapters/53-usability-and-accessibility.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH54-R01",
+      "chapter": "guide/chapters/54-standard-templates.md",
+      "level": "MUST",
+      "behavior": "Use a versioned record identifying artifact, owner, scope, assumptions and acceptance decision.",
+      "applicability": "This chapter guides contributors recording repeatable project decisions and evidence. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance method owner",
+      "evidence": [
+        "guide/chapters/54-standard-templates.md#verification",
+        "guide/chapters/54-standard-templates.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH54-R02",
+      "chapter": "guide/chapters/54-standard-templates.md",
+      "level": "MUST",
+      "behavior": "Keep missing information explicit and trace each claim to its evidence and open obligations.",
+      "applicability": "This chapter guides contributors recording repeatable project decisions and evidence. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance method owner",
+      "evidence": [
+        "guide/chapters/54-standard-templates.md#verification",
+        "guide/chapters/54-standard-templates.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH55-R01",
+      "chapter": "guide/chapters/55-reference-repositories.md",
+      "level": "MUST",
+      "behavior": "Document the repository purpose, setup, test entry points, contract and evidence locations for each reference.",
+      "applicability": "This chapter guides teams adopting and assessing a representative project layout. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Reference repository owner",
+      "evidence": [
+        "guide/chapters/55-reference-repositories.md#verification",
+        "guide/chapters/55-reference-repositories.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH55-R02",
+      "chapter": "guide/chapters/55-reference-repositories.md",
+      "level": "MUST",
+      "behavior": "Identify which features and claims the repository actually demonstrates and preserve reproducible revisions.",
+      "applicability": "This chapter guides teams adopting and assessing a representative project layout. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Reference repository owner",
+      "evidence": [
+        "guide/chapters/55-reference-repositories.md#verification",
+        "guide/chapters/55-reference-repositories.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH56-R01",
+      "chapter": "guide/chapters/56-worked-assurance-cases.md",
+      "level": "MUST",
+      "behavior": "Link each claim to a stated property, evidence, assumptions, counterevidence and decision owner.",
+      "applicability": "This chapter guides decision owners assembling evidence and reasoning. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Case owner",
+      "evidence": [
+        "guide/chapters/56-worked-assurance-cases.md#verification",
+        "guide/chapters/56-worked-assurance-cases.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH56-R02",
+      "chapter": "guide/chapters/56-worked-assurance-cases.md",
+      "level": "MUST",
+      "behavior": "Record failing and inconclusive outcomes independently and identify what evidence would change the decision.",
+      "applicability": "This chapter guides decision owners assembling evidence and reasoning. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Case owner",
+      "evidence": [
+        "guide/chapters/56-worked-assurance-cases.md#verification",
+        "guide/chapters/56-worked-assurance-cases.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH57-R01",
+      "chapter": "guide/chapters/57-assurance-anti-patterns.md",
+      "level": "MUST",
+      "behavior": "Identify any unsupported generalization, vacuous check, stale evidence or concealed exception before acceptance.",
+      "applicability": "This chapter guides reviewers identifying recurring weaknesses in claims and evidence. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance lead",
+      "evidence": [
+        "guide/chapters/57-assurance-anti-patterns.md#verification",
+        "guide/chapters/57-assurance-anti-patterns.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH57-R02",
+      "chapter": "guide/chapters/57-assurance-anti-patterns.md",
+      "level": "MUST",
+      "behavior": "Record the consequence, counterexample and corrective evidence for each material anti-pattern.",
+      "applicability": "This chapter guides reviewers identifying recurring weaknesses in claims and evidence. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assurance lead",
+      "evidence": [
+        "guide/chapters/57-assurance-anti-patterns.md#verification",
+        "guide/chapters/57-assurance-anti-patterns.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH58-R01",
+      "chapter": "guide/chapters/58-repository-assessment.md",
+      "level": "MUST",
+      "behavior": "Assess each applicable requirement against the named revision and record the requirement status, check results, linked waivers and decision separately under chapter 02.",
+      "applicability": "This chapter guides maintainers evaluating a repository against the handbook. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assessment owner",
+      "evidence": [
+        "guide/chapters/58-repository-assessment.md#verification",
+        "guide/chapters/58-repository-assessment.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    },
+    {
+      "id": "CH58-R02",
+      "chapter": "guide/chapters/58-repository-assessment.md",
+      "level": "MUST",
+      "behavior": "Assign an owner, remediation and review trigger to each unresolved required obligation.",
+      "applicability": "This chapter guides maintainers evaluating a repository against the handbook. Apply its requirements to the declared artifact and intended use. The owner records the applicability of each requirement and the rationale for any exception.",
+      "owner": "Assessment owner",
+      "evidence": [
+        "guide/chapters/58-repository-assessment.md#verification",
+        "guide/chapters/58-repository-assessment.md#worked-example"
+      ],
+      "gate": "An applicable unmet requirement is unsatisfied. Required automated evidence keeps its original result and blocks the automated gate when it fails or is unavailable.",
+      "invalidation": "Reassess when the artifact, scope, requirements, verification method, or assumptions supporting this claim change."
+    }
+  ],
+  "references": [
+    {
+      "id": "CH01-R03",
+      "chapter": "guide/chapters/01-software-assurance-principles.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH02-R03",
+      "chapter": "guide/chapters/02-assurance-operating-model.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH03-R03",
+      "chapter": "guide/chapters/03-risk-and-assurance-levels.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH04-R03",
+      "chapter": "guide/chapters/04-humanagent-collaboration.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH05-R03",
+      "chapter": "guide/chapters/05-repository-structure.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH06-R03",
+      "chapter": "guide/chapters/06-repository-interface.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH07-R03",
+      "chapter": "guide/chapters/07-documentation-and-knowledge.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH08-R03",
+      "chapter": "guide/chapters/08-development-environments.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH09-R03",
+      "chapter": "guide/chapters/09-version-control.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH10-R03",
+      "chapter": "guide/chapters/10-requirements-engineering.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH11-R03",
+      "chapter": "guide/chapters/11-contracts-and-invariants.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH12-R03",
+      "chapter": "guide/chapters/12-architecture-and-system-design.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH13-R03",
+      "chapter": "guide/chapters/13-failure-and-threat-modelling.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH14-R03",
+      "chapter": "guide/chapters/14-implementation-standards.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH15-R03",
+      "chapter": "guide/chapters/15-verification-planning.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH16-R03",
+      "chapter": "guide/chapters/16-software-testing.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH17-R03",
+      "chapter": "guide/chapters/17-static-and-dynamic-analysis.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH18-R03",
+      "chapter": "guide/chapters/18-formal-verification.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH20-R03",
+      "chapter": "guide/chapters/20-evidence-management.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH21-R03",
+      "chapter": "guide/chapters/21-continuous-integration.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH22-R03",
+      "chapter": "guide/chapters/22-agentic-verification-systems.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH23-R03",
+      "chapter": "guide/chapters/23-release-assurance.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH24-R03",
+      "chapter": "guide/chapters/24-deployment-and-rollback.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH25-R03",
+      "chapter": "guide/chapters/25-observability.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH26-R03",
+      "chapter": "guide/chapters/26-incident-management.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH27-R03",
+      "chapter": "guide/chapters/27-continuous-assurance.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH28-R03",
+      "chapter": "guide/chapters/28-software-retirement.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH29-R03",
+      "chapter": "guide/chapters/29-data-architecture.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH30-R03",
+      "chapter": "guide/chapters/30-data-contracts-and-schemas.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH31-R03",
+      "chapter": "guide/chapters/31-data-ingestion.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH32-R03",
+      "chapter": "guide/chapters/32-data-transformation.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH33-R03",
+      "chapter": "guide/chapters/33-analytics-engineering.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH34-R03",
+      "chapter": "guide/chapters/34-metrics-and-semantic-layers.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH35-R03",
+      "chapter": "guide/chapters/35-data-pipeline-orchestration.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH36-R03",
+      "chapter": "guide/chapters/36-data-verification-and-reconciliation.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH37-R03",
+      "chapter": "guide/chapters/37-data-storage-and-evolution.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH38-R03",
+      "chapter": "guide/chapters/38-query-engines-and-optimizers.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH39-R03",
+      "chapter": "guide/chapters/39-open-standards-and-interoperability.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH40-R03",
+      "chapter": "guide/chapters/40-streaming-and-event-processing.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH41-R03",
+      "chapter": "guide/chapters/41-data-lineage-and-provenance.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH42-R03",
+      "chapter": "guide/chapters/42-data-observability.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH43-R03",
+      "chapter": "guide/chapters/43-data-governance.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH44-R03",
+      "chapter": "guide/chapters/44-numerical-and-mathematical-computation.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH45-R03",
+      "chapter": "guide/chapters/45-statistical-and-quantitative-research.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH46-R03",
+      "chapter": "guide/chapters/46-scientific-computing.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH47-R03",
+      "chapter": "guide/chapters/47-security-and-privacy.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH48-R03",
+      "chapter": "guide/chapters/48-software-supply-chain.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH49-R03",
+      "chapter": "guide/chapters/49-distributed-and-concurrent-systems.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH50-R03",
+      "chapter": "guide/chapters/50-reliability-and-performance.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH51-R03",
+      "chapter": "guide/chapters/51-ai-and-ml-systems.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH52-R03",
+      "chapter": "guide/chapters/52-safety-critical-systems.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH53-R03",
+      "chapter": "guide/chapters/53-usability-and-accessibility.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH54-R03",
+      "chapter": "guide/chapters/54-standard-templates.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH55-R03",
+      "chapter": "guide/chapters/55-reference-repositories.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH56-R03",
+      "chapter": "guide/chapters/56-worked-assurance-cases.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH57-R03",
+      "chapter": "guide/chapters/57-assurance-anti-patterns.md",
+      "canonical_id": "CH19-R03"
+    },
+    {
+      "id": "CH58-R03",
+      "chapter": "guide/chapters/58-repository-assessment.md",
+      "canonical_id": "CH19-R03"
+    }
+  ]
+}

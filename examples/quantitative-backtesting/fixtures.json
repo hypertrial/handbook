@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "train_end": "2025-01-02",
+  "test_start": "2025-01-03",
+  "rows": [
+    {"day": "2025-01-01", "feature_available": "2024-12-31", "feature": 1, "outcome": 1},
+    {"day": "2025-01-02", "feature_available": "2025-01-01", "feature": -1, "outcome": -1},
+    {"day": "2025-01-03", "feature_available": "2025-01-02", "feature": 1, "outcome": 1},
+    {"day": "2025-01-04", "feature_available": "2025-01-03", "feature": -1, "outcome": 1}
+  ],
+  "expected_test_correct": 1,
+  "expected_test_count": 2
+}

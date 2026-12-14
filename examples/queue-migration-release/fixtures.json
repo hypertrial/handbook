@@ -1,0 +1,40 @@
+[
+  {
+    "scenario": "reconciled-candidate",
+    "action": "rollout",
+    "source": [
+      {"version": 1, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+      {"version": 1, "event_id": "e2", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:02Z"}
+    ],
+    "target": [
+      {"version": 2, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+      {"version": 2, "event_id": "e2", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:02Z"}
+    ]
+  },
+  {
+    "scenario": "equal-count-replacement",
+    "action": "rollout",
+    "source": [
+      {"version": 1, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+      {"version": 1, "event_id": "e2", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:02Z"}
+    ],
+    "target": [
+      {"version": 2, "event_id": "e3", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+      {"version": 2, "event_id": "e2", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:02Z"}
+    ]
+  },
+  {
+    "scenario": "new-data-after-rollout",
+    "action": "rollback",
+    "source": [
+      {"version": 1, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+      {"version": 1, "event_id": "e2", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:02Z"},
+      {"version": 2, "event_id": "e4", "job_id": "j2", "event_type": "submitted", "timestamp": "2026-01-01T00:00:03Z", "source_region": "east"}
+    ],
+    "target": [
+      {"version": 2, "event_id": "e1", "job_id": "j1", "event_type": "submitted", "timestamp": "2026-01-01T00:00:01Z"},
+      {"version": 2, "event_id": "e2", "job_id": "j1", "event_type": "completed", "timestamp": "2026-01-01T00:00:02Z"},
+      {"version": 2, "event_id": "e4", "job_id": "j2", "event_type": "submitted", "timestamp": "2026-01-01T00:00:03Z", "source_region": "east"}
+    ]
+  }
+]

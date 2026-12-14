@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {"hash": "g", "parent": null, "work": 1, "events": []},
+    {"hash": "a", "parent": "g", "work": 1, "events": [{"id": "tx-1", "value": 5}]},
+    {"hash": "b", "parent": "a", "work": 1, "events": [{"id": "orphan", "value": 7}]},
+    {"hash": "c", "parent": "a", "work": 1, "events": [{"id": "tx-2", "value": 3}]},
+    {"hash": "d", "parent": "c", "work": 1, "events": [{"id": "tx-3", "value": 4}]}
+  ],
+  "initial_tip": "b",
+  "final_tip": "d",
+  "expected_final_events": {"tx-1": 5, "tx-2": 3, "tx-3": 4},
+  "expected_final_total": 12
+}

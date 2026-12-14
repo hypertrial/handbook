@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "observations": [2.0, 4.0, 6.0, 8.0],
+  "population_reference_mean": 5.0,
+  "sample_size": 4,
+  "seed": 1129,
+  "repetitions": 1000,
+  "tolerance": 0.15
+}

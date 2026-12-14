@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "contract_id": "queue-capacity-v1",
+  "checks": [
+    {"input": {"size": 0, "capacity": 2}, "expected": true},
+    {"input": {"size": 1, "capacity": 2}, "expected": true},
+    {"input": {"size": 2, "capacity": 2}, "expected": false}
+  ]
+}

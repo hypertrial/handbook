@@ -1,0 +1,5 @@
+{
+  "stable": [{"group": "east", "positive_labels": 20, "true_positives": 18}, {"group": "west", "positive_labels": 20, "true_positives": 18}],
+  "hidden_gap": [{"group": "east", "positive_labels": 180, "true_positives": 180}, {"group": "west", "positive_labels": 20, "true_positives": 12}],
+  "small": [{"group": "east", "positive_labels": 19, "true_positives": 19}, {"group": "west", "positive_labels": 20, "true_positives": 20}]
+}

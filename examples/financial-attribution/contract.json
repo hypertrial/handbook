@@ -1,0 +1,14 @@
+{
+  "contract_id": "FIN-ATTR-CONTRACT-1",
+  "version": 1,
+  "currency": "USD",
+  "grain": ["transaction_id", "recipient"],
+  "event_identity": "event_id",
+  "transaction_version": "version",
+  "event_time": "event_time",
+  "arrival_time": "arrival_time",
+  "cutoff_policy": "arrival_time <= cutoff",
+  "allocation_policy": "integer cents, largest remainder, recipient ascending tie break",
+  "null_policy": "no null identifiers or amounts",
+  "comparison": "exact keyed transaction, recipient, cents multiset"
+}
