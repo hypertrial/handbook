@@ -6,26 +6,39 @@ from affected_labs import TRACKS, changed_paths, select_labs
 
 
 class LabSelectionTests(unittest.TestCase):
-    def test_case_and_chapter_changes(self):
+    def test_case_changes(self):
         self.assertEqual(
             select_labs(
                 [
                     "examples/formal-concurrency/lab/SB.litmus",
-                    "guide/tracks/usability-and-accessibility.md",
+                    "examples/accessibility-review/README.md",
                 ]
             ),
             ["formal-concurrency", "accessibility-review"],
+        )
+
+    def test_prose_and_tooling_changes_select_no_lab(self):
+        self.assertEqual(
+            select_labs(
+                [
+                    "AGENTS.md",
+                    "CONTRIBUTING.md",
+                    "Makefile",
+                    "scripts/check_examples.py",
+                    ".githooks/pre-push",
+                    "guide/conformance.md",
+                    "guide/tracks/formal-methods.md",
+                    "guide/chapters/38-query-engines-and-optimizers.md",
+                ]
+            ),
+            [],
         )
 
     def test_unrelated_or_empty_changes(self):
         self.assertEqual(select_labs(["examples/data-assurance/README.md"]), [])
         self.assertEqual(select_labs([]), [])
 
-    def test_new_chapter_selection(self):
-        self.assertEqual(
-            select_labs(["guide/chapters/38-query-engines-and-optimizers.md"]),
-            ["sql-optimizer-rewrite"],
-        )
+    def test_lab_script_selection(self):
         self.assertEqual(
             select_labs(["examples/lakehouse-compaction/lab/run.sh"]),
             ["lakehouse-compaction"],
@@ -35,13 +48,8 @@ class LabSelectionTests(unittest.TestCase):
         self.assertEqual(
             select_labs(["examples/bounded-queue/work_queue.py"]), ["queue-fifo-proof"]
         )
-        self.assertEqual(
-            select_labs(["guide/tracks/formal-methods.md"]),
-            ["formal-concurrency", "queue-fifo-proof"],
-        )
 
-    def test_shared_tooling_and_unknown_base_select_all(self):
-        self.assertEqual(select_labs(["scripts/check_examples.py"]), list(TRACKS))
+    def test_unknown_base_selects_all(self):
         self.assertIsNone(changed_paths("", "a" * 40))
         self.assertEqual(select_labs(None), list(TRACKS))
 

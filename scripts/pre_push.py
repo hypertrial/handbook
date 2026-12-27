@@ -56,7 +56,7 @@ def plan_updates(lines: Iterable[str]) -> dict[str, PushChecks]:
         checks = updates.setdefault(revision, PushChecks())
         if remote_ref == "refs/heads/main" or remote_ref.startswith("refs/tags/"):
             checks.release = True
-        if checks.release:
+        if remote_ref.startswith("refs/tags/"):
             checks.labs.update(TRACKS)
         else:
             checks.labs.update(select_labs(changed_paths(remote_oid, revision)))

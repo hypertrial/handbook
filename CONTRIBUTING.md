@@ -46,9 +46,9 @@ make verify
 
 Run `make install-pre-push` once per Git clone. It installs only the pre-push hook and preserves any existing custom hook. If your clone already owns that hook, integrate the versioned `.githooks/pre-push` launcher through your hook manager. Git runs installed hooks on the client, so every contributor who pushes must install it in their own clone.
 
-The push gate needs Make, Bash, Git, and CPython 3.12 and 3.13 with `venv`. It looks up `python3.12` and `python3.13` on `PATH`. Set `HANDBOOK_PYTHON_312` and `HANDBOOK_PYTHON_313` for a push, or set the local Git keys `handbook.python312` and `handbook.python313` to the interpreter paths. The gate checks each outgoing commit in detached temporary checkouts with pinned tooling for both interpreters. Those checks use their own Python environments and ignore caller `PYTHONHOME` and `PYTHONPATH`. It runs affected specialist labs on branch pushes and all seven when pushing to `main` or pushing a tag. Unavailable comparison bases select every lab. Branch or tag deletions have no source to check.
+The push gate needs Make, Bash, Git, and CPython 3.12 and 3.13 with `venv`. It looks up `python3.12` and `python3.13` on `PATH`. Set `HANDBOOK_PYTHON_312` and `HANDBOOK_PYTHON_313` for a push, or set the local Git keys `handbook.python312` and `handbook.python313` to the interpreter paths. The gate checks each outgoing commit in detached temporary checkouts with pinned tooling for both interpreters. Those checks use their own Python environments and ignore caller `PYTHONHOME` and `PYTHONPATH`. It runs affected specialist labs on branch pushes, including pushes to `main`, and all seven when pushing a tag. Unavailable comparison bases select every lab. Branch or tag deletions have no source to check.
 
-For the full scope, have Docker available for the pinned Ubuntu 24.04 formal lab, `zstd` for Lean, JDK 17 for Spark, and Playwright’s Chromium and Firefox system dependencies. The gate uses Python 3.12 for Iceberg, SQL, and dbt and Python 3.13 for the other labs. Install browser system dependencies separately on Linux. Lab provisioning and execution failures block the push. `make pre-push` runs the full gate for committed `HEAD` before a push.
+For the full scope, have Docker available for the pinned Ubuntu 24.04 formal lab, which takes about an hour in a fully emulated x86_64 virtual machine on an arm64 host. Also have `zstd` for Lean, JDK 17 for Spark, and Playwright’s Chromium and Firefox system dependencies. The gate uses Python 3.12 for Iceberg, SQL, and dbt and Python 3.13 for the other labs. Install browser system dependencies separately on Linux. Lab provisioning and execution failures block the push. `make pre-push` runs the full gate for committed `HEAD` before a push.
 
 Use an authenticated HTTPS push URL if the SSH connection closes while the local checks are running. The full gate can take several minutes, even when all dependencies are available.
 
@@ -60,7 +60,7 @@ Give each case a README with stable property identifiers and reproduction comman
 
 For a specialist lab, pin the tool and record where it comes from, its integrity check, and any dependencies resolved at install time. Keep installed tools, browser binaries, captured outputs, and secrets outside the example tree. The site stages Markdown, code, and fixture formats from that tree and omits local caches and generated artifacts directories.
 
-The local push gate runs pinned labs when their chapter or case changes or when shared tooling changes. An empty selection is valid. A selected lab that fails or cannot run blocks the push.
+The local push gate runs a pinned lab when its case tree changes, and all of them for a tag. Changes to prose or shared tooling alone select none, so run `make pre-push` or `make verify VERIFY_SCOPE=all` after changing how labs are installed or run. An empty selection is valid. A selected lab that fails or cannot run blocks the push.
 
 ## Build the searchable site
 

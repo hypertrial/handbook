@@ -20,7 +20,7 @@ The first adoption exercise covers a valid change, a faulty change and a change 
 |---|---|
 | Accountable owner | Handbook maintainer, with the release decision and approval authority |
 | Boundary | This repository's canonical guidance, synthetic cases, local pre-push verification, and site and source packages |
-| Profile | Baseline for instructional material, with independent technical review and all seven specialist labs as release gates |
+| Profile | Baseline for instructional material, with independent technical review and all seven specialist labs as gates for a tagged release. A push to `main` runs the labs its change affects |
 | Applicable requirements | CH03-R04 for adoption, CH02-R01/R04/R05 for scoped claims and decisions, CH06-R01/R02 for the interface, CH19-R01/R02/R03 for independent review, CH20-R01/R04/R05 for retained evidence, CH23-R01/R02 for release, and CH27-R04 for reopening. The [register](requirements.md) defines the requirements |
 | Applicability limits | Live customer data, deployment safety, and technology qualification require evidence from the corresponding adopting system |
 | Authority, independence and retention | Reviewers are separate from authors. The maintainer records the release decision. Keep reports and source fingerprints in Git, and retain local packages from the release gate |

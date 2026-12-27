@@ -43,7 +43,8 @@ def run_lab(name: str) -> None:
         lab = f"examples/{name}/lab"
         print(f"\n=== Specialist lab: {name} ===", flush=True)
         if name == "formal-concurrency":
-            run(["sh", f"{lab}/run-ubuntu.sh"], env, timeout=1800)
+            # An arm64 host emulates the amd64 container and takes about an hour.
+            run(["sh", f"{lab}/run-ubuntu.sh"], env, timeout=7200)
             return
         if name in {"queue-fifo-proof", "supply-chain-review"}:
             run(["bash", f"{lab}/install.sh"], env, timeout=600)

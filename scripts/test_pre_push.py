@@ -20,8 +20,9 @@ class PushGateTests(unittest.TestCase):
     @patch("pre_push.changed_paths")
     def test_affected_scopes_merge_for_each_revision(self, paths, commits):
         paths.side_effect = [
-            ["guide/chapters/38-query-engines-and-optimizers.md"],
+            ["examples/sql-optimizer-rewrite/lab/run.sh"],
             None,
+            ["examples/sql-optimizer-rewrite/lab/run.sh"],
         ]
         updates = plan_updates(
             [
@@ -31,7 +32,9 @@ class PushGateTests(unittest.TestCase):
             ]
         )
         self.assertEqual(list(updates), [FIRST, SECOND])
-        self.assertEqual(updates[FIRST], PushChecks(release=True, labs=set(TRACKS)))
+        self.assertEqual(
+            updates[FIRST], PushChecks(release=True, labs={"sql-optimizer-rewrite"})
+        )
         self.assertEqual(updates[SECOND], PushChecks(labs=set(TRACKS)))
         self.assertEqual(commits.call_count, 3)
 
@@ -46,14 +49,18 @@ class PushGateTests(unittest.TestCase):
         paths.assert_called_once_with(SECOND, FIRST)
 
     @patch("pre_push.commit_id", return_value=FIRST)
-    def test_tags_use_the_peeled_commit_and_deletions_have_no_gate(self, commit):
+    @patch("pre_push.changed_paths", return_value=[])
+    def test_tags_run_every_lab_on_the_peeled_commit_and_deletions_have_no_gate(
+        self, paths, commit
+    ):
         updates = plan_updates(
             [
                 f"(delete) {ZERO} refs/heads/removed {FIRST}",
-                f"refs/tags/v1 {SECOND} refs/tags/v1 {ZERO}",
+                f"refs/tags/v1 {SECOND} refs/tags/v1 {FIRST}",
             ]
         )
         self.assertEqual(updates, {FIRST: PushChecks(release=True, labs=set(TRACKS))})
+        paths.assert_not_called()
         commit.assert_called_once_with(SECOND)
 
     def test_installation_is_idempotent_and_preserves_existing_hook(self):

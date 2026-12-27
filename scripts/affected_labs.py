@@ -1,4 +1,4 @@
-"""Select specialist labs from changes to their case, chapter, or shared tooling."""
+"""Select specialist labs from changes to their case tree."""
 
 import argparse
 import json
@@ -14,25 +14,7 @@ TRACKS = {
     "sql-optimizer-rewrite": "data-assurance",
     "incremental-dbt": "data-assurance",
 }
-CHAPTERS = {
-    "formal-concurrency": {"18", "49"},
-    "queue-fifo-proof": {"11", "18", "49"},
-    "supply-chain-review": {"47", "48"},
-    "accessibility-review": {"53"},
-    "lakehouse-compaction": {"29", "37", "39", "49"},
-    "sql-optimizer-rewrite": {"32", "38", "39"},
-    "incremental-dbt": {"32", "33", "35", "36", "41"},
-}
-SHARED_FILES = {
-    "AGENTS.md",
-    "CONTRIBUTING.md",
-    "Makefile",
-    "mypy.ini",
-    "requirements-docs.txt",
-    "requirements-dev.txt",
-    "guide/conformance.md",
-}
-SHARED_PREFIXES = (".githooks/", "scripts/")
+# Prose and shared tooling select no lab: a tag, or make pre-push, runs them all.
 
 
 def select_labs(paths):
@@ -40,15 +22,9 @@ def select_labs(paths):
         return list(TRACKS)
     selected = set()
     for name in paths:
-        if name in SHARED_FILES or name.startswith(SHARED_PREFIXES):
-            return list(TRACKS)
-        chapter = re.fullmatch(r"guide/chapters/(\d{2})-[^/]+\.md", name)
-        for case, track in TRACKS.items():
+        for case in TRACKS:
             if (
                 name.startswith(f"examples/{case}/")
-                or name == f"guide/tracks/{track}.md"
-                or chapter is not None
-                and chapter[1] in CHAPTERS[case]
                 or case == "queue-fifo-proof"
                 and name.startswith("examples/bounded-queue/")
             ):
