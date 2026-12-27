@@ -15,7 +15,7 @@ Use [first adoption](adoption.md) for profiles, the [requirement register](requi
 
 ## Chapter catalogue
 
-The [conformance map](conformance.md) connects the nine parts to the operating contract. The [Make v0.1.0 reference](make-v0.1.0.md) is available offline. Use the chapter requirements to assess a declared scope. The lifecycle, method, and specialist routes below remain available for readers who start from a decision.
+The [conformance map](conformance.md) connects the nine parts to the operating contract. The [Make v0.1.0 reference](make-v0.1.0.md) is available offline. The [Hypertrial terminology standard](https://github.com/hypertrial/standards/blob/68bf77a622e01aaa9d52e3a656daf7895c0b6b0fd8040a669b8f0c003d43c8a3/standards/terminology.md) governs data-investigation terms. Use the chapter requirements to assess a declared scope. The lifecycle, method, and specialist routes below remain available for readers who start from a decision.
 
 ### Part I — Foundations
 

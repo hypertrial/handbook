@@ -26,3 +26,5 @@ Source attribution and restore scope are assumptions unless separately checked. 
 ## References
 
 See [evidence quality](../core/evidence-quality.md) for sampling and oracle design, and [operational decisions](../core/operational-decisions.md) for recovery drills and reassessment.
+
+The [Hypertrial terminology standard](https://github.com/hypertrial/standards/blob/68bf77a622e01aaa9d52e3a656daf7895c0b6b0fd8040a669b8f0c003d43c8a3/standards/terminology.md) governs data-investigation terms.

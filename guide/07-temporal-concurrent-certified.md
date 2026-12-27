@@ -58,7 +58,7 @@ This file covers three topics about systems that evolve over time, run in parall
 
 **Reflection (proof by reflection)**: Proving a goal by running a verified decision procedure inside the proof assistant on a representation of the goal, and trusting the kernel's evaluation.
 
-**Proof certificate / verified checker**: An algorithm outputs evidence along with its answer (a permutation witness for sorting, an UNSAT proof from a SAT solver, a coloring for a graph). A small, independently verified checker validates the evidence, so the big algorithm needn't be trusted (**solver correctness** is replaced by checker correctness).
+**Proof certificate / verified checker**: An algorithm outputs evidence along with its answer (a permutation witness for sorting, an unsatisfiability proof from a SAT solver, a coloring for a graph). A small, independently verified checker validates the evidence, so the big algorithm needn't be trusted (**solver correctness** is replaced by checker correctness).
 
 ## Easily confused
 

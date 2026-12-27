@@ -42,3 +42,5 @@ The queue migration case compares source and target event identities and content
 ## References
 
 [Related guidance](../tracks/data-assurance.md) · [Assurance report template](../../templates/assurance-report.md)
+
+This chapter covers reconciliation of one dataset against another. For a data investigation, use the data-investigation terms of the [Hypertrial terminology standard](https://github.com/hypertrial/standards/blob/68bf77a622e01aaa9d52e3a656daf7895c0b6b0fd8040a669b8f0c003d43c8a3/standards/terminology.md).

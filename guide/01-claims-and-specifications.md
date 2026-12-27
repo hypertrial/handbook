@@ -14,6 +14,8 @@ Before anything can be verified, someone has to say what "right" means. This fil
 
 ## Core definitions
 
+These are the general assurance terms. The [Hypertrial terminology standard](https://github.com/hypertrial/standards/blob/68bf77a622e01aaa9d52e3a656daf7895c0b6b0fd8040a669b8f0c003d43c8a3/standards/terminology.md) defines the data-investigation terms and relies on the definitions here for specification, property, invariant and formal verification.
+
 **Specification**: A precise statement of the behavior an artifact must have: allowed inputs, required outputs, state changes, errors, and the environment it assumes.
 
 **Property**: One checkable claim about behavior, e.g. "the output is sorted" or "the lock is never held twice". A spec is usually a set of properties.

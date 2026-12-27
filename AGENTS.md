@@ -2,6 +2,8 @@
 
 For the twelve core commands, use the [offline Make v0.1.0 reference](guide/make-v0.1.0.md) and [chapter 06](guide/chapters/06-repository-interface.md). Read the adopting project's instructions for local commands, supported environments and justified exceptions.
 
+For data investigations, which check a published dataset's stated numbers against its own records, the [Hypertrial terminology standard](https://github.com/hypertrial/standards/blob/68bf77a622e01aaa9d52e3a656daf7895c0b6b0fd8040a669b8f0c003d43c8a3/standards/terminology.md) governs the data-investigation terms. This handbook governs the general assurance terms: specification, property, invariant, formal verification, evidence kinds and check results.
+
 Use this file when planning an assurance activity or reporting evidence. Load the relevant pages from the [handbook index](guide/index.md) on demand.
 
 People and agents follow the same [operating model](guide/chapters/02-assurance-operating-model.md). Work within delegated scope, preserve approved requirements and evidence, and refer exceptions or missing gate evidence to the decision owner. See the [repository conformance map](guide/conformance.md) for the standard and its implementation.
@@ -16,7 +18,7 @@ Verification gathers evidence about whether a stated artifact meets a stated pro
 
 | Kind | Method and scope |
 |---|---|
-| **reviewed** | A reader examined a named artifact against stated criteria. Evidence rests on judgment. |
+| **reviewed** | A reviewer examined a named artifact against stated criteria. Evidence rests on judgment. |
 | **tested** | Concrete executions were judged by a stated oracle. Results cover those executions. |
 | **property-tested** | A stated generator produced cases checked against a general property. Report the case count and generator limits. |
 | **fuzzed** | A fuzzing harness exercised inputs against a stated oracle over a reported campaign. |
