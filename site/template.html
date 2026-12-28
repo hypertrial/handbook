@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A glossary of the terms Hypertrial repositories use: one definition and one example each.">
+<title>Hypertrial Handbook</title>
+<script>document.documentElement.classList.add("js");</script>
+<style>
+{{STYLE}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap">
+<h1><a href="#top">Hypertrial Handbook</a></h1>
+<p class="lede">One definition and one example for each term the Hypertrial repositories use.</p>
+<div class="controls">
+<form class="search" role="search">
+<label for="search">Search terms and definitions</label>
+<input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search, or press /">
+</form>
+<div class="filters" role="group" aria-label="Show families">
+<button type="button" class="chip chip-assurance" data-filter="assurance" aria-pressed="true">Assurance</button>
+<button type="button" class="chip chip-data" data-filter="data" aria-pressed="true">Data</button>
+<button type="button" class="chip chip-standards" data-filter="standards" aria-pressed="true">Standards</button>
+</div>
+<p id="count" class="count" aria-live="polite">{{COUNT}}</p>
+</div>
+<nav class="letters" aria-label="Jump to letter">{{LETTERS}}</nav>
+</div>
+</header>
+<main id="top" class="wrap">
+<p id="empty" class="empty" hidden>No terms match this search and these families.</p>
+{{ARTICLES}}
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Terms are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Site code is MIT. Machine-readable: <a href="terms.json">terms.json</a>. Source: <a href="https://github.com/hypertrial/handbook">hypertrial/handbook</a>. Downstream of <a href="https://github.com/hypertrial/standards/tree/{{TAG}}">Hypertrial Standards {{TAG}}</a>.</p>
+</div>
+</footer>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

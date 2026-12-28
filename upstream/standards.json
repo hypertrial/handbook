@@ -1,0 +1,775 @@
+{
+  "schema": 1,
+  "standards": [
+    {
+      "anchors": [
+        "claims-and-evidence-standard",
+        "applicability",
+        "verification-claims",
+        "evidence-kinds",
+        "check-results",
+        "solver-outcomes",
+        "verification-plan",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "claims-and-evidence",
+      "path": "standards/claims-and-evidence.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "One checkable statement about the behavior of an artifact.",
+          "id": "property",
+          "term": "property"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The set of properties an artifact must satisfy for its intended use.",
+          "id": "specification",
+          "term": "specification"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A property that must hold in every reachable state or at every step of an execution.",
+          "id": "invariant",
+          "term": "invariant"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A statement that names a property, artifact and revision, evidence method, assumptions and bounds, with its outcome recorded separately.",
+          "id": "verification-claim",
+          "term": "verification claim"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A verification claim that is material, as defined in verification claims.",
+          "id": "material-claim",
+          "term": "material claim"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The named method class by which evidence was produced, from the table in this standard.",
+          "id": "evidence-kind",
+          "term": "evidence kind"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The outcome of one run of a check: pass, fail, error, inconclusive or not run.",
+          "id": "check-result",
+          "term": "check result"
+        },
+        {
+          "anchor": "terms",
+          "definition": "Whether an applicable requirement is satisfied, unsatisfied or not applicable for a stated scope-based reason.",
+          "id": "requirement-status",
+          "term": "requirement status"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The stated rule that decides whether an observed behavior is correct.",
+          "id": "oracle",
+          "term": "oracle"
+        },
+        {
+          "anchor": "terms",
+          "definition": "Evidence from a solver, model checker or proof checker that evaluates a formally stated property under stated semantics and assumptions, and bounds where the method is bounded.",
+          "id": "formal-verification",
+          "term": "formal verification"
+        },
+        {
+          "anchor": "terms",
+          "definition": "An input, execution or solver model that violates a property under the stated oracle and correspondence to the artifact.",
+          "id": "counterexample",
+          "term": "counterexample"
+        }
+      ],
+      "title": "Claims and evidence standard"
+    },
+    {
+      "anchors": [
+        "continuous-integration-standard",
+        "applicability",
+        "gates-run-on-the-candidate-revision",
+        "local-and-hosted-parity",
+        "missing-or-inconclusive-required-checks-fail",
+        "hosted-only-prerequisites",
+        "conservative-selection-of-affected-checks",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "continuous-integration",
+      "path": "standards/continuous-integration.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "A check that the project's gate must run and that must pass for the gate to pass.",
+          "id": "required-check",
+          "term": "required check"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A specialist check that selection logic runs because a change may affect its inputs.",
+          "id": "affected-check",
+          "term": "affected check"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A runner, secret, service, hardware or permission that exists only in hosted CI.",
+          "id": "hosted-only-prerequisite",
+          "term": "hosted-only prerequisite"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A versioned repository hook that runs the documented local gate before a push is accepted.",
+          "id": "pre-push-hook",
+          "term": "pre-push hook"
+        }
+      ],
+      "title": "Continuous integration standard"
+    },
+    {
+      "anchors": [
+        "documentation-standard",
+        "applicability",
+        "readme-contents",
+        "agent-instructions-contents",
+        "one-canonical-page-per-topic",
+        "owners-and-reopening",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "documentation",
+      "path": "standards/documentation.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "The one page that is authoritative for a topic and that other pages link to.",
+          "id": "canonical-page",
+          "term": "canonical page"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The person or role accountable for keeping a document correct and reviewing it when what it cites changes.",
+          "id": "document-owner",
+          "term": "document owner"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The root document, AGENTS.md, that tells an agent how to work in the repository.",
+          "id": "agent-instructions",
+          "term": "agent instructions"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A recorded decision that a later decision replaces, kept as history with a link to its successor.",
+          "id": "superseded-decision",
+          "term": "superseded decision"
+        }
+      ],
+      "title": "Documentation standard"
+    },
+    {
+      "anchors": [
+        "environments-standard",
+        "applicability",
+        "declared-platforms-shell-and-tool-versions",
+        "dependency-pinning",
+        "secrets-and-generated-files",
+        "services-and-credentials",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "environments",
+      "path": "standards/environments.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "An operating system, architecture, shell or toolchain version that the project documents as supported.",
+          "id": "declared-platform",
+          "term": "declared platform"
+        },
+        {
+          "anchor": "terms",
+          "definition": "An exact version or a committed lock file that fixes a dependency used by a check.",
+          "id": "dependency-pin",
+          "term": "dependency pin"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A secret or access grant that an external service requires, identified by name and never stored in tracked source.",
+          "id": "service-credential",
+          "term": "service credential"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A statement that a result holds only for a stated platform, tool version, service or configuration.",
+          "id": "environment-dependent-assumption",
+          "term": "environment-dependent assumption"
+        }
+      ],
+      "title": "Environments standard"
+    },
+    {
+      "anchors": [
+        "evidence-records-standard",
+        "applicability",
+        "what-a-record-binds-to",
+        "retention",
+        "reuse",
+        "invalidation",
+        "waivers",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "evidence-records",
+      "path": "standards/evidence-records.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "A stored check result with the bindings, outcome and retention fields that this standard requires.",
+          "id": "evidence-record",
+          "term": "evidence record"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The record of how an artifact or result was produced, including its revisions, inputs, environment and method.",
+          "id": "provenance",
+          "term": "provenance"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A change named in the project's rules, such as a dependency update, a changed contract or an altered data snapshot, that makes an evidence record invalid.",
+          "id": "invalidation-trigger",
+          "term": "invalidation trigger"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The set of matches that must hold before a record may be reused.",
+          "id": "reuse-condition",
+          "term": "reuse condition"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A bounded, time-limited exception approved by an authorized owner for a waivable requirement, without changing its check result.",
+          "id": "waiver",
+          "term": "waiver"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The person or role accountable for keeping an evidence record available, unaltered and for its stated duration.",
+          "id": "retention-owner",
+          "term": "retention owner"
+        }
+      ],
+      "title": "Evidence records standard"
+    },
+    {
+      "anchors": [
+        "make-command-standard",
+        "applicability",
+        "commands",
+        "extensions",
+        "execution-and-results",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "make",
+      "path": "standards/make.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "One of the twelve command names in the Commands table.",
+          "id": "core-target",
+          "term": "core target"
+        },
+        {
+          "anchor": "terms",
+          "definition": "An optional target outside the twelve core contracts, such as make dev.",
+          "id": "extension",
+          "term": "extension"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A project's own interface that meets a core contract in place of the named target, with its reason recorded.",
+          "id": "documented-equivalent",
+          "term": "documented equivalent"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A capability the project depends on for its declared work, so its command is required.",
+          "id": "applicable-capability",
+          "term": "applicable capability"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A file or directory that a command may create and that make clean may remove, as documented.",
+          "id": "disposable-output",
+          "term": "disposable output"
+        },
+        {
+          "anchor": "terms",
+          "definition": "An automated aggregate, such as make ci, that passes only when every required check it runs passes.",
+          "id": "gate",
+          "term": "gate"
+        }
+      ],
+      "title": "Make command standard"
+    },
+    {
+      "anchors": [
+        "release-standard",
+        "applicability",
+        "semantic-versioning",
+        "pins",
+        "release-decision-record",
+        "deployment-scope-and-health-criteria",
+        "rollback",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "release",
+      "path": "standards/release.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "A candidate revision proposed for release and not yet released.",
+          "id": "release-candidate",
+          "term": "release candidate"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The stored record that states a release's evidence, owner, risks, reopening triggers and operational decision.",
+          "id": "release-decision-record",
+          "term": "release decision record"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The decision to proceed, hold or reject a release or deployment, taken by the decision owner.",
+          "id": "operational-decision",
+          "term": "operational decision"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A reference that fixes an upstream standard or dependency to a full release tag and its commit.",
+          "id": "upstream-pin",
+          "term": "upstream pin"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A change after which a previously conforming consumer may stop conforming.",
+          "id": "breaking-change",
+          "term": "breaking change"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The environments, regions, tenants or traffic share a deployment covers.",
+          "id": "deployment-scope",
+          "term": "deployment scope"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A measurable condition that a deployment must meet to continue.",
+          "id": "health-criterion",
+          "term": "health criterion"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A measurable condition that starts a rollback.",
+          "id": "rollback-trigger",
+          "term": "rollback trigger"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A condition named in a decision that requires the decision and its evidence to be reassessed when it occurs.",
+          "id": "reopening-trigger",
+          "term": "reopening trigger"
+        }
+      ],
+      "title": "Release standard"
+    },
+    {
+      "anchors": [
+        "reporting-standard",
+        "applicability",
+        "reporting-rules",
+        "distinctions-commonly-confused",
+        "defaults-when-the-request-is-vague",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "reporting",
+      "path": "standards/reporting.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "A written account of the claims, evidence, gaps and decisions for one artifact, structured by the assurance report template.",
+          "id": "assurance-report",
+          "term": "assurance report"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The components whose correctness a result depends on without being checked by the result itself, such as a kernel, solver, compiler or external specification.",
+          "id": "trusted-base",
+          "term": "trusted base"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The condition in which a property holds only because its premises can never be satisfied or its relevant behavior is never reached.",
+          "id": "vacuity",
+          "term": "vacuity"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A deliberately defective input or implementation that the oracle must reject, showing that the oracle can detect a violation.",
+          "id": "known-bad-control",
+          "term": "known-bad control"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The stated limit on runs, time, seeds or coverage within which an absence of findings is reported.",
+          "id": "search-budget",
+          "term": "search budget"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A satisfying model or trace that has not yet been reproduced on the claimed artifact.",
+          "id": "candidate-counterexample",
+          "term": "candidate counterexample"
+        }
+      ],
+      "title": "Reporting standard"
+    },
+    {
+      "anchors": [
+        "repository-layout-standard",
+        "applicability",
+        "required-root-files",
+        "categories",
+        "stable-paths-for-published-material",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "repository-layout",
+      "path": "standards/repository-layout.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "Files under version control that a build, check or reader needs to reproduce the artifact.",
+          "id": "tracked-source",
+          "term": "tracked source"
+        },
+        {
+          "anchor": "terms",
+          "definition": "Files that a command produces from tracked source and that the repository does not treat as source.",
+          "id": "generated-output",
+          "term": "generated output"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A published path, URL or release asset that other documents or repositories cite.",
+          "id": "stable-route",
+          "term": "stable route"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A file at the repository root, such as the README or agent instructions, through which a reader finds the contract and the validation commands.",
+          "id": "root-entry-point",
+          "term": "root entry point"
+        }
+      ],
+      "title": "Repository layout standard"
+    },
+    {
+      "anchors": [
+        "review-standard",
+        "applicability",
+        "independence",
+        "review-record",
+        "material-fixes",
+        "material-claims",
+        "unresolved-disagreement",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "review",
+      "path": "standards/review.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "An examination of work by a reviewer who meets the independence rules in this standard.",
+          "id": "independent-review",
+          "term": "independent review"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The person or agent that performs an independent review and is recorded with its basis of independence.",
+          "id": "independent-reviewer",
+          "term": "independent reviewer"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The stored record of an independent review, with its reviewer, revision, criteria, findings and disposition.",
+          "id": "review-record",
+          "term": "review record"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A change made in response to a finding that alters a claim, an evidence record or a decision.",
+          "id": "material-fix",
+          "term": "material fix"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A recorded difference between a reviewer and the author that the reviewer and author have not resolved.",
+          "id": "unresolved-disagreement",
+          "term": "unresolved disagreement"
+        }
+      ],
+      "title": "Review standard"
+    },
+    {
+      "anchors": [
+        "terminology-standard",
+        "applicability",
+        "precedence",
+        "terms",
+        "setting-up",
+        "what-is-claimed",
+        "what-it-is-claimed-about",
+        "what-comes-out",
+        "words-that-change-meaning",
+        "counting",
+        "describing-the-method-and-results",
+        "acceptance-checks"
+      ],
+      "id": "terminology",
+      "path": "standards/terminology.md",
+      "terms": [
+        {
+          "anchor": "setting-up",
+          "definition": "One whole piece of work that checks one dataset against a frozen contract.",
+          "id": "investigation",
+          "term": "investigation"
+        },
+        {
+          "anchor": "setting-up",
+          "definition": "A registered raw file or feed from the publisher.",
+          "id": "source",
+          "term": "source"
+        },
+        {
+          "anchor": "setting-up",
+          "definition": "The frozen, digest-identified copy of the sources an investigation reads.",
+          "id": "snapshot",
+          "term": "snapshot"
+        },
+        {
+          "anchor": "setting-up",
+          "definition": "The file that declares the tables and claims, frozen before outcomes are inspected.",
+          "id": "contract",
+          "term": "contract"
+        },
+        {
+          "anchor": "setting-up",
+          "definition": "The research plan around a contract: cohorts, endpoints and review procedure.",
+          "id": "protocol",
+          "term": "protocol"
+        },
+        {
+          "anchor": "setting-up",
+          "definition": "Fixing the contract and code before outcomes are inspected.",
+          "id": "freeze",
+          "term": "freeze"
+        },
+        {
+          "anchor": "setting-up",
+          "definition": "A program that turns one source file into rows.",
+          "id": "reader",
+          "term": "reader"
+        },
+        {
+          "anchor": "what-is-claimed",
+          "definition": "A property declared in the contract that must hold for every unit of a population.",
+          "id": "claim",
+          "term": "claim"
+        },
+        {
+          "anchor": "what-is-claimed",
+          "definition": "The relation a claim states, saying how a reported value follows from records; a project MAY give a rule an identifier.",
+          "id": "rule",
+          "term": "rule"
+        },
+        {
+          "anchor": "what-is-claimed",
+          "definition": "One permitted way to read the source inside a claim.",
+          "id": "reading",
+          "term": "reading"
+        },
+        {
+          "anchor": "what-is-claimed",
+          "definition": "How far a number may be from what is printed.",
+          "id": "radius",
+          "term": "radius"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "The set of units a claim covers.",
+          "id": "population",
+          "term": "population"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "One member of the population.",
+          "id": "unit",
+          "term": "unit"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "A declared subset of a population, such as discovery, confirmation or a stratum.",
+          "id": "cohort",
+          "term": "cohort"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "A number the publisher states; \"published value\" is accepted.",
+          "id": "reported-value",
+          "term": "reported value"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "A row behind a reported value; a number in it is a record value.",
+          "id": "record",
+          "term": "record"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "A named, typed column of a table.",
+          "id": "field",
+          "term": "field"
+        },
+        {
+          "anchor": "what-it-is-claimed-about",
+          "definition": "One claim on one unit, (claim, unit), which is decided and receives a verdict.",
+          "id": "pair",
+          "term": "pair"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "The result of deciding a pair, one of six uppercase values.",
+          "id": "verdict",
+          "term": "verdict"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "Any other documented per-pair outcome word, which is not a verdict.",
+          "id": "status",
+          "term": "status"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "A pair whose verdict is UNSAT, which is a result under the contract and not yet a conclusion about the publisher.",
+          "id": "contradiction",
+          "term": "contradiction"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "Independent examination of contradictions by someone other than the author, operator and attesting verifier (Bettong's falsifier; review standard).",
+          "id": "review",
+          "term": "review"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "The reviewer's recorded classification of a review entry or rule.",
+          "id": "finding",
+          "term": "finding"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "A contradiction examined in review, with the finding rule-holds (or a project's documented equivalent) and no uncleared blocking finding; a finding on a group does not confirm members that were not examined.",
+          "id": "confirmed-contradiction",
+          "term": "confirmed contradiction"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "The sealed records, one for each pair, holding its verdict and what it was derived from.",
+          "id": "evidence",
+          "term": "evidence"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "The report that counts verdicts from the evidence and checks coverage.",
+          "id": "audit",
+          "term": "audit"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "A publication built from the evidence and not yet promoted; a preliminary one cannot be attested.",
+          "id": "candidate",
+          "term": "candidate"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "A promoted publication recorded in the ledger.",
+          "id": "edition",
+          "term": "edition"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "A folder of evidence and related files that anyone can check offline.",
+          "id": "replay-kit",
+          "term": "replay kit"
+        },
+        {
+          "anchor": "what-comes-out",
+          "definition": "The verifier's signed ledger event for a candidate, made after running the checks again.",
+          "id": "attestation",
+          "term": "attestation"
+        }
+      ],
+      "title": "Terminology standard"
+    },
+    {
+      "anchors": [
+        "version-control-standard",
+        "applicability",
+        "default-branch-health",
+        "commit-content-and-messages",
+        "identifying-the-revision-under-review",
+        "tags-are-immutable",
+        "changes-that-invalidate-evidence",
+        "terms",
+        "acceptance-checks"
+      ],
+      "id": "version-control",
+      "path": "standards/version-control.md",
+      "terms": [
+        {
+          "anchor": "terms",
+          "definition": "The full commit identifier of the revision that gates, claims and decisions are evaluated against.",
+          "id": "candidate-revision",
+          "term": "candidate revision"
+        },
+        {
+          "anchor": "terms",
+          "definition": "The revision against which a change is compared when selecting affected checks or fingerprinting a working tree.",
+          "id": "baseline-revision",
+          "term": "baseline revision"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A published release tag of full version form that is never moved, deleted or re-pointed.",
+          "id": "immutable-tag",
+          "term": "immutable tag"
+        },
+        {
+          "anchor": "terms",
+          "definition": "A change that stops one or more evidence records from matching their artifact revision, contract, dependency, configuration or tool versions.",
+          "id": "invalidating-change",
+          "term": "invalidating change"
+        }
+      ],
+      "title": "Version control standard"
+    }
+  ],
+  "version": "1.0.0"
+}

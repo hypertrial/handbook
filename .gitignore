@@ -1,5 +1,6 @@
-__pycache__/
-*.py[cod]
-site/
 .venv/
-/.handbook-build/
+dist/
+__pycache__/
+.ruff_cache/
+.mypy_cache/
+.DS_Store

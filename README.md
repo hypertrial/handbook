@@ -1,74 +1,96 @@
-<a id="software-verification"></a>
-<a id="software-assurance-handbook"></a>
+# Hypertrial Handbook
 
-# Assurance Engineering Handbook
+**v1.0.0** · [Site](https://hypertrial.github.io/handbook/) · [Changes](CHANGELOG.md) · [Release record](releases/v1.0.0.md) · [Agent guide](AGENTS.md)
 
-An engineer and an AI agent can both run a test. Deciding what the result means takes a precise claim, a reason to trust the check and a clear account of what remains uncertain. This handbook shows how to put those pieces together, from requirements to retirement.
+A glossary of the terms Hypertrial repositories use: one definition and one example for each term.
 
-[Read the handbook](guide/index.md) · [Adopt it in a project](guide/adoption.md) · [Agent instructions](AGENTS.md) · [Make command standard](guide/make-v0.1.0.md)
+Owner: Hypertrial Labs. Maintainer: Matt Faltyn. This applies to every document here.
 
-<a id="layout"></a>
+## Families
 
-## Start here
+- **Assurance**: assurance and verification vocabulary.
+- **Data**: data engineering assurance terms.
+- **Standards**: terms defined by Hypertrial Standards. Each links to the standard that defines it.
 
-Start with a queue that must reject an item when full. From the repository root, run the following with Python 3.12 or later. The example uses only the standard library.
+## Entry format
 
-```sh
-python3 -m unittest discover -s examples/bounded-queue -v
+Each term is one file, `terms/<id>.md`:
+
+```
+---
+id: gate
+term: Gate
+family: standards
+see: [core-target]
+standard: make#terms
+---
+Definition: One sentence, at most 30 words.
+
+Example: At most 60 words of prose, or at most 30 words plus one fenced code block of 1 to 8 lines.
 ```
 
-Read [the capacity rule](examples/bounded-queue/README.md#contract) and [the report](examples/bounded-queue/report.md). The suite checks the expected behavior and deliberately faulty variants. Passing those checks supports the sequential examples exercised here. Concurrent use needs its own evidence. Continue with the [first assurance walkthrough](guide/index.md#first-assurance-walkthrough).
+- `id` is the file name. `see` lists up to four existing ids.
+- `standard` is required for the standards family. Its anchor must equal the anchor upstream gives the term.
+- The definition is one sentence. Abbreviations such as `e.g.` do not end it.
+- A fence is ``` or ~~~. Prose may follow the code block; it counts toward the 30-word limit.
 
-| If you need to… | Start with |
-|---|---|
-| Decide what to ask of the software | [Requirements validation](guide/core/requirements-validation.md) |
-| Choose a check for a specific claim | [Evidence method finder](guide/index.md#choose-an-evidence-method) |
-| Understand a passing, failing, or inconclusive result | [Evidence vocabulary](AGENTS.md#11-evidence-kinds) and [assurance cases](guide/core/assurance-cases.md) |
-| Decide whether to release or reopen a decision | [Release and operations](guide/core/release-and-operations.md) |
-| Run an assurance case | [Queue migration release case](examples/queue-migration-release/README.md) · [All worked cases](guide/index.md#worked-evidence) |
-| Find a chapter or specialist topic | [Chapter catalogue](guide/index.md#chapter-catalogue) · [Specialist tracks](guide/index.md#specialist-tracks) |
-| Check what evidence is available for a topic | [Coverage and evidence map](guide/coverage.md) |
+## Standards come first
 
-AI agents start at [AGENTS.md](AGENTS.md) and load the pages relevant to the task. Use the [assurance report template](templates/assurance-report.md) when reporting evidence. See [Contributing](CONTRIBUTING.md) for chapter and review conventions.
+This repository is downstream of [Hypertrial Standards v1.0.0](https://github.com/hypertrial/standards/tree/v1.0.0). If a handbook definition and a standard disagree, the standard wins. Change the standard first, release it, then update the handbook.
 
-The [conformance map](guide/conformance.md) connects the operating contract, chapters and cases in this Git revision. [Hypertrial Standards](https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md) defines the twelve core Make commands. The handbook explains how to use them. All essential guidance is available in this checkout.
+`upstream/standards.json` is a vendored copy of the release index. `upstream/standards.lock` records the repository, tag, commit and SHA-256 of that file. `make sync-standards TAG=v1.0.0 COMMIT=<full commit id>` refreshes both. `make validate` fails if the digest does not match.
 
-For a first adoption, select a profile and one bounded release decision. Record the applicable requirements and run a healthy change, a seeded fault, and an evidence-invalidation control. [Adoption guide](guide/adoption.md) · [Requirement register](guide/requirements.md)
+Downstream consumers read `terms.json`: the copy on the site, <https://hypertrial.github.io/handbook/terms.json>, and the copy attached to each release. Its top level is `{schema, version, standards, site, terms}`.
 
-## Run locally
+## Environment
 
-On macOS or Linux, use Make and Python 3.12 or later with `venv` support. Run this from the repository root or an extracted portable bundle that includes the Makefile.
+macOS or Linux, POSIX `sh`, GNU Make 3.81 or later, Python 3.12 or later. The network is needed only for `make setup` and `make sync-standards`. `ruff` and `mypy` are pinned in `requirements-dev.txt`.
 
-```sh
-make serve
-```
+## Gate
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The first run installs the documentation dependencies in `.venv`. Press Ctrl+C to stop, or use `make serve PORT=8080` to choose another port.
+Run `make help` for targets. There is no hosted CI gate. `make ci` runs locally; the versioned pre-push hook in `.githooks` runs it before each push after `make install-pre-push`. The Pages workflow reruns `make ci` before it deploys. Pages must be set to "GitHub Actions" in the repository settings.
 
-## Using it in another project
+## What `make verify` claims
 
-Use a clean Git checkout or [prepare a versioned package](CONTRIBUTING.md#use-a-versioned-package). Record the full commit from `git rev-parse HEAD` in the checkout or from the verified package manifest. Keep that pin in the adopting project with the scope and selected requirements. Review changes to those requirements and rerun affected checks before updating the pin.
+Every term meets the entry contract and resolves against the pinned standards. The build is deterministic: two builds of the same commit are byte-identical.
 
-1. For a project without root agent instructions or conflicting paths, copy `AGENTS.md`, `guide/`, `templates/`, `examples/`, `LICENSE.md` and the complete `LICENSES/` directory into its root. Keep their relative paths.
-2. If the project already has root instructions or conflicting paths, copy the same bundle into `docs/verification/`. Add the following instruction to the existing or new root `AGENTS.md` so a session started at the root can find the nested file.
+## Published paths
 
-   ```markdown
-   For software assurance tasks, read [the assurance instructions](docs/verification/AGENTS.md) and follow the relevant topic links.
-   ```
-3. For Claude Code, retain the existing `CLAUDE.md` content and add the corresponding import, `@AGENTS.md` for the root layout or `@docs/verification/AGENTS.md` for the nested layout.
+- Site: <https://hypertrial.github.io/handbook/>, deployed from `main`.
+- `terms.json`: on the site and as a release asset.
 
-Run the case commands from the bundle root, the directory containing `examples/`. For a nested installation, run `cd docs/verification` from the host repository root before running those commands.
+## Evidence
 
-The handbook is readable directly on GitHub and as a [local searchable preview](#run-locally).
+Release decision records live in `releases/<tag>.md`.
 
-In a Git checkout, run `make install-pre-push` to enable the versioned push gate. Pushes to `main` retain verified site and source ZIPs locally. See the [pre-push prerequisites and commands](CONTRIBUTING.md#install-the-pre-push-gate) and [package instructions](CONTRIBUTING.md#use-a-versioned-package).
+## Make standard
 
-<a id="conventions"></a>
+We follow [Hypertrial Make v1.0.0](https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md).
 
-## Licensing
+| Make v1.0.0 | Handbook | Note |
+| --- | --- | --- |
+| `make`, `make help` | `help` | |
+| `make setup` | `setup` | Installs the dev tools. `build`, `verify` and `serve` do not need it. |
+| `make build` | `build` | Standard library only. |
+| `make test` | `test` | Standard library `unittest`. |
+| `make lint` | `lint` | |
+| `make format` | `format` | Rewrites `scripts/` only. |
+| `make format-check` | `format-check` | |
+| `make typecheck` | `typecheck` | `scripts/` is the only typed source. |
+| `make check` | `check` | Includes `validate`, which checks the real terms. |
+| `make verify` | `verify` | Validation and reproducibility. No evidence is reused. |
+| `make ci` | `ci` | Run locally by the pre-push hook and by Pages. |
+| `make clean` | `clean` | Removes `dist/` only. |
+| Extension | `serve` | Foreground preview on 127.0.0.1. |
 
-The [licensing guide](LICENSE.md) covers attribution, the CC BY 4.0 handbook text, MIT software and templates, and third-party notices. Preserve the licenses when copying material into another project.
+Excluded: hosted CI. The only workflow, `.github/workflows/pages.yml`, reruns `make ci` and deploys the site. There is no examples suite; `validate` and the real-repository unit test check the terms.
 
-## Coverage and sources
+## Contributing
 
-The [handbook index](guide/index.md) lists lifecycle chapters, method references, specialist tracks, and runnable cases. The [reference list](guide/references.md) records the original courses and sources for expanding lifecycle and specialist coverage.
+1. Edit `terms/<id>.md` and follow the entry format above.
+2. Run `make ci`.
+3. For a standards term, change the standard upstream first.
+
+## License
+
+Terms in `terms/` are [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Tooling and site code are [MIT](LICENSES/MIT.txt). See [LICENSE.md](LICENSE.md).

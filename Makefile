@@ -1,109 +1,101 @@
-PYTHON ?= python3
-PORT ?= 8000
-MENTAT ?= mentat
-VERIFY_SCOPE ?= portable
-CI_VERIFY_SCOPE ?= all
-ifneq ($(filter ci,$(MAKECMDGOALS)),)
-ACTIVE_VERIFY_SCOPE := $(CI_VERIFY_SCOPE)
-else
-ACTIVE_VERIFY_SCOPE := $(VERIFY_SCOPE)
-endif
-VENV_PYTHON := .venv/bin/python
-DOCS_READY := .venv/handbook-docs-ready
-DEV_READY := .venv/handbook-dev-ready
+# Repository interface for the handbook. Each core target follows the contract in
+# Hypertrial Make v1.0.0. Runtime and tests are standard library only; ruff and
+# mypy live in .venv, created by setup.
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build test lint format format-check typecheck check verify ci install-pre-push pre-push clean serve mentat tooling-tests portable-cases
+.PHONY: help setup build test lint format format-check typecheck check validate verify ci clean serve sync-standards install-pre-push
+
+PYTHON ?= python3
+PORT ?= 8000
+TAG ?=
+COMMIT ?=
+VENV := .venv
+PY := $(VENV)/bin/python
+RUFF := $(VENV)/bin/ruff
+MYPY := $(VENV)/bin/mypy
+STAMP := $(VENV)/.stamp
+override DIST := dist
 
 help:
-	@echo 'Assurance Engineering Handbook (Make, POSIX shell, Python 3.12+ with venv)'
-	@echo '  setup          Install pinned tooling into .venv (network on first run)'
-	@echo '  build          Build the searchable site in .handbook-build/site'
-	@echo '  test           Run tooling tests and portable case tests'
-	@echo '  lint           Check Python lint and shell syntax'
-	@echo '  format         Apply formatting to Python source'
-	@echo '  format-check   Check Python formatting without writing source'
-	@echo '  typecheck      Check Python code against the Python 3.12 type environment'
-	@echo '  check          Run format-check, lint, typecheck and test'
-	@echo '  verify         Check handbook structure and portable evidence (default)'
-	@echo '                 VERIFY_SCOPE=all runs all labs, VERIFY_SCOPE=lab LAB=<name> runs one'
-	@echo '  ci             Run build, check and verify (CI_VERIFY_SCOPE=all by default)'
-	@echo '  install-pre-push  Install the push gate in this Git checkout'
-	@echo '  pre-push       Run the full push gate for the committed HEAD'
-	@echo '  clean          Remove the managed build output; preserve .venv and source'
-	@echo '  serve          Preview on 127.0.0.1 (PORT=8000); build in a temporary directory'
-	@echo '  mentat         Run Mentat local analysis on this repo (spends OpenAI API credit; not part of ci)'
-	@echo 'Run make setup before quality and portable verification checks.'
+	@printf '%s\n' \
+	  'Hypertrial Handbook: one definition and one example for each Hypertrial term.' \
+	  '' \
+	  'Prerequisites: Python 3.12+ (set PYTHON= to choose); network for setup and sync-standards;' \
+	  '  git for install-pre-push; run setup before check or ci.' \
+	  'Side effects: setup writes .venv/; build, verify and serve write dist/; test and check write only ignored caches;' \
+	  '  clean removes dist/; format rewrites scripts/*.py; sync-standards rewrites upstream/;' \
+	  '  install-pre-push sets git config core.hooksPath.' \
+	  '' \
+	  'help              List commands and changes nothing' \
+	  'setup             Create .venv and install the pinned ruff and mypy (uses network)' \
+	  'build             Validate terms/ and write dist/terms.json and dist/site/' \
+	  'test              Run the unit tests (standard library only)' \
+	  'lint              Run ruff check and syntax-check the pre-push hook, without fixes' \
+	  'format            Run ruff format on scripts/ (rewrites files)' \
+	  'format-check      Run ruff format --check on scripts/ without edits' \
+	  'typecheck         Run mypy --strict on scripts/' \
+	  'check             Run format-check, lint, typecheck, test and validate' \
+	  'validate          Check terms/ against the pinned standards index (part of check and verify)' \
+	  'verify            Validate terms/ and check that two builds are byte-identical' \
+	  'ci                Run build, check and verify (also the pre-push gate)' \
+	  'clean             Remove dist/ only; keeps .venv' \
+	  'serve             Extension: build, then serve dist/site on 127.0.0.1:$(PORT) in the foreground' \
+	  'sync-standards    Vendor a release: make sync-standards TAG=v1.0.0 COMMIT=<full commit id>' \
+	  'install-pre-push  Point git core.hooksPath at .githooks (changes git config)'
 
-setup: $(DEV_READY)
+setup: $(STAMP)
 
-build: $(DOCS_READY)
-	$(VENV_PYTHON) scripts/build_site.py --managed
+$(PY):
+	@$(PYTHON) -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' || { echo 'Python 3.12+ is required; set PYTHON=/path/to/python3.12' >&2; exit 1; }
+	$(PYTHON) -m venv $(VENV)
 
-test: tooling-tests portable-cases
+$(STAMP): requirements-dev.txt | $(PY)
+	$(PY) -m pip install --disable-pip-version-check --requirement requirements-dev.txt
+	touch $(STAMP)
 
-tooling-tests:
-	PYTHONDONTWRITEBYTECODE=1 $(VENV_PYTHON) -m unittest discover -s scripts -v
+build:
+	$(PYTHON) scripts/build.py --out $(DIST)
 
-portable-cases:
-	PYTHONDONTWRITEBYTECODE=1 $(VENV_PYTHON) scripts/check_examples.py
+test:
+	$(PYTHON) -m unittest discover -s scripts
 
-lint:
-	$(VENV_PYTHON) -m ruff check --target-version py312 --no-cache scripts examples
+lint: $(STAMP)
+	$(RUFF) check scripts
 	sh -n .githooks/pre-push
-	find examples -name '*.sh' -type f -exec bash -c 'for script do bash -n "$$script" || exit; done' handbook-lint {} +
 
-format:
-	$(VENV_PYTHON) -m ruff format --target-version py312 --no-cache scripts examples
+format: $(STAMP)
+	$(RUFF) format scripts
 
-format-check:
-	$(VENV_PYTHON) -m ruff format --check --target-version py312 --no-cache scripts examples
+format-check: $(STAMP)
+	$(RUFF) format --check scripts
 
-typecheck:
-	@set -eu; \
-	for directory in scripts examples/*; do \
-		if test -d "$$directory"; then \
-			$(VENV_PYTHON) -m mypy --config-file mypy.ini --no-incremental --cache-dir /dev/null "$$directory"; \
-		fi; \
-	done
+typecheck: $(STAMP)
+	$(MYPY) --strict scripts
 
-check: format-check lint typecheck test
+check: format-check lint typecheck test validate
 
-ifneq ($(ACTIVE_VERIFY_SCOPE),lab)
-verify: portable-cases
-endif
-verify:
-	PYTHONDONTWRITEBYTECODE=1 $(VENV_PYTHON) scripts/verify.py --scope "$(ACTIVE_VERIFY_SCOPE)" $(if $(LAB),--lab "$(LAB)")
+validate:
+	$(PYTHON) scripts/validate.py
+
+verify: validate
+	rm -rf $(DIST)/verify
+	$(PYTHON) scripts/build.py --out $(DIST)/verify/first
+	$(PYTHON) scripts/build.py --out $(DIST)/verify/second
+	cmp $(DIST)/verify/first/terms.json $(DIST)/verify/second/terms.json
+	cmp $(DIST)/verify/first/site/index.html $(DIST)/verify/second/site/index.html
 
 ci: build check verify
 
-install-pre-push:
-	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) scripts/pre_push.py --install
-
-pre-push:
-	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) scripts/pre_push.py --ref HEAD
-
 clean:
-	$(PYTHON) scripts/build_site.py --clean-managed
+	rm -rf $(DIST)
 
-serve: $(DOCS_READY)
-	@set -eu; \
-	preview_dir=$$(mktemp -d); \
-	trap 'rm -rf "$$preview_dir"' EXIT; \
-	$(VENV_PYTHON) scripts/build_site.py --output "$$preview_dir/site"; \
-	$(VENV_PYTHON) -u -m http.server "$(PORT)" --bind 127.0.0.1 --directory "$$preview_dir/site"
+serve: build
+	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory $(DIST)/site
 
-mentat:
-	@command -v "$(MENTAT)" >/dev/null 2>&1 || { echo 'mentat not found; install with: uv tool install <path-to-pinned-mentat-wheel>' >&2; exit 127; }
-	"$(MENTAT)" $(MENTAT_ARGS)
+sync-standards:
+	@{ test -n "$(TAG)" && test -n "$(COMMIT)"; } || { echo 'usage: make sync-standards TAG=vX.Y.Z COMMIT=<full commit id>' >&2; exit 2; }
+	$(PYTHON) scripts/sync_standards.py --tag "$(TAG)" --commit "$(COMMIT)"
 
-$(VENV_PYTHON):
-	$(PYTHON) -m venv .venv
-
-$(DOCS_READY): requirements-docs.txt $(VENV_PYTHON)
-	$(VENV_PYTHON) -m pip install -r requirements-docs.txt
-	touch "$@"
-
-$(DEV_READY): requirements-dev.txt $(DOCS_READY)
-	$(VENV_PYTHON) -m pip install -r requirements-dev.txt
-	touch "$@"
+install-pre-push:
+	git config core.hooksPath .githooks
+	@echo 'Git now runs .githooks/pre-push (make ci) before each push.'
