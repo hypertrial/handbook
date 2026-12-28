@@ -67,7 +67,14 @@ class PublicationTests(unittest.TestCase):
             parser = SiteParser()
             document = (self.out / path).read_text(encoding="utf-8")
             parser.feed(document)
-            self.assertIn("Hypertrial Labs · Glossary", document)
+            self.assertEqual(document.count("<h1"), 1)
+            self.assertIn("Explore the Glossary", document)
+            self.assertIn('href="#search"', document)
+            self.assertIn('id="search-input"', document)
+            self.assertIn('placeholder="Search Terms or Press /"', document)
+            self.assertIn('aria-label="Filter by Family"', document)
+            self.assertIn('aria-label="Jump to Letter"', document)
+            self.assertIn('class="term lab-card"', document)
             self.assertNotIn("Editions:", document)
             self.assertTrue(parser.preformatted)
             self.assertTrue(all(pre.get("tabindex") == "0" for pre in parser.preformatted))
@@ -83,6 +90,52 @@ class PublicationTests(unittest.TestCase):
             self.assertTrue(expected.issubset(set(parser.links)))
             self.assertIn("https://creativecommons.org/licenses/by/4.0/", parser.links)
         self.assertIn('content="noindex,follow"', (self.out / "v1.0.0/index.html").read_text())
+
+    def test_all_approved_editions_remain_discoverable(self) -> None:
+        _, document = publication.approved_data()
+        with patch.object(publication, "RELEASES", {"v1.0.0": {}, "v2.0.0": {}}):
+            rendered = publication.content(document, "v1.0.0")
+        self.assertIn('href="/v1.0.0/"', rendered)
+        self.assertIn('href="/v2.0.0/"', rendered)
+        self.assertIn('href="/v1.0.0/terms.json"', rendered)
+        self.assertIn('https://github.com/hypertrial/handbook/releases/tag/v1.0.0', rendered)
+
+    def test_heading_names_are_only_capitalization_changes(self) -> None:
+        _, document = publication.approved_data()
+        released = {term["term"] for version in publication.RELEASES
+                    for term in publication.approved_data(version)[1]["terms"]}
+        self.assertTrue(set(publication.HEADING_NAMES).issubset(released))
+        for original, heading in publication.HEADING_NAMES.items():
+            self.assertEqual(original.casefold(), heading.casefold())
+        rendered = publication.content(document, "v1.0.0")
+        self.assertIn('>Abstract Interpretation</a></h3>', rendered)
+        self.assertIn('>ACID</a></h3>', rendered)
+        self.assertIn('>Claims and Evidence</a>', rendered)
+        self.assertNotIn('>Claims And Evidence</a>', rendered)
+        term = next(term for term in document["terms"] if term["see"] and any(
+            related["term"] in publication.HEADING_NAMES
+            for related in document["terms"] if related["id"] in term["see"]
+        ))
+        by_id = {item["id"]: item for item in document["terms"]}
+        article = publication.article(term, by_id, document["standards"]["tag"])
+        related = next(by_id[id_]["term"] for id_ in term["see"]
+                       if by_id[id_]["term"] in publication.HEADING_NAMES)
+        self.assertIn('See Also:', article)
+        self.assertIn(f'>{publication.HEADING_NAMES[related]}</a>', article)
+
+    def test_unknown_standard_name_uses_generated_fallback(self) -> None:
+        _, document = publication.approved_data()
+        term = dict(document["terms"][0], standard={"id": "new-standard", "anchor": "scope"})
+        by_id = {item["id"]: item for item in document["terms"]}
+        rendered = publication.article(term, by_id, "v1.0.0")
+        self.assertIn('href="https://standards.hypertrial.ai/v1.0.0/new-standard/#scope">New Standard</a>', rendered)
+
+    def test_invalid_heading_name_fails_closed(self) -> None:
+        for names in ({"Not a released term": "Not a Released Term"},
+                      {"Abstract interpretation": "Changed meaning"}):
+            with self.subTest(names=names), patch.object(publication, "HEADING_NAMES", names):
+                with patch.object(publication, "OUT", self.out), self.assertRaises(ValueError):
+                    publication.build()
 
     def test_bad_release_digest_fails_closed(self) -> None:
         bad = Path(self.temp.name) / "terms.json"

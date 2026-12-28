@@ -29,13 +29,34 @@ async function check(browserType) {
       for (const route of routes) {
         await page.goto(origin + route)
         await page.evaluate(() => document.fonts.ready)
-        assert.equal(await page.locator('header nav a').count(), 3)
+        const resources = page.locator('nav[aria-label="Resources"]')
+        assert.deepEqual(await resources.getByRole('link').allTextContents(), ['Handbook', 'Standards', 'Anki'])
+        assert.equal(await resources.locator('[aria-current]').textContent(), {handbook: 'Handbook', standards: 'Standards', anki: 'Anki'}[resource])
+        assert.equal(await page.locator('header .ht-brand').getAttribute('href'), 'https://www.hypertrial.ai/')
+        assert.deepEqual(await page.locator('footer a').allTextContents(), ['GitHub', 'LinkedIn', 'X', 'Contact', 'Privacy', 'Terms'])
+        assert.deepEqual(await page.locator('footer a').evaluateAll(nodes => nodes.map(n => n.href)), [
+          'https://github.com/hypertrial', 'https://www.linkedin.com/company/hypertrialai', 'https://x.com/hypertrialai',
+          'mailto:matt@hypertrial.ai', 'https://www.hypertrial.ai/privacy', 'https://www.hypertrial.ai/terms'
+        ])
+        if (route === '/') {
+          const titles = {handbook: 'Hypertrial Handbook', standards: 'Engineering Standards', anki: 'Learn the Language of Assurance'}
+          assert.equal(await page.locator('.lab-hero h1').textContent(), titles[resource])
+          assert.ok(await page.locator('.lab-hero svg').isVisible())
+        }
         assert.equal(await page.locator('h1').count(), 1)
         if (browserType === chromium) await page.keyboard.press('Tab')
         else await page.locator('.ht-skip').focus()
         assert.ok(await page.locator('.ht-skip:focus').count())
         await page.keyboard.press('Enter')
         assert.equal(await page.evaluate(() => document.activeElement.id), 'main')
+        const menu = page.locator('header summary')
+        await menu.focus()
+        await page.keyboard.press('Enter')
+        assert.ok(await page.getByRole('link', {name: 'TitanSkies'}).isVisible())
+        assert.ok(await page.getByRole('link', {name: 'TravelCanary'}).isVisible())
+        await page.keyboard.press('Escape')
+        assert.ok(await page.locator('header summary:focus').count())
+        assert.equal(await page.locator('header details[open]').count(), 0)
         for (const size of [200, 100]) {
           const fits = await page.evaluate(percent => {
             document.documentElement.style.fontSize = percent + '%'
@@ -58,21 +79,21 @@ async function check(browserType) {
           await page.fill('#standard-search', 'required check')
           await page.locator('#search-results a').first().waitFor()
           await page.fill('#standard-search', 'zz_no_match')
-          await page.getByText('0 standards found.', {exact: true}).waitFor()
+          await page.getByText('0 standards found', {exact: true}).waitFor()
         } else if (resource === 'handbook') {
           await page.keyboard.press('/')
-          assert.equal(await page.evaluate(() => document.activeElement.id), 'search')
-          await page.fill('#search', 'zz_no_match')
+          assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
+          await page.fill('#search-input', 'zz_no_match')
           await page.locator('#empty').waitFor()
-          await page.fill('#search', '')
+          await page.fill('#search-input', '')
           const before = await page.locator('article.term:visible').count()
           await page.locator('[data-filter=assurance]').click()
           assert.ok(await page.locator('article.term:visible').count() < before)
         } else if (resource === 'anki') {
-          const samples = page.locator('details summary')
+          const samples = page.locator('main details summary')
           assert.equal(await samples.count(), 3)
           await samples.last().click()
-          assert.ok(await page.locator('details[open] a').isVisible())
+          assert.ok(await page.locator('main details[open] a').isVisible())
         } else throw Error('Unknown resource')
       }
     }

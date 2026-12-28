@@ -2,7 +2,7 @@
   "use strict";
 
   document.documentElement.classList.add("js");
-  var search = document.getElementById("search");
+  var search = document.getElementById("search-input");
   var count = document.getElementById("count");
   var empty = document.getElementById("empty");
   var chips = Array.prototype.slice.call(document.querySelectorAll("button[data-filter]"));

@@ -13,7 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import render_example, render_inline  # noqa: E402
-from shared.layout import copy_assets, page  # noqa: E402
+from heading_names import HEADING_NAMES, STANDARD_NAMES  # noqa: E402
+from shared.layout import copy_assets, hero, page  # noqa: E402
 
 VERSION = "v1.0.0"
 COMMIT = "26e571c7cef0604c3a7c727878901cd51806e7a5"
@@ -55,22 +56,22 @@ def article(term: dict, by_id: dict, tag: str) -> str:
     search = escape(f'{term["term"]} {term["definition"]}'.casefold(), quote=True)
     example = render_example(term["example"]).replace("<pre>", '<pre tabindex="0">')
     result = [
-        f'<article id="{term_id}" class="term" data-family="{family}" data-search="{search}">',
-        f'<h3 class="term-title"><a href="#{term_id}">{escape(term["term"])}</a></h3>',
+        f'<article id="{term_id}" class="term lab-card" data-family="{family}" data-search="{search}">',
+        f'<h3 class="term-title"><a href="#{term_id}">{escape(HEADING_NAMES.get(term["term"], term["term"]))}</a></h3>',
         f'<p class="tag tag-{family}">{escape(term["family"].title())}</p>',
         f'<p class="definition">{render_inline(term["definition"])}</p>',
         f'<div class="example">{example}</div>',
     ]
     if term["see"]:
         links = ", ".join(
-            f'<a href="#{escape(related, quote=True)}">{escape(by_id[related]["term"])}</a>'
+            f'<a href="#{escape(related, quote=True)}">{escape(HEADING_NAMES.get(by_id[related]["term"], by_id[related]["term"]))}</a>'
             for related in term["see"]
         )
-        result.append(f'<p class="see">See also: {links}</p>')
+        result.append(f'<p class="see">See Also: {links}</p>')
     standard = term["standard"]
     if standard:
         url = f'https://standards.hypertrial.ai/{tag}/{standard["id"]}/#{standard["anchor"]}'
-        title = standard["id"].replace("-", " ").title()
+        title = STANDARD_NAMES.get(standard["id"], standard["id"].replace("-", " ").title())
         result.append(f'<p class="standard">Standard: <a href="{escape(url, quote=True)}">{escape(title)}</a></p>')
     result.append("</article>")
     return "\n".join(result)
@@ -89,34 +90,41 @@ def content(document: dict, version: str) -> str:
     sections = []
     for letter, group in groups.items():
         entries = "\n".join(article(term, by_id, document["standards"]["tag"]) for term in group)
-        sections.append(f'<section class="group" id="{group_id(letter)}"><h2 class="group-title">{letter}</h2>\n{entries}</section>')
+        sections.append(f'<section class="group" id="{group_id(letter)}"><h2 class="group-title">{letter}</h2><div class="term-grid">\n{entries}</div></section>')
     editions = " · ".join(
         f'<a href="/{html.escape(v, quote=True)}/">{html.escape(v)}</a>' for v in RELEASES
     )
-    editions = f" · Editions: {editions}" if len(RELEASES) > 1 else ""
-    intro = '''<div class="glossary-intro">
-<p class="eyebrow">Hypertrial Labs · Glossary</p>
-<h1>Hypertrial Handbook</h1>
-<p class="lede">A glossary of assurance, data and engineering terms, with a definition and an example for each.</p>
-<p class="edition">Version {version}{editions} · <a href="https://github.com/hypertrial/handbook/releases/tag/{version}">Release Notes</a></p>
-<div class="controls">
-<form class="search" role="search"><label for="search">Search terms and definitions</label><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search terms, or press / to focus"></form>
-<div class="filters" role="group" aria-label="Show families">
+    editions = f'<p>Available Editions: {editions}</p>' if len(RELEASES) > 1 else ""
+    intro = f'''<section id="search" class="glossary-tools lab-section" aria-labelledby="explore-heading">
+<div class="home-grid glossary-tools-grid">
+<div>
+<h2 id="explore-heading">Explore the Glossary</h2>
+<p class="lede">Browse {len(terms)} terms by letter or narrow the glossary by family and keyword.</p>
+<noscript><p>Browse the terms below by letter. Search and filters require JavaScript.</p></noscript>
+</div>
+<div class="controls lab-card">
+<form class="search" role="search"><label for="search-input">Search Terms and Definitions</label><input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search Terms or Press /"></form>
+<div class="filters" role="group" aria-label="Filter by Family">
 <button type="button" class="chip" data-filter="assurance" aria-pressed="true">Assurance</button>
 <button type="button" class="chip" data-filter="data" aria-pressed="true">Data</button>
 <button type="button" class="chip" data-filter="standards" aria-pressed="true">Standards</button>
-</div><p id="count" class="count" aria-live="polite">{count} of {count} terms</p></div>
-<nav class="letters" aria-label="Jump to letter">'''
-    intro = intro.replace('{version}', html.escape(version)).replace('{editions}', editions).replace('{count}', str(len(terms)))
-    ending = '''</nav></div>
-<p id="empty" class="empty" hidden>No terms match this search and these families.</p>
-''' + "\n".join(sections) + '''
-<div class="glossary-credit"><p>Terms are by Hypertrial Labs and available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Site code is MIT. <a href="/{version}/terms.json">Download terms.json</a> · <a href="https://github.com/hypertrial/handbook">View Source</a></p></div>'''
-    return intro + letters + ending.replace('{version}', html.escape(version))
+</div><p id="count" class="count" aria-live="polite">{len(terms)} of {len(terms)} terms</p></div>
+</div>
+<nav class="letters" aria-label="Jump to Letter">'''
+    ending = '''</nav></section>
+<p id="empty" class="empty" hidden>No terms match this search and these families</p>
+''' + "\n".join(sections) + f'''
+<div class="glossary-credit"><p>Terms are by Hypertrial Labs and available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Site code is MIT.</p><p><a href="/{html.escape(version, quote=True)}/terms.json">Download terms.json</a> · <a href="https://github.com/hypertrial/handbook/releases/tag/{html.escape(version, quote=True)}">Release Notes</a></p>{editions}</div>'''
+    return intro + letters + ending
 
 
 def build() -> None:
     approved = {version: approved_data(version) for version in RELEASES}
+    released_names = {term["term"] for _, document in approved.values() for term in document["terms"]}
+    if set(HEADING_NAMES) - released_names:
+        raise ValueError("heading names contain terms absent from approved releases")
+    if any(source.casefold() != display.casefold() for source, display in HEADING_NAMES.items()):
+        raise ValueError("heading names may differ from released terms only in capitalization")
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -132,7 +140,17 @@ def build() -> None:
         extra_head = '<link rel="stylesheet" href="/glossary.css"><script defer src="/filter.js"></script>'
         if prefix:
             extra_head += '<meta name="robots" content="noindex,follow">'
-        rendered = page("handbook", "Hypertrial Handbook", "Search Hypertrial’s glossary of software and data assurance terms.", path, content(document, selected), version=selected, extra_head=extra_head)
+        rendered = page(
+            "handbook", "Hypertrial Handbook",
+            "Search Hypertrial’s glossary of software and data assurance terms.",
+            path, content(document, selected), version=selected, extra_head=extra_head,
+            hero=hero(
+                "Hypertrial Handbook",
+                "A glossary of assurance, data and engineering terms, with a definition and an example for each.",
+                "Search the Handbook", "#search", "View on GitHub",
+                "https://github.com/hypertrial/handbook",
+            ),
+        )
         (target / "index.html").write_text(rendered, encoding="utf-8")
         (target / "terms.json").write_bytes(data)
     print(f"Built {len(approved)} approved Handbook edition(s) in {OUT}")
