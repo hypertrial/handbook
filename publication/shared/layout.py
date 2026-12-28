@@ -47,11 +47,19 @@ HEADER = f"""<a href="#main" class="ht-skip">Skip to Content</a>
 <a class="ht-brand" href="{LABS}" aria-label="Hypertrial Labs Home">
 <img width="100" height="100" alt="" src="/assets/hypertrial-mark.svg">Hypertrial Labs</a>
 <nav aria-label="Main Navigation">
-<details>
+<details name="main-navigation">
 <summary>Research Labs</summary>
 <div>
 <a href="https://www.titanskies.com/" {EXTERNAL}>TitanSkies</a>
 <a href="https://travelcanary.org/" {EXTERNAL}>TravelCanary</a>
+</div>
+</details>
+<details name="main-navigation" class="resources-menu">
+<summary>Resources</summary>
+<div>
+<a href="https://standards.hypertrial.ai/">Standards</a>
+<a href="https://handbook.hypertrial.ai/">Handbook</a>
+<a href="https://anki.hypertrial.ai/">Anki</a>
 </div>
 </details>
 <a href="{LABS}#method">How We Work</a>

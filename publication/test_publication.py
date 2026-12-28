@@ -67,6 +67,15 @@ class PublicationTests(unittest.TestCase):
             parser = SiteParser()
             document = (self.out / path).read_text(encoding="utf-8")
             parser.feed(document)
+            header = document.split('</header>', 1)[0]
+            self.assertLess(header.index('<summary>Research Labs</summary>'), header.index('<summary>Resources</summary>'))
+            resources = header.split('<summary>Resources</summary>', 1)[1].split('</details>', 1)[0]
+            self.assertEqual(resources.count('<a '), 3)
+            self.assertLess(resources.index('>Standards</a>'), resources.index('>Handbook</a>'))
+            self.assertLess(resources.index('>Handbook</a>'), resources.index('>Anki</a>'))
+            for site in ('standards', 'handbook', 'anki'):
+                self.assertIn(f'href="https://{site}.hypertrial.ai/"', resources)
+            self.assertNotIn('target=', resources)
             self.assertEqual(document.count("<h1"), 1)
             self.assertIn("Explore the Glossary", document)
             self.assertIn('href="#search"', document)
