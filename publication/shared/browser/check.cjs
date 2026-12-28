@@ -37,9 +37,11 @@ async function check(browserType) {
           assert.equal(rows[0], rows[1])
           assert.equal(rows[2], rows[3])
         }
-        const resources = page.locator('nav[aria-label="Resources"]')
-        assert.deepEqual(await resources.getByRole('link').allTextContents(), ['Handbook', 'Standards', 'Anki'])
-        assert.equal(await resources.locator('[aria-current]').textContent(), {handbook: 'Handbook', standards: 'Standards', anki: 'Anki'}[resource])
+        assert.equal(await page.locator('nav[aria-label="Resources"], .resource-bar').count(), 0)
+        const edition = page.locator('main .version-link')
+        assert.ok(await edition.isVisible())
+        assert.equal(await edition.getAttribute('href'), '/v1.0.0/')
+        assert.equal(await edition.innerText(), {handbook: 'Handbook', standards: 'Standards', anki: 'Anki'}[resource] + ' v1.0.0')
         assert.equal(await page.locator('header .ht-brand').getAttribute('href'), 'https://www.hypertrial.ai/')
         assert.deepEqual(await page.locator('footer a').allTextContents(), ['GitHub', 'LinkedIn', 'X', 'Contact', 'Privacy', 'Terms'])
         assert.deepEqual(await page.locator('footer a').evaluateAll(nodes => nodes.map(n => n.href)), [
