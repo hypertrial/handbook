@@ -131,10 +131,32 @@ pre { max-width: 100%; overflow: auto; }
   .site-bar nav { font-size: .875rem; line-height: 1.5rem; column-gap: 1rem; }
   :where(main, main [id], main :focus, footer :focus) { scroll-margin-top: 10.5rem; }
 }
+/* Keep all three destinations in one row on small phones. */
+@container (width < 23rem) {
+  .site-bar nav {
+    column-gap: 0.625rem;
+  }
+  .site-bar nav svg {
+    display: none;
+  }
+  .site-bar summary {
+    gap: 0.25rem;
+  }
+}
 @container (width < 19rem) {
+  /* Enlarged text can make a pinned header cover half of the reading area. */
+  .ht-header {
+    position: relative;
+  }
+  .ht-footer .wrap :is(nav, ul) {
+    column-gap: 0.75rem;
+  }
+  .ht-footer .wrap a {
+    min-height: 44px;
+  }
   .site-bar { padding-block: .25rem; }
   .site-bar .ht-brand { font-size: 1rem; }
-  :where(main, main [id], main :focus, footer :focus) { scroll-margin-top: 12rem; }
+  :where(main, main [id], main :focus, footer :focus) { scroll-margin-top: 1rem; }
 }
 @media (max-height: 28em) {
   @container (width >= 34rem) {
@@ -170,12 +192,13 @@ pre { max-width: 100%; overflow: auto; }
 .resource-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; color: var(--muted); font-size: .875rem; }
 .resource-bar a[aria-current] { color: var(--ink); text-decoration: underline .1875rem var(--orange); text-underline-offset: .5rem; }
 .resource-bar a:hover { text-decoration: underline; }
-@media (max-width: 479px) { .resource-bar nav { font-size: .875rem; } }
+@media (max-width: 479px) { .resource-bar nav { font-size: .875rem; }
+  .resource-links .version-name { display: none; } }
 
 /* Same two link groups as the Labs footer. */
 .ht-footer { background: var(--navy); border-top: 1px solid rgb(255 255 255 / 15%); }
 .ht-footer .wrap { flex-direction: column; align-items: stretch; gap: .5rem; padding-block: 1.5rem; }
-.ht-footer nav, .ht-footer ul { gap: .25rem 1.5rem; }
+.ht-footer nav, .ht-footer ul { row-gap: .25rem; column-gap: 1.5rem; }
 .ht-footer ul { list-style: none; padding: 0; margin: 0; }
 .ht-footer ul:first-child a { margin-inline: -.5rem; padding-inline: .5rem; }
 .ht-footer p, .ht-footer a { color: rgb(255 255 255 / 80%); font: .875rem/1.25rem Arial, sans-serif; margin-block: 0; }
@@ -184,6 +207,13 @@ pre { max-width: 100%; overflow: auto; }
 }
 @media print {
   .ht-header { position: static; }
+  .resource-bar, .ht-skip { display: none; }
   .ht-header, .ht-footer, .lab-hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .lab-card { break-inside: avoid; }
+}
+
+/* Keep the field label in view on direct links to search. */
+:where(main input[type="search"][id]) { scroll-margin-top: calc(var(--header-height) + 4rem); }
+@container (width < 19rem) {
+  :where(main input[type="search"][id]) { scroll-margin-top: 4rem; }
 }

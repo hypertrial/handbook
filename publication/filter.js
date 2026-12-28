@@ -5,6 +5,12 @@
   var search = document.getElementById("search-input");
   var count = document.getElementById("count");
   var empty = document.getElementById("empty");
+  var reset = document.getElementById("reset-filters");
+  var letters = document.querySelector(".letters");
+  var links = letters.querySelectorAll("a");
+  var action = document.querySelector('.hero-actions a[href="#search"]');
+  action.href = "#search-input";
+  action.textContent = "Search the Handbook";
   var chips = Array.prototype.slice.call(document.querySelectorAll("button[data-filter]"));
   var articles = Array.prototype.slice.call(document.querySelectorAll("article.term"));
   var groups = Array.prototype.slice.call(document.querySelectorAll("section.group"));
@@ -43,6 +49,11 @@
     groups.forEach(function (group) {
       group.hidden = group.querySelectorAll("article.term:not([hidden])").length === 0;
     });
+    links.forEach(function (link) {
+      link.hidden = document.getElementById(link.hash.slice(1)).hidden;
+    });
+    letters.hidden = shown < 2;
+    reset.hidden = !search.value && Object.keys(families).length === chips.length;
     count.textContent = shown + " of " + articles.length + " terms";
     empty.hidden = shown !== 0;
   }
@@ -77,6 +88,10 @@
     target.scrollIntoView();
   }
 
+  reset.addEventListener("click", function () {
+    resetFilters();
+    search.focus();
+  });
   search.addEventListener("input", apply);
   search.form.addEventListener("submit", function (event) {
     event.preventDefault();

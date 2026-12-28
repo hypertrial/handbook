@@ -15,7 +15,7 @@ async function check(browserType) {
     const page = await browser.newPage()
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
-    await page.route('**/*', route => {
+    function serve(route) {
       const url = new URL(route.request().url())
       const file = path.join(directory, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '')
       if (url.origin !== origin || !file.startsWith(directory + path.sep) || !fs.existsSync(file)) {
@@ -23,12 +23,18 @@ async function check(browserType) {
         return route.abort()
       }
       return route.fulfill({ path: file })
-    })
+    }
+    await page.route('**/*', serve)
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 })
       for (const route of routes) {
         await page.goto(origin + route)
         await page.evaluate(() => document.fonts.ready)
+        if (width === 320) {
+          const rows = await page.locator('header nav > *').evaluateAll(nodes =>
+            nodes.map(node => node.getBoundingClientRect().top))
+          assert.equal(new Set(rows).size, 1, 'phone navigation should fit on one row')
+        }
         const resources = page.locator('nav[aria-label="Resources"]')
         assert.deepEqual(await resources.getByRole('link').allTextContents(), ['Handbook', 'Standards', 'Anki'])
         assert.equal(await resources.locator('[aria-current]').textContent(), {handbook: 'Handbook', standards: 'Standards', anki: 'Anki'}[resource])
@@ -62,6 +68,16 @@ async function check(browserType) {
             document.documentElement.style.fontSize = percent + '%'
             return document.documentElement.scrollWidth <= innerWidth
           }, size)
+          if (width === 320 && size === 200) {
+            assert.equal(await page.locator('header').evaluate(el => getComputedStyle(el).position), 'relative')
+          }
+          if (route === '/make/') {
+            const tables = await page.locator('.std-table-scroll').evaluateAll(nodes => nodes.map(node => ({
+              overflow: node.scrollWidth > node.clientWidth,
+              hint: node.previousElementSibling.getBoundingClientRect().height > 0
+            })))
+            assert.ok(tables.length > 0 && tables.every(t => t.overflow === t.hint))
+          }
           assert.ok(fits, resource + route + ' overflow at ' + width + 'px, ' + size + '%')
         }
         if (browserType === chromium && [320, 1280].includes(width)) {
@@ -76,26 +92,83 @@ async function check(browserType) {
         }
         if (route !== '/') continue
         if (resource === 'standards') {
+          await page.locator('.hero-actions .button').click()
+          assert.equal(await page.evaluate(() => document.activeElement.id), 'standard-search')
+          const heading = await page.locator('#search-heading').boundingBox()
+          const header = await page.locator('header').boundingBox()
+          assert.ok(heading.y >= header.y + header.height, 'search heading stays below the header')
+          const failure = width === 320 ? { json: { error: 'unavailable' } } : { status: 503 }
+          await page.route('**/search-index.json', r => r.fulfill(failure), { times: 1 })
           await page.fill('#standard-search', 'required check')
+          await page.locator('#retry-search').click()
+          assert.equal(await page.inputValue('#standard-search'), 'required check')
           await page.locator('#search-results a').first().waitFor()
           await page.fill('#standard-search', 'zz_no_match')
           await page.getByText('0 standards found', {exact: true}).waitFor()
         } else if (resource === 'handbook') {
+          await page.locator('.hero-actions .button').click()
+          assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
+          if (width === 320 && browserType === chromium) {
+            await page.emulateMedia({ forcedColors: 'active' })
+            await page.keyboard.press('Tab')
+            const focused = page.locator('.chip:focus-visible')
+            assert.equal(await focused.count(), 1)
+            assert.ok(await focused.evaluate(el => {
+              const style = getComputedStyle(el)
+              return style.outlineStyle !== 'none' && parseFloat(style.outlineOffset) > 0
+            }), 'selected filters still need a separate keyboard focus ring')
+            await page.emulateMedia({ forcedColors: 'none' })
+          }
+          await page.locator('[data-filter=assurance]').focus()
           await page.keyboard.press('/')
           assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
           await page.fill('#search-input', 'zz_no_match')
           await page.locator('#empty').waitFor()
-          await page.fill('#search-input', '')
+          assert.equal(await page.locator('.letters a:visible').count(), 0)
+          await page.locator('#reset-filters').click()
+          assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
+          assert.equal(await page.inputValue('#search-input'), '')
           const before = await page.locator('article.term:visible').count()
           await page.locator('[data-filter=assurance]').click()
           assert.ok(await page.locator('article.term:visible').count() < before)
+          await page.fill('#search-input', 'data')
+          assert.deepEqual(await page.locator('.letters a:visible').evaluateAll(links => links.map(a => a.hash)),
+            await page.locator('section.group:visible').evaluateAll(groups => groups.map(g => '#' + g.id)))
+          await page.locator('.letters a:visible').first().click()
+          assert.equal(await page.inputValue('#search-input'), 'data')
+          await page.locator('#reset-filters').click()
+          assert.equal(await page.locator('article.term:visible').count(), before)
         } else if (resource === 'anki') {
+          assert.equal(await page.locator('#import a[download]').getAttribute('href'),
+            await page.locator('.hero-actions .button').getAttribute('href'))
           const samples = page.locator('main details summary')
           assert.equal(await samples.count(), 3)
           await samples.last().click()
           assert.ok(await page.locator('main details[open] a').isVisible())
         } else throw Error('Unknown resource')
       }
+    }
+    if (resource === 'standards') {
+      for (const [width, height] of [[320, 460], [667, 200], [667, 320]]) {
+        await page.setViewportSize({ width, height })
+        await page.goto(origin)
+        await page.locator('.hero-actions .button').click()
+        const top = await page.locator('header').evaluate(el => el.getBoundingClientRect().bottom)
+        const heading = await page.locator('#search-heading').boundingBox()
+        const label = await page.locator('.std-search label').boundingBox()
+        const field = await page.locator('#standard-search').boundingBox()
+        assert.ok(!heading || heading.y >= top)
+        assert.ok(label.y >= top && field.y + field.height <= height)
+      }
+    }
+    if (resource !== 'anki') {
+      const fallback = await browser.newPage({ javaScriptEnabled: false })
+      await fallback.route('**/*', serve)
+      await fallback.goto(origin)
+      assert.equal(await fallback.locator('input[type=search]:visible').count(), 0)
+      await fallback.locator('.hero-actions .button').click()
+      assert.equal(new URL(fallback.url()).hash, resource === 'standards' ? '#standards' : '#search')
+      await fallback.close()
     }
     assert.deepEqual(errors, [])
     console.log(resource, browserType.name(), 'passed')

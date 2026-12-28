@@ -56,6 +56,8 @@ Every term meets the entry contract and resolves against the pinned standards. T
 
 ## Published paths
 
+Readers can browse by letter without JavaScript. With JavaScript enabled, select Search the Handbook or press `/` to focus the search field. Letter links follow the filtered results. Reset Filters clears the query, restores all families and returns focus to search. Following a direct link to a hidden term also clears the filters so the term is visible. See the [website checks](publication/README.md).
+
 - The approved website build is `python3 publication/build.py`. It writes `dist/site/` from the byte-verified release in `publication/releases/v1.0.0/terms.json`. The build reads no work-in-progress terms. `publication/shared/` contains the shared website shell and licensed assets.
 - The current `terms.json` contract is retained at the root and `/v1.0.0/terms.json`. Its v1.0.0 bytes and old URLs are unchanged.
 - The legacy Pages workflow is manual. Choose `original` to restore the v1.0.0 glossary from immutable commit `26e571c7cef0604c3a7c727878901cd51806e7a5`. The workflow rebuilds that commit in a separate checkout and verifies the released JSON digest. Choose `forward` after the new site is live to preserve fragments and serve the release JSON directly. `python3 publication/compat.py` builds that output in `dist/compat/`.

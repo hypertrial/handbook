@@ -139,7 +139,8 @@ def page(
 <div class="wrap">
 <nav aria-label="Resources">{"".join(links)}</nav>
 <div class="resource-links">{source}
-<a href="/{escape(version)}/">{SITES[site]} {escape(version)}</a></div>
+<a href="/{escape(version)}/" aria-label="{SITES[site]} {escape(version)}">
+<span class="version-name">{SITES[site]}</span> {escape(version)}</a></div>
 </div>
 </div>
 <div class="wrap">

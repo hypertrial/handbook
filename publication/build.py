@@ -108,11 +108,14 @@ def content(document: dict, version: str) -> str:
 <button type="button" class="chip" data-filter="assurance" aria-pressed="true">Assurance</button>
 <button type="button" class="chip" data-filter="data" aria-pressed="true">Data</button>
 <button type="button" class="chip" data-filter="standards" aria-pressed="true">Standards</button>
-</div><p id="count" class="count" aria-live="polite">{len(terms)} of {len(terms)} terms</p></div>
+</div>
+<div class="filter-status"><p id="count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>
+<button type="button" id="reset-filters" hidden>Reset Filters</button></div>
+<p id="empty" class="empty" hidden>No matches. Try another keyword or reset the filters.</p>
+</div>
 </div>
 <nav class="letters" aria-label="Jump to Letter">'''
     ending = '''</nav></section>
-<p id="empty" class="empty" hidden>No terms match this search and these families</p>
 ''' + "\n".join(sections) + f'''
 <div class="glossary-credit"><p>Terms are by Hypertrial Labs and available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Site code is MIT.</p><p><a href="/{html.escape(version, quote=True)}/terms.json">Download terms.json</a> · <a href="https://github.com/hypertrial/handbook/releases/tag/{html.escape(version, quote=True)}">Release Notes</a></p>{editions}</div>'''
     return intro + letters + ending
@@ -147,7 +150,7 @@ def build() -> None:
             hero=hero(
                 "Hypertrial Handbook",
                 "A glossary of assurance, data and engineering terms, with a definition and an example for each.",
-                "Search the Handbook", "#search", "View on GitHub",
+                "Browse the Handbook", "#search", "View on GitHub",
                 "https://github.com/hypertrial/handbook",
             ),
         )

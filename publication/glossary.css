@@ -9,8 +9,12 @@
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .5rem; }
 .chip { min-height: 2.75rem; padding: .4rem .9rem; border: 1px solid #8795a7; border-radius: 999px; background: white; color: var(--ink); cursor: pointer; font: inherit; font-size: .9rem; font-weight: 600; }
 .chip[aria-pressed="true"] { background: var(--navy); color: white; border-color: var(--navy); }
-.count, .empty { color: var(--muted); }
-.count { margin: .75rem 0 0; font-size: .9rem; }
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"] { border: 3px double ButtonText; padding: calc(.4rem - 2px) calc(.9rem - 2px); }
+}
+.filter-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; min-height: 2.75rem; }
+.filter-status p, .empty { margin: 0; color: var(--muted); font-size: .9rem; }
+#reset-filters { border: 0; background: transparent; padding: 0; min-height: 2.75rem; cursor: pointer; color: var(--blue); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .letters { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: 2rem; }
 .letters a { display: inline-flex; min-width: 2.75rem; min-height: 2.75rem; align-items: center; justify-content: center; border: 1px solid var(--rule); border-radius: .375rem; color: var(--blue); font-weight: 600; text-decoration: none; }
 .letters a:hover { background: var(--ice); }

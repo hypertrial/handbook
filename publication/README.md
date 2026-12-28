@@ -17,7 +17,10 @@ npm test
 Setup downloads packages and browser binaries. The tests use Node 24 and serve
 only local files from `dist/site` through Playwright. Check both browser engines,
 four screen widths, doubled text size, keyboard access, axe and the primary
-reader task. Review the public file list and preview before merging. Failures
+reader task. The checks cover Handbook filter reset and forced-color focus in
+Chromium, Standards search recovery and short screens, browsing both sites
+without JavaScript, and matching Anki download links.
+Review the public file list and preview before merging. Failures
 block release. Recheck links, HTTPS, file digests and downloads in production.
 
 The three resource repositories share the same files in `publication/shared`.

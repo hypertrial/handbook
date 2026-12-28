@@ -71,6 +71,8 @@ class PublicationTests(unittest.TestCase):
             self.assertIn("Explore the Glossary", document)
             self.assertIn('href="#search"', document)
             self.assertIn('id="search-input"', document)
+            self.assertIn('id="reset-filters" hidden', document)
+            self.assertIn('Browse the Handbook', document)
             self.assertIn('placeholder="Search Terms or Press /"', document)
             self.assertIn('aria-label="Filter by Family"', document)
             self.assertIn('aria-label="Jump to Letter"', document)
