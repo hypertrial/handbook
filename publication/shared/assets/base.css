@@ -79,10 +79,9 @@ pre { max-width: 100%; overflow: auto; }
 }
 .ht-skip:focus { transform: none; }
 .ht-header { background: var(--navy); color: white; position: sticky; top: 0; z-index: 30; }
-.site-bar, .site-bar nav, .ht-footer .wrap, .ht-footer nav, .ht-footer ul, .hero-actions,
-.resource-bar .wrap, .resource-bar nav { display: flex; align-items: center; flex-wrap: wrap; }
+.site-bar, .site-bar nav, .ht-footer .wrap, .ht-footer nav, .ht-footer ul, .hero-actions { display: flex; align-items: center; flex-wrap: wrap; }
 .site-bar { min-height: var(--header-height); justify-content: space-between; row-gap: .25rem; padding-block: .5rem; }
-.site-bar :is(a, summary), .ht-footer a, .resource-bar a {
+.site-bar :is(a, summary), .ht-footer a {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
@@ -193,14 +192,7 @@ pre { max-width: 100%; overflow: auto; }
   .assurance-graphic .desktop-labels { display: inline; }
   .assurance-graphic .mobile-labels { display: none; }
 }
-.resource-bar { border-bottom: 1px solid var(--rule); }
-.resource-bar .wrap { justify-content: space-between; gap: 0 1rem; padding-block: .5rem; }
-.resource-bar nav { gap: 0 clamp(.875rem, 3vw, 1.5rem); color: var(--blue); font-weight: 600; }
-.resource-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; color: var(--muted); font-size: .875rem; }
-.resource-bar a[aria-current] { color: var(--ink); text-decoration: underline .1875rem var(--orange); text-underline-offset: .5rem; }
-.resource-bar a:hover { text-decoration: underline; }
-@media (max-width: 479px) { .resource-bar nav { font-size: .875rem; }
-  .resource-links .version-name { display: none; } }
+.version-link { display: inline-block; font-size: .9rem; padding-block: .25rem; }
 
 /* Same two link groups as the Labs footer. */
 .ht-footer { background: var(--navy); border-top: 1px solid rgb(255 255 255 / 15%); }
@@ -214,7 +206,7 @@ pre { max-width: 100%; overflow: auto; }
 }
 @media print {
   .ht-header { position: static; }
-  .resource-bar, .ht-skip { display: none; }
+  .ht-skip { display: none; }
   .ht-header, .ht-footer, .lab-hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .lab-card { break-inside: avoid; }
 }

@@ -89,6 +89,13 @@ def footer() -> str:
 </footer>"""
 
 
+def version_link(site: str, version: str) -> str:
+    """Link directly to the selected edition, including on archived pages."""
+    tag = escape(version)
+    label = f"{SITES[site]} {tag}"
+    return f'<a class="version-link" href="/{tag}/" aria-label="{label}">{label}</a>'
+
+
 def page(
     site: str,
     title: str,
@@ -101,14 +108,6 @@ def page(
 ) -> str:
     """Render a trusted HTML body with escaped page metadata."""
     origin = f"https://{site}.hypertrial.ai"
-    links = []
-    for key, label in SITES.items():
-        href = "/" if key == site else f"https://{key}.hypertrial.ai/"
-        current = ' aria-current="true"' if key == site else ""
-        links.append(f'<a href="{href}"{current}>{label}</a>')
-    source = ""
-    if not hero and site in ("handbook", "standards"):
-        source = f'<a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub</a>'
     robots = (
         '<meta name="robots" content="noindex,follow">'
         if (path.startswith(f"/{version}/") or path == "/404.html")
@@ -143,14 +142,6 @@ def page(
 {HEADER}
 <main id="main" tabindex="-1">
 {hero}
-<div class="resource-bar">
-<div class="wrap">
-<nav aria-label="Resources">{"".join(links)}</nav>
-<div class="resource-links">{source}
-<a href="/{escape(version)}/" aria-label="{SITES[site]} {escape(version)}">
-<span class="version-name">{SITES[site]}</span> {escape(version)}</a></div>
-</div>
-</div>
 <div class="wrap">
 {body}
 </div>
@@ -161,7 +152,7 @@ def page(
 """
 
 
-def copy_assets(out: Path, site: str) -> None:
+def copy_assets(out: Path, site: str, version: str) -> None:
     """Copy only reviewed assets and create a useful static error page."""
     target = out / "assets"
     target.mkdir(parents=True, exist_ok=True)
@@ -176,12 +167,23 @@ def copy_assets(out: Path, site: str) -> None:
         "og-hypertrial.png",
     ):
         copyfile(Path(__file__).parent / "assets" / name, target / name)
+    source = ""
+    if site in ("handbook", "standards"):
+        source = f' · <a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub</a>'
     body = (
         '<section class="lab-section"><h1>Page Not Found</h1>'
         '<p class="lede">This address may have changed.</p>'
+        f"<p>{version_link(site, version)}{source}</p>"
         f'<a class="button" href="/">Go to {SITES[site]}</a></section>'
     )
     (out / "404.html").write_text(
-        page(site, "Page Not Found", "Return to the resource index.", "/404.html", body),
+        page(
+            site,
+            "Page Not Found",
+            "Return to the resource index.",
+            "/404.html",
+            body,
+            version=version,
+        ),
         encoding="utf-8",
     )

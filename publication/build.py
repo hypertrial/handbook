@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import render_example, render_inline  # noqa: E402
 from heading_names import HEADING_NAMES, STANDARD_NAMES  # noqa: E402
-from shared.layout import copy_assets, hero, page  # noqa: E402
+from shared.layout import copy_assets, hero, page, version_link  # noqa: E402
 
 VERSION = "v1.0.0"
 COMMIT = "26e571c7cef0604c3a7c727878901cd51806e7a5"
@@ -100,6 +100,7 @@ def content(document: dict, version: str) -> str:
 <div>
 <h2 id="explore-heading">Explore the Glossary</h2>
 <p class="lede">Browse {len(terms)} terms by letter or narrow the glossary by family and keyword.</p>
+{version_link("handbook", version)}
 <noscript><p>Browse the terms below by letter. Search and filters require JavaScript.</p></noscript>
 </div>
 <div class="controls lab-card">
@@ -131,7 +132,7 @@ def build() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    copy_assets(OUT, "handbook")
+    copy_assets(OUT, "handbook", VERSION)
     (OUT / "glossary.css").write_bytes((ROOT / "publication" / "glossary.css").read_bytes())
     (OUT / "filter.js").write_bytes((ROOT / "publication" / "filter.js").read_bytes())
     for prefix in ("", *RELEASES):
