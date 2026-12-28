@@ -1,9 +1,15 @@
 name: Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      output:
+        description: Site to publish after production verification
+        type: choice
+        options:
+          - original
+          - forward
+        default: original
 
 permissions:
   contents: read
@@ -21,9 +27,24 @@ jobs:
           persist-credentials: false
       - name: Gate and build the site
         run: make ci
+      - name: Check out original release for rollback
+        if: inputs.output == 'original'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 26e571c7cef0604c3a7c727878901cd51806e7a5
+          path: rollback-original
+          persist-credentials: false
+      - name: Build and verify original release
+        if: inputs.output == 'original'
+        run: |
+          make -C rollback-original build
+          echo "4ec649984aa6ad1745d6ae4f9a8f5a4d270818bd03feeee21496fb4c9d79fa8e  rollback-original/dist/site/terms.json" | sha256sum --check
+      - name: Prepare compatibility output when requested
+        if: inputs.output == 'forward'
+        run: python3 publication/compat.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: dist/site
+          path: ${{ inputs.output == 'forward' && 'dist/compat' || 'rollback-original/dist/site' }}
 
   deploy:
     needs: build

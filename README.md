@@ -48,7 +48,7 @@ macOS or Linux, POSIX `sh`, GNU Make 3.81 or later, Python 3.12 or later. The ne
 
 ## Gate
 
-Run `make help` for targets. There is no hosted CI gate. `make ci` runs locally; the versioned pre-push hook in `.githooks` runs it before each push after `make install-pre-push`. The Pages workflow reruns `make ci` before it deploys. Pages must be set to "GitHub Actions" in the repository settings.
+Run `make help` for targets. There is no hosted CI gate. `make ci` runs locally; the versioned pre-push hook in `.githooks` runs it before each push after `make install-pre-push`. The Pages workflow reruns `make ci` before a manual deployment. Pages must be set to "GitHub Actions" in the repository settings.
 
 ## What `make verify` claims
 
@@ -56,8 +56,10 @@ Every term meets the entry contract and resolves against the pinned standards. T
 
 ## Published paths
 
-- Site: <https://hypertrial.github.io/handbook/>, deployed from `main`.
-- `terms.json`: on the site and as a release asset.
+- The approved website build is `python3 publication/build.py`. It writes `dist/site/` from the byte-verified release in `publication/releases/v1.0.0/terms.json`. The build reads no work-in-progress terms. `publication/shared/` contains the shared website shell and licensed assets.
+- The current `terms.json` contract is retained at the root and `/v1.0.0/terms.json`. Its v1.0.0 bytes and old URLs are unchanged.
+- The legacy Pages workflow is manual. Choose `original` to restore the v1.0.0 glossary from immutable commit `26e571c7cef0604c3a7c727878901cd51806e7a5`. The workflow rebuilds that commit in a separate checkout and verifies the released JSON digest. Choose `forward` after the new site is live to preserve fragments and serve the release JSON directly. `python3 publication/compat.py` builds that output in `dist/compat/`.
+- Add the selected release, commit, counts and digest to `RELEASES` in `publication/build.py` through a reviewed change. Keep earlier release files and entries for their stable edition paths. The old compatibility feed remains the original v1.0.0 asset. Do not edit release JSON by hand.
 
 ## Evidence
 
@@ -83,7 +85,7 @@ We follow [Hypertrial Make v1.0.0](https://github.com/hypertrial/standards/blob/
 | `make clean` | `clean` | Removes `dist/` only. |
 | Extension | `serve` | Foreground preview on 127.0.0.1. |
 
-Excluded: hosted CI. The only workflow, `.github/workflows/pages.yml`, reruns `make ci` and deploys the site. There is no examples suite; `validate` and the real-repository unit test check the terms.
+Excluded: hosted CI. The workflow `.github/workflows/pages.yml` reruns `make ci` and deploys the selected legacy output on manual dispatch. There is no examples suite; `validate` and the real-repository unit test check the terms.
 
 ## Contributing
 

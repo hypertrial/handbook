@@ -1,0 +1,3322 @@
+{
+  "schema": 1,
+  "site": "https://hypertrial.github.io/handbook/",
+  "standards": {
+    "commit": "e44c167649320672768e64fca5f4fce2982dd09a51a18539b6240d161cfdcd06",
+    "sha256": "c407cab1ad661d43645e5b5980584fe093a08d93e9cc1ba61a0eac268b58fd52",
+    "tag": "v1.0.0"
+  },
+  "terms": [
+    {
+      "definition": "A theory for static analysis that computes over-approximations of program behavior by running the program over abstract values, such as intervals, instead of concrete ones.",
+      "example": "Interval analysis of \"i = 0; while i < n: i = i + 1\" with n in [1, 10] concludes that i lies in [0, 10] at the loop head. The real values are a subset of that interval, so a bound that holds on [0, 10] holds for every run.",
+      "family": "assurance",
+      "id": "abstract-interpretation",
+      "see": [
+        "static-analysis",
+        "soundness"
+      ],
+      "standard": null,
+      "term": "Abstract interpretation",
+      "url": "https://hypertrial.github.io/handbook/#abstract-interpretation"
+    },
+    {
+      "definition": "A test that checks whether a system meets a stated acceptance criterion, judged from the perspective of its intended use or customer.",
+      "example": "The criterion \"a 50,000-row CSV upload finishes in under 60 seconds\" becomes a test that uploads the fixture file and asserts the job duration is below 60 seconds. Passing it supports that the criterion holds for this build.",
+      "family": "assurance",
+      "id": "acceptance-test",
+      "see": [
+        "requirements-traceability",
+        "end-to-end-test"
+      ],
+      "standard": null,
+      "term": "Acceptance test",
+      "url": "https://hypertrial.github.io/handbook/#acceptance-test"
+    },
+    {
+      "definition": "The four transaction guarantees: atomicity (writes all apply or none do), consistency (constraints hold before and after), isolation (concurrent transactions do not interfere) and durability (committed writes persist).",
+      "example": "A transfer of 250.00 between two accounts commits both updates or neither:\n\n```sql\nBEGIN;\nUPDATE accounts SET balance = balance - 250.00 WHERE id = 1;\nUPDATE accounts SET balance = balance + 250.00 WHERE id = 2;\nCOMMIT;\n```",
+      "family": "data",
+      "id": "acid",
+      "see": [
+        "snapshot-isolation",
+        "idempotency",
+        "exactly-once-processing"
+      ],
+      "standard": null,
+      "term": "ACID",
+      "url": "https://hypertrial.github.io/handbook/#acid"
+    },
+    {
+      "definition": "A proof obligation accepted without a checked proof, usually marked by a keyword such as Admitted in Coq, so results using it are unverified.",
+      "example": "A Coq file ends the lemma sorted_insert with Admitted. Coq accepts the file with a warning, so the report must list sorted_insert as an unproved assumption, not as a verified lemma.",
+      "family": "assurance",
+      "id": "admitted-goal",
+      "see": [
+        "axiom",
+        "trusted-base"
+      ],
+      "standard": null,
+      "term": "Admitted goal",
+      "url": "https://hypertrial.github.io/handbook/#admitted-goal"
+    },
+    {
+      "definition": "A specialist check that selection logic runs because a change may affect its inputs.",
+      "example": "A commit that edits `schema/orders.json` selects the `schema-diff` check, which compares the schema with its copy at baseline revision 9f3c2ab6d1e480a57c23f9b0e8d4a17c65b2e390. The same commit does not select the browser suite, because none of its inputs changed.",
+      "family": "standards",
+      "id": "affected-check",
+      "see": [
+        "required-check",
+        "baseline-revision"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "continuous-integration",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/continuous-integration.md#terms"
+      },
+      "term": "Affected check",
+      "url": "https://hypertrial.github.io/handbook/#affected-check"
+    },
+    {
+      "definition": "The root document, `AGENTS.md`, that tells an agent how to work in the repository.",
+      "example": "AGENTS.md pins Hypertrial Standards to v1.0.0, lists the local command mapping with `make ci` as the gate, names the commands that write files or need credentials, and links to the reporting standard.",
+      "family": "standards",
+      "id": "agent-instructions",
+      "see": [
+        "root-entry-point",
+        "canonical-page"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "documentation",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/documentation.md#terms"
+      },
+      "term": "Agent instructions",
+      "url": "https://hypertrial.github.io/handbook/#agent-instructions"
+    },
+    {
+      "definition": "Automated flagging of metric values or volumes that depart from a statistical baseline built from history, without a pre-stated expected value.",
+      "example": "The `orders` row count for Sunday 2026-12-27 is 48,217 against a mean of 51,040 for the previous four Sundays, with standard deviation 1,130: a z-score of -2.5, beyond the monitor's threshold of 2, so it raises an alert.",
+      "family": "data",
+      "id": "anomaly-detection",
+      "see": [
+        "data-observability",
+        "freshness",
+        "false-positive",
+        "control-total"
+      ],
+      "standard": null,
+      "term": "Anomaly detection",
+      "url": "https://hypertrial.github.io/handbook/#anomaly-detection"
+    },
+    {
+      "definition": "A capability the project depends on for its declared work, so its command is required.",
+      "example": "A project with typed Python sources declares type checking as an applicable capability, so `make typecheck` is required and a missing mypy binary fails `make ci`. A project with no typed sources records that exclusion and its reason in the README.",
+      "family": "standards",
+      "id": "applicable-capability",
+      "see": [
+        "core-target",
+        "documented-equivalent"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "make",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md#terms"
+      },
+      "term": "Applicable capability",
+      "url": "https://hypertrial.github.io/handbook/#applicable-capability"
+    },
+    {
+      "definition": "A boolean condition stated at a point in a program or specification, which must hold whenever execution reaches that point, however it is checked.",
+      "example": "After a batch load, `if len(batch) != expected_rows: raise LoadError(...)` stops the job when a truncated file loads, before it publishes a partial table. A bare `assert` is stripped under `python -O`.",
+      "family": "assurance",
+      "id": "assertion",
+      "see": [
+        "runtime-assertion",
+        "invariant"
+      ],
+      "standard": null,
+      "term": "Assertion",
+      "url": "https://hypertrial.github.io/handbook/#assertion"
+    },
+    {
+      "definition": "A condition taken as true without being checked by the analysis that depends on it, so every result from that analysis is conditional on it.",
+      "example": "A revenue report assumes order IDs are unique in the source table. If duplicates exist, the total is wrong, and the report must list uniqueness as an unchecked assumption.",
+      "family": "assurance",
+      "id": "assumption",
+      "see": [
+        "trusted-base",
+        "environment-dependent-assumption"
+      ],
+      "standard": null,
+      "term": "Assumption",
+      "url": "https://hypertrial.github.io/handbook/#assumption"
+    },
+    {
+      "definition": "A structured argument, backed by evidence, that a stated claim about a system holds under its stated assumptions and scope.",
+      "example": "A case that the ledger never loses a committed transfer cites a model-checked atomicity property, fault-injection test results and a reviewed recovery procedure. It states the assumption that the disk honors fsync.",
+      "family": "assurance",
+      "id": "assurance-case",
+      "see": [
+        "assurance-report",
+        "verification-claim"
+      ],
+      "standard": null,
+      "term": "Assurance case",
+      "url": "https://hypertrial.github.io/handbook/#assurance-case"
+    },
+    {
+      "definition": "A written account of the claims, evidence, gaps and decisions for one artifact, structured by the assurance report template.",
+      "example": "`reports/parser-2026-12.md` covers three verification claims for the CSV parser. It lists the fuzzing suite skipped with its reason, and it gives the command and seed for each result, following the assurance report template.",
+      "family": "standards",
+      "id": "assurance-report",
+      "see": [
+        "assurance-case",
+        "verification-claim"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "reporting",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/reporting.md#terms"
+      },
+      "term": "Assurance report",
+      "url": "https://hypertrial.github.io/handbook/#assurance-report"
+    },
+    {
+      "definition": "A delivery guarantee under which every message is received one or more times, so duplicates are possible but no message is lost.",
+      "example": "A consumer writes offsets 8,950 to 9,001 (52 orders) to the warehouse, crashes before committing those offsets, and on restart reads the same 52 messages again.",
+      "family": "data",
+      "id": "at-least-once-delivery",
+      "see": [
+        "exactly-once-processing",
+        "idempotency",
+        "deduplication",
+        "retry"
+      ],
+      "standard": null,
+      "term": "At-least-once delivery",
+      "url": "https://hypertrial.github.io/handbook/#at-least-once-delivery"
+    },
+    {
+      "definition": "The verifier's signed ledger event for a candidate, made after running the checks again.",
+      "example": "The verifier signs ledger event `att-2026-04-12` for candidate `ridership-2026-03-candidate-1` after rerunning all 53 pairs and matching the audit counts of SAT 51, UNSAT 1 and UNKNOWN 1.",
+      "family": "standards",
+      "id": "attestation",
+      "see": [
+        "candidate",
+        "edition",
+        "audit"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Attestation",
+      "url": "https://hypertrial.github.io/handbook/#attestation"
+    },
+    {
+      "definition": "The report that counts verdicts from the evidence and checks coverage.",
+      "example": "`audit-2026-03.md` reports SAT 51, UNSAT 1 and UNKNOWN 1 for claims `daily-total` and `weekday-total`, covering 53 pairs and 31 units, with no pair missing its evidence.",
+      "family": "standards",
+      "id": "audit",
+      "see": [
+        "evidence",
+        "verdict",
+        "pair",
+        "candidate"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Audit",
+      "url": "https://hypertrial.github.io/handbook/#audit"
+    },
+    {
+      "definition": "A formula accepted without proof in a formal system, which every derivation in that system may use as a premise.",
+      "example": "Running #print axioms on a Lean theorem lists the axioms it uses, such as propext, Quot.sound and Classical.choice. A reader can then see which axioms the result depends on.",
+      "family": "assurance",
+      "id": "axiom",
+      "see": [
+        "trusted-base",
+        "admitted-goal"
+      ],
+      "standard": null,
+      "term": "Axiom",
+      "url": "https://hypertrial.github.io/handbook/#axiom"
+    },
+    {
+      "definition": "Reprocessing of a past period of data to correct, add or recompute its output after a logic change, a late arrival or a failed run.",
+      "example": "After a currency conversion fix, `daily_revenue` is backfilled for 2026-11-01 to 2026-12-27 by rerunning each of its 57 daily partitions with `INSERT OVERWRITE`, so each partition is replaced rather than appended.",
+      "family": "data",
+      "id": "backfill",
+      "see": [
+        "full-refresh",
+        "incremental-model",
+        "late-arriving-data",
+        "idempotency"
+      ],
+      "standard": null,
+      "term": "Backfill",
+      "url": "https://hypertrial.github.io/handbook/#backfill"
+    },
+    {
+      "definition": "A property of a schema change under which the new schema can still read data written under the old schema without loss or error.",
+      "example": "Adding a nullable `orders.channel` keeps history readable, since a v2.4 query returns NULL for the 7.3 million rows written before June; renaming `amount` to `amount_usd` breaks queries that still select `amount`.",
+      "family": "data",
+      "id": "backward-compatibility",
+      "see": [
+        "schema-evolution",
+        "schema-drift",
+        "data-contract"
+      ],
+      "standard": null,
+      "term": "Backward compatibility",
+      "url": "https://hypertrial.github.io/handbook/#backward-compatibility"
+    },
+    {
+      "definition": "The revision against which a change is compared when selecting affected checks or fingerprinting a working tree.",
+      "example": "`make ci` compares the working tree with baseline revision 9f3c2ab6d1e480a57c23f9b0e8d4a17c65b2e390 to choose the `schema-diff` affected check. When that commit is missing from a shallow clone, every affected check runs instead.",
+      "family": "standards",
+      "id": "baseline-revision",
+      "see": [
+        "affected-check",
+        "candidate-revision"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "version-control",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/version-control.md#terms"
+      },
+      "term": "Baseline revision",
+      "url": "https://hypertrial.github.io/handbook/#baseline-revision"
+    },
+    {
+      "definition": "A test design method that selects inputs at and just beside the edges of each equivalence partition, where off-by-one faults tend to occur.",
+      "example": "For the rule \"18 to 64 gets 10 percent\", the boundary tests are ages 17, 18, 64 and 65. A check written as age < 64 instead of age <= 64 fails at 64, while the midpoint 40 still passes.",
+      "family": "assurance",
+      "id": "boundary-value-analysis",
+      "see": [
+        "equivalence-partition",
+        "fault"
+      ],
+      "standard": null,
+      "term": "Boundary-value analysis",
+      "url": "https://hypertrial.github.io/handbook/#boundary-value-analysis"
+    },
+    {
+      "definition": "A model-checking method that encodes all executions up to a fixed depth k as a satisfiability problem, checking a property only within that bound.",
+      "example": "A bounded checker run at depth 10 on a queue that can receive 20 messages reports no violation. The claim covers executions of at most 10 steps, so executions of 11 or more steps are unexamined.",
+      "family": "assurance",
+      "id": "bounded-model-checking",
+      "see": [
+        "model-checking",
+        "sat"
+      ],
+      "standard": null,
+      "term": "Bounded model checking",
+      "url": "https://hypertrial.github.io/handbook/#bounded-model-checking"
+    },
+    {
+      "definition": "The fraction of decision outcomes, such as the true and false edges of each condition, that run at least once during the test suite's executions.",
+      "example": "In a function containing only \"if amount > limit:\", a test that passes amount 50 with limit 100 takes the false edge alone. Branch coverage for that function is 1 of 2 outcomes, or 50 percent.",
+      "family": "assurance",
+      "id": "branch-coverage",
+      "see": [
+        "statement-coverage",
+        "test-adequacy"
+      ],
+      "standard": null,
+      "term": "Branch coverage",
+      "url": "https://hypertrial.github.io/handbook/#branch-coverage"
+    },
+    {
+      "definition": "A change after which a previously conforming consumer may stop conforming.",
+      "example": "Renaming the make target `format-check` to `fmt-check` removes a core target, so the project publishes it as 2.0.0 rather than 1.4.0. Consumers pinned to v1.4.0 keep working until they choose to move.",
+      "family": "standards",
+      "id": "breaking-change",
+      "see": [
+        "upstream-pin",
+        "immutable-tag"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Breaking change",
+      "url": "https://hypertrial.github.io/handbook/#breaking-change"
+    },
+    {
+      "definition": "A publication built from the evidence and not yet promoted; a preliminary one cannot be attested.",
+      "example": "Candidate `ridership-2026-03-candidate-1` is built from the 53 evidence files and `audit-2026-03.md`, and it stays unpromoted and unattested until the verifier reruns the pairs.",
+      "family": "standards",
+      "id": "candidate",
+      "see": [
+        "edition",
+        "attestation",
+        "evidence",
+        "audit"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Candidate",
+      "url": "https://hypertrial.github.io/handbook/#candidate"
+    },
+    {
+      "definition": "A satisfying model or trace that has not yet been reproduced on the claimed artifact.",
+      "example": "An SMT encoding of `apply_discount` over integers returns `sat` with a model in which `discount` exceeds `price`. Until that model is replayed through the shipped `apply_discount` function, the result is recorded as `inconclusive` and the verification claim stays open.",
+      "family": "standards",
+      "id": "candidate-counterexample",
+      "see": [
+        "counterexample",
+        "sat"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "reporting",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/reporting.md#terms"
+      },
+      "term": "Candidate counterexample",
+      "url": "https://hypertrial.github.io/handbook/#candidate-counterexample"
+    },
+    {
+      "definition": "The full commit identifier of the revision that gates, claims and decisions are evaluated against.",
+      "example": "The verification claims, the `make ci` run and the release decision for v1.2.0 all name candidate revision 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07. A commit pushed afterward is a new candidate revision and needs its own verification claims and evidence records.",
+      "family": "standards",
+      "id": "candidate-revision",
+      "see": [
+        "baseline-revision",
+        "release-candidate"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "version-control",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/version-control.md#terms"
+      },
+      "term": "Candidate revision",
+      "url": "https://hypertrial.github.io/handbook/#candidate-revision"
+    },
+    {
+      "definition": "The one page that is authoritative for a topic and that other pages link to.",
+      "example": "`docs/release-process.md` is the canonical page for releases. The README and AGENTS.md link to it instead of restating the steps, so an edit lands in one place.",
+      "family": "standards",
+      "id": "canonical-page",
+      "see": [
+        "document-owner",
+        "superseded-decision"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "documentation",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/documentation.md#terms"
+      },
+      "term": "Canonical page",
+      "url": "https://hypertrial.github.io/handbook/#canonical-page"
+    },
+    {
+      "definition": "A method that captures a database's inserts, updates and deletes as ordered change events for downstream systems, commonly by reading its transaction log.",
+      "example": "Debezium reads the `orders` database's write-ahead log and emits `{\"op\":\"u\",\"before\":{\"status\":\"NEW\"},\"after\":{\"status\":\"SHIPPED\"}}` for order 7731, which a MERGE applies to the warehouse copy.",
+      "family": "data",
+      "id": "change-data-capture",
+      "see": [
+        "incremental-model",
+        "backfill",
+        "full-refresh"
+      ],
+      "standard": null,
+      "term": "Change data capture",
+      "url": "https://hypertrial.github.io/handbook/#change-data-capture"
+    },
+    {
+      "definition": "The outcome of one run of a check: pass, fail, error, inconclusive or not run.",
+      "example": "The run of `make typecheck` at commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 ends with the check result `inconclusive`, because mypy hit its 600-second timeout. The requirement stays unsatisfied and the gate exits nonzero.",
+      "family": "standards",
+      "id": "check-result",
+      "see": [
+        "requirement-status",
+        "gate"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Check result",
+      "url": "https://hypertrial.github.io/handbook/#check-result"
+    },
+    {
+      "definition": "A property declared in the contract that must hold for every unit of a population.",
+      "example": "Claim `daily-total` in `ridership-contract.yaml` says each day's printed boardings equal the sum of that day's hourly records, and it must hold for all 31 days of March 2026.",
+      "family": "standards",
+      "id": "claim",
+      "see": [
+        "rule",
+        "population",
+        "unit",
+        "pair"
+      ],
+      "standard": {
+        "anchor": "what-is-claimed",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-is-claimed"
+      },
+      "term": "Claim",
+      "url": "https://hypertrial.github.io/handbook/#claim"
+    },
+    {
+      "definition": "A declared subset of a population, such as discovery, confirmation or a stratum.",
+      "example": "Protocol cohort `weekend` is the 9 weekend days of the `daily-total` population (2026-03-01, 07, 08, 14, 15, 21, 22, 28 and 29), declared before outcomes were inspected.",
+      "family": "standards",
+      "id": "cohort",
+      "see": [
+        "population",
+        "unit",
+        "protocol"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Cohort",
+      "url": "https://hypertrial.github.io/handbook/#cohort"
+    },
+    {
+      "definition": "Data lineage recorded for each output column, naming the input columns and expression that produce it.",
+      "example": "`revenue_daily.net_revenue` derives from `fct_orders.order_total` minus `fct_orders.refund_amount`, so renaming `refund_amount` shows impact on `net_revenue` alone.",
+      "family": "data",
+      "id": "column-level-lineage",
+      "see": [
+        "data-lineage",
+        "metric-definition"
+      ],
+      "standard": null,
+      "term": "Column-level lineage",
+      "url": "https://hypertrial.github.io/handbook/#column-level-lineage"
+    },
+    {
+      "definition": "The rewriting of many small data files into fewer, larger files without changing the logical contents of the table.",
+      "example": "After 1,440 minute-level writes left 1,440 files of 2 MB each in `events` for 2026-12-27, `OPTIMIZE events WHERE load_date = '2026-12-27'` rewrites them as 6 files of 480 MB each, and the row count stays at 9,214,006.",
+      "family": "data",
+      "id": "compaction",
+      "see": [
+        "partition",
+        "time-travel"
+      ],
+      "standard": null,
+      "term": "Compaction",
+      "url": "https://hypertrial.github.io/handbook/#compaction"
+    },
+    {
+      "definition": "A property of a proof system in which every valid formula, true in all models, has a derivation within the system.",
+      "example": "Goedel's completeness theorem shows that first-order logic has this property. Static-analysis literature often uses soundness and completeness for error reports instead, so a report must state which guarantee it means.",
+      "family": "assurance",
+      "id": "completeness-logic",
+      "see": [
+        "soundness",
+        "validity"
+      ],
+      "standard": null,
+      "term": "Completeness (logic)",
+      "url": "https://hypertrial.github.io/handbook/#completeness-logic"
+    },
+    {
+      "definition": "A contradiction examined in review, with finding `rule-holds` (or a project's documented equivalent) and no uncleared blocking finding; a finding on a group does not confirm unexamined members.",
+      "example": "Pair (`daily-total`, 2026-03-22) becomes a confirmed contradiction only after review records `rule-holds` for it, and no other pair in `audit-2026-03.md` is confirmed by that finding.",
+      "family": "standards",
+      "id": "confirmed-contradiction",
+      "see": [
+        "contradiction",
+        "review",
+        "finding"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Confirmed contradiction",
+      "url": "https://hypertrial.github.io/handbook/#confirmed-contradiction"
+    },
+    {
+      "definition": "The file that declares the tables and claims, frozen before outcomes are inspected.",
+      "example": "`ridership-contract.yaml` declares the tables `boardings` and `daily_report` and the claim `daily-total`, and its digest is recorded at freeze before any verdict exists.",
+      "family": "standards",
+      "id": "contract",
+      "see": [
+        "claim",
+        "protocol",
+        "freeze",
+        "data-contract"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Contract",
+      "url": "https://hypertrial.github.io/handbook/#contract"
+    },
+    {
+      "definition": "A pair whose verdict is `UNSAT`, which is a result under the contract and not yet a conclusion about the publisher.",
+      "example": "Pair (`daily-total`, 2026-03-22) is a contradiction: table 3 prints 39,870 boardings, while its 1,920 hourly records sum to 39,780, a gap of 90 boardings under radius 0.",
+      "family": "standards",
+      "id": "contradiction",
+      "see": [
+        "verdict",
+        "confirmed-contradiction",
+        "review",
+        "finding"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Contradiction",
+      "url": "https://hypertrial.github.io/handbook/#contradiction"
+    },
+    {
+      "definition": "A sum or count computed independently at the producing system and compared with the same figure after loading to detect lost, duplicated or altered rows.",
+      "example": "The vendor file trailer states 12,480 rows and an amount total of 3,914,220.17; the loaded table gives 12,480 rows and 3,914,220.17, so both control totals match.",
+      "family": "data",
+      "id": "control-total",
+      "see": [
+        "reconciliation",
+        "row-count-check"
+      ],
+      "standard": null,
+      "term": "Control total",
+      "url": "https://hypertrial.github.io/handbook/#control-total"
+    },
+    {
+      "definition": "One of the twelve command names in the Commands table.",
+      "example": "A Makefile at the root of a Python project defines `make test` as pytest and `make format-check` as `ruff format --check`. Both names are core targets, so the project keeps each one under its contract in every release.",
+      "family": "standards",
+      "id": "core-target",
+      "see": [
+        "extension",
+        "documented-equivalent"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "make",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md#terms"
+      },
+      "term": "Core target",
+      "url": "https://hypertrial.github.io/handbook/#core-target"
+    },
+    {
+      "definition": "An input, execution or solver model that violates a property under the stated oracle and correspondence to the artifact.",
+      "example": "The input `amount=\"-0.01\"` makes `parse_amount` return -0.01. That violates the non-negative property under the stated oracle, and the failing case is reproduced on the artifact at commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07.",
+      "family": "standards",
+      "id": "counterexample",
+      "see": [
+        "oracle",
+        "candidate-counterexample"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Counterexample",
+      "url": "https://hypertrial.github.io/handbook/#counterexample"
+    },
+    {
+      "definition": "Fuzzing that keeps and mutates inputs reaching new code coverage, steering the search toward program behavior not yet exercised.",
+      "example": "An input that is the first to reach the error branch of a checksum function is saved to the corpus and mutated further. An input that reaches only already-seen branches is discarded.",
+      "family": "assurance",
+      "id": "coverage-guided-fuzzing",
+      "see": [
+        "fuzzing",
+        "seed-corpus"
+      ],
+      "standard": null,
+      "term": "Coverage-guided fuzzing",
+      "url": "https://hypertrial.github.io/handbook/#coverage-guided-fuzzing"
+    },
+    {
+      "definition": "A group of crashing inputs that share a stack-trace signature or root-cause key, so that many crashes are triaged as one defect.",
+      "example": "A campaign produces 1,850 crashes, which the triage tool groups into 7 buckets by the top three stack frames. Each bucket gets one minimized reproducer, instead of 1,850 separate reports.",
+      "family": "assurance",
+      "id": "crash-bucket",
+      "see": [
+        "fuzzing",
+        "delta-debugging"
+      ],
+      "standard": null,
+      "term": "Crash bucket",
+      "url": "https://hypertrial.github.io/handbook/#crash-bucket"
+    },
+    {
+      "definition": "The share of expected records and required values that are present in a dataset for its declared scope.",
+      "example": "The 2026-12-27 partition holds 48,217 of the 48,305 orders in the vendor manifest, a completeness of 99.82%, so 88 expected orders are absent.",
+      "family": "data",
+      "id": "data-completeness",
+      "see": [
+        "reconciliation",
+        "row-count-check",
+        "not-null-test",
+        "freshness"
+      ],
+      "standard": null,
+      "term": "Data completeness",
+      "url": "https://hypertrial.github.io/handbook/#data-completeness"
+    },
+    {
+      "definition": "A written agreement between a data producer and its consumers that fixes a dataset's schema, semantics, freshness and delivery guarantees, and the process for changing them.",
+      "example": "The `orders` producer publishes `order_id` as NOT NULL, `amount_usd` as DECIMAL(12,2) and a 6-hour freshness SLA; changing `amount_usd` requires two weeks' notice to the consumers named in the agreement.",
+      "family": "data",
+      "id": "data-contract",
+      "see": [
+        "contract",
+        "schema-evolution",
+        "backward-compatibility",
+        "schema-drift"
+      ],
+      "standard": null,
+      "term": "Data contract",
+      "url": "https://hypertrial.github.io/handbook/#data-contract"
+    },
+    {
+      "definition": "The documented map of which upstream datasets, files and jobs each dataset was derived from, and how.",
+      "example": "`revenue_daily` traces to `fct_orders`, which traces to `stg_orders` and to the vendor file `orders_2026-12-27.parquet` loaded by run 9124 at 02:14 UTC, so a change to `stg_orders` flags `revenue_daily`.",
+      "family": "data",
+      "id": "data-lineage",
+      "see": [
+        "column-level-lineage",
+        "directed-acyclic-graph",
+        "orchestration"
+      ],
+      "standard": null,
+      "term": "Data lineage",
+      "url": "https://hypertrial.github.io/handbook/#data-lineage"
+    },
+    {
+      "definition": "Continuous monitoring of a pipeline's freshness, volume, schema and distribution, which surfaces breaks from the data itself rather than from downstream complaints.",
+      "example": "A monitor on `payments` alerts when the row count for a load date falls 40% below its 4-week median, when the newest `paid_at` is more than 6 hours old, or when the null rate of `amount_usd` rises from 0.1% to 9%.",
+      "family": "data",
+      "id": "data-observability",
+      "see": [
+        "anomaly-detection",
+        "freshness",
+        "data-lineage",
+        "runtime-monitor"
+      ],
+      "standard": null,
+      "term": "Data observability",
+      "url": "https://hypertrial.github.io/handbook/#data-observability"
+    },
+    {
+      "definition": "Two accesses to the same memory location by different threads, at least one a write, that no synchronization or happens-before relation orders.",
+      "example": "Two threads run counter = counter + 1 on a shared integer with no lock, and both read 5 before either writes, so the final value is 6, not 7. A race condition can occur without a data race, such as two processes that check for a file and then create it.",
+      "family": "assurance",
+      "id": "data-race",
+      "see": [
+        "deadlock",
+        "linearizability"
+      ],
+      "standard": null,
+      "term": "Data race",
+      "url": "https://hypertrial.github.io/handbook/#data-race"
+    },
+    {
+      "definition": "A state in which each process in a set waits for a resource held by another process in the set, so none of them can proceed.",
+      "example": "Thread A holds the lock on account 1 and waits for account 2, while thread B holds account 2 and waits for account 1. Neither proceeds, and ordering locks by account ID removes the cycle.",
+      "family": "assurance",
+      "id": "deadlock",
+      "see": [
+        "data-race",
+        "liveness-property"
+      ],
+      "standard": null,
+      "term": "Deadlock",
+      "url": "https://hypertrial.github.io/handbook/#deadlock"
+    },
+    {
+      "definition": "The named person or role accountable for accepting residual risk and for the operational decision on an artifact.",
+      "example": "The release record names the payments lead as decision owner for shipping version 2.3.0. When the fraud model's recall check is inconclusive, the payments lead records the hold, not the engineer who ran the check.",
+      "family": "assurance",
+      "id": "decision-owner",
+      "see": [
+        "operational-decision",
+        "residual-risk"
+      ],
+      "standard": null,
+      "term": "Decision owner",
+      "url": "https://hypertrial.github.io/handbook/#decision-owner"
+    },
+    {
+      "definition": "An operating system, architecture, shell or toolchain version that the project documents as supported.",
+      "example": "The README lists macOS 14 on arm64 with zsh 5.9 and Python 3.12 as declared platforms. A result produced on Ubuntu 24.04 with Python 3.11 falls outside those platforms and cannot be cited as passing.",
+      "family": "standards",
+      "id": "declared-platform",
+      "see": [
+        "environment-dependent-assumption",
+        "dependency-pin"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "environments",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/environments.md#terms"
+      },
+      "term": "Declared platform",
+      "url": "https://hypertrial.github.io/handbook/#declared-platform"
+    },
+    {
+      "definition": "The removal of repeated rows that share a business key, keeping one chosen version of each, such as the latest by update time.",
+      "example": "For `order_id` 7731, the 3 raw rows collapse to the one with the latest `updated_at`, with `ingest_seq` breaking ties:\n\n```sql\nSELECT d.order_id, d.status, d.amount_usd, d.updated_at\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY o.order_id ORDER BY o.updated_at DESC, o.ingest_seq DESC) AS rn\n  FROM orders_raw o\n) AS d\nWHERE d.rn = 1;\n```",
+      "family": "data",
+      "id": "deduplication",
+      "see": [
+        "idempotency",
+        "uniqueness-test",
+        "primary-key"
+      ],
+      "standard": null,
+      "term": "Deduplication",
+      "url": "https://hypertrial.github.io/handbook/#deduplication"
+    },
+    {
+      "definition": "An automated search that repeatedly removes parts of a failing input and keeps each reduction that still reproduces the failure, ending at a locally minimal failing input.",
+      "example": "A 4,000-line SQL script crashes a parser. Delta debugging drops halves and then single lines while the crash persists, and ends with a 3-line script containing a bare SELECT FROM that still crashes.",
+      "family": "assurance",
+      "id": "delta-debugging",
+      "see": [
+        "shrinking",
+        "crash-bucket"
+      ],
+      "standard": null,
+      "term": "Delta debugging",
+      "url": "https://hypertrial.github.io/handbook/#delta-debugging"
+    },
+    {
+      "definition": "An exact version or a committed lock file that fixes a dependency used by a check.",
+      "example": "`uv.lock` is committed and pins ruff to 0.6.9 and mypy to 1.11.2. A pull request that bumps mypy changes the lock file, names the new version and invalidates the typecheck evidence.",
+      "family": "standards",
+      "id": "dependency-pin",
+      "see": [
+        "declared-platform",
+        "invalidation-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "environments",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/environments.md#terms"
+      },
+      "term": "Dependency pin",
+      "url": "https://hypertrial.github.io/handbook/#dependency-pin"
+    },
+    {
+      "definition": "The environments, regions, tenants or traffic share a deployment covers.",
+      "example": "The deployment scope for the v3.1.0 rollout covers the eu-west-1 region and 10 percent of traffic in the tenant group `pilot`. It excludes the US region until the health criteria hold for 48 hours.",
+      "family": "standards",
+      "id": "deployment-scope",
+      "see": [
+        "health-criterion",
+        "rollback-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Deployment scope",
+      "url": "https://hypertrial.github.io/handbook/#deployment-scope"
+    },
+    {
+      "definition": "A method that specifies each operation by its preconditions, postconditions and class invariants, and assigns blame for violations to the caller or the callee.",
+      "example": "Account.withdraw requires amount > 0. A caller passing -5 breaks the precondition and is blamed, while a withdraw that leaves a larger balance than before breaks the postcondition and is the supplier's fault.",
+      "family": "assurance",
+      "id": "design-by-contract",
+      "see": [
+        "precondition",
+        "postcondition"
+      ],
+      "standard": null,
+      "term": "Design by contract",
+      "url": "https://hypertrial.github.io/handbook/#design-by-contract"
+    },
+    {
+      "definition": "A testing method that runs the same inputs through two or more implementations expected to agree, and reports each input on which their outputs differ.",
+      "example": "A new tax engine and a legacy engine compute 10,000 invoices from one input file. The run flags invoice 4471, where the new engine gives 19.99 tax and the legacy engine gives 20.00, for a reviewer to judge which is correct.",
+      "family": "assurance",
+      "id": "differential-testing",
+      "see": [
+        "metamorphic-testing",
+        "oracle"
+      ],
+      "standard": null,
+      "term": "Differential testing",
+      "url": "https://hypertrial.github.io/handbook/#differential-testing"
+    },
+    {
+      "definition": "The fixed-length output of a cryptographic hash function applied to exact bytes, so that altered content yields a different value.",
+      "example": "The manifest records `orders_2026-12-27.parquet` with the digest below, and changing one byte of the file produces a different digest.\n\n```\n$ sha256sum orders_2026-12-27.parquet\n0c973d3ca91065af05f4cc12dfed2f3e3c4f10efe815f09b94e053787c5c97a2  orders_2026-12-27.parquet\n```",
+      "family": "data",
+      "id": "digest",
+      "see": [
+        "reconciliation",
+        "snapshot",
+        "reproducibility",
+        "time-travel"
+      ],
+      "standard": null,
+      "term": "Digest",
+      "url": "https://hypertrial.github.io/handbook/#digest"
+    },
+    {
+      "definition": "A graph of tasks or datasets with directed edges and no cycles, so its nodes admit a topological order in which each follows its upstream nodes.",
+      "example": "In `orders_daily`, `stg_orders` and `stg_customers` both feed `fct_orders`, which feeds `revenue_daily`; an edge from `revenue_daily` back to `stg_orders` would form a cycle, so the scheduler rejects the graph.",
+      "family": "data",
+      "id": "directed-acyclic-graph",
+      "see": [
+        "orchestration",
+        "data-lineage",
+        "retry"
+      ],
+      "standard": null,
+      "term": "Directed acyclic graph",
+      "url": "https://hypertrial.github.io/handbook/#directed-acyclic-graph"
+    },
+    {
+      "definition": "A file or directory that a command may create and that `make clean` may remove, as documented.",
+      "example": "`make build` writes a wheel to `dist/` and a coverage report to `htmlcov/`. The README lists both as disposable outputs, so `make clean` removes them and leaves `src/` and the committed `evidence/` directory untouched.",
+      "family": "standards",
+      "id": "disposable-output",
+      "see": [
+        "generated-output",
+        "core-target"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "make",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md#terms"
+      },
+      "term": "Disposable output",
+      "url": "https://hypertrial.github.io/handbook/#disposable-output"
+    },
+    {
+      "definition": "The person or role accountable for keeping a document correct and reviewing it when what it cites changes.",
+      "example": "The Owner line at the top of `docs/make-targets.md` names the platform lead. When the make standard moves to a new minor version, that owner reviews the page and reopens any guidance it affects.",
+      "family": "standards",
+      "id": "document-owner",
+      "see": [
+        "canonical-page",
+        "reopening-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "documentation",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/documentation.md#terms"
+      },
+      "term": "Document owner",
+      "url": "https://hypertrial.github.io/handbook/#document-owner"
+    },
+    {
+      "definition": "A project's own interface that meets a core contract in place of the named target, with its reason recorded.",
+      "example": "A Rust crate keeps its checks in `cargo xtask`. Its AGENTS.md maps `make test` to `cargo xtask test`, records that the crate's xtask owns test discovery, and lists each core contract the mapping covers.",
+      "family": "standards",
+      "id": "documented-equivalent",
+      "see": [
+        "core-target",
+        "applicable-capability"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "make",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md#terms"
+      },
+      "term": "Documented equivalent",
+      "url": "https://hypertrial.github.io/handbook/#documented-equivalent"
+    },
+    {
+      "definition": "A promoted publication recorded in the ledger.",
+      "example": "Edition `2026.03-1` promotes candidate `ridership-2026-03-candidate-1` after attestation `att-2026-04-12`, and its ledger row links the replay kit `replay/2026.03-1/`.",
+      "family": "standards",
+      "id": "edition",
+      "see": [
+        "candidate",
+        "attestation",
+        "replay-kit"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Edition",
+      "url": "https://hypertrial.github.io/handbook/#edition"
+    },
+    {
+      "definition": "A test that drives a complete user-facing workflow through the deployed system, from its external entry point to its observable output.",
+      "example": "A browser test logs in as a seeded user, adds two items to a cart, pays with a sandbox card and asserts the confirmation page shows a total of 58.00. No internal call is stubbed.",
+      "family": "assurance",
+      "id": "end-to-end-test",
+      "see": [
+        "integration-test",
+        "acceptance-test"
+      ],
+      "standard": null,
+      "term": "End-to-end test",
+      "url": "https://hypertrial.github.io/handbook/#end-to-end-test"
+    },
+    {
+      "definition": "A statement that a result holds only for a stated platform, tool version, service or configuration.",
+      "example": "The result that the parser reads 10 million rows in under 60 seconds holds only on Linux x86_64 with 16 GB of memory and pandas 2.2.3. The evidence record lists that assumption beside the result.",
+      "family": "standards",
+      "id": "environment-dependent-assumption",
+      "see": [
+        "declared-platform",
+        "dependency-pin"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "environments",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/environments.md#terms"
+      },
+      "term": "Environment-dependent assumption",
+      "url": "https://hypertrial.github.io/handbook/#environment-dependent-assumption"
+    },
+    {
+      "definition": "A set of inputs that the specification treats the same way, so one representative test from the set stands for all its members.",
+      "example": "A discount rule gives 0 percent under age 18, 10 percent from 18 to 64 and 15 percent from 65. Tests at ages 10, 40 and 70 cover the three partitions instead of all 121 ages from 0 to 120.",
+      "family": "assurance",
+      "id": "equivalence-partition",
+      "see": [
+        "boundary-value-analysis",
+        "test-adequacy"
+      ],
+      "standard": null,
+      "term": "Equivalence partition",
+      "url": "https://hypertrial.github.io/handbook/#equivalence-partition"
+    },
+    {
+      "definition": "An incorrect internal state of a running program, produced when a fault executes and not yet visible at the program's outputs.",
+      "example": "On a day when order n+1 is for 1 dollar, the internal total becomes 41 instead of 40. No caller has received that value, so the state is an error and not yet a failure.",
+      "family": "assurance",
+      "id": "error",
+      "see": [
+        "fault",
+        "failure"
+      ],
+      "standard": null,
+      "term": "Error",
+      "url": "https://hypertrial.github.io/handbook/#error"
+    },
+    {
+      "definition": "The sealed records, one for each pair, holding its verdict and what it was derived from.",
+      "example": "`evidence/daily-total/2026-03-22.json` seals the verdict `UNSAT` for pair (`daily-total`, 2026-03-22), with the digest of `boardings_2026-03.csv` and the reading `all-boardings` it was derived from.",
+      "family": "standards",
+      "id": "evidence",
+      "see": [
+        "pair",
+        "verdict",
+        "audit",
+        "replay-kit"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Evidence",
+      "url": "https://hypertrial.github.io/handbook/#evidence"
+    },
+    {
+      "definition": "The named method class by which evidence was produced, drawn from the evidence-kind table in the claims-and-evidence standard.",
+      "example": "An evidence record for `parse_amount` names `property-tested` as its evidence kind, with a generator of 5,000 strings and a note that the generator never emits non-ASCII digits. A separate evidence record for a review of the same code names the kind `reviewed`.",
+      "family": "standards",
+      "id": "evidence-kind",
+      "see": [
+        "property-based-testing",
+        "formal-verification"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Evidence kind",
+      "url": "https://hypertrial.github.io/handbook/#evidence-kind"
+    },
+    {
+      "definition": "A stored check result with the bindings, outcome and retention fields that the evidence records standard requires.",
+      "example": "`evidence/2026-12-14-typecheck.json` stores the `typecheck` run at commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 with mypy 1.11.2, the check result `pass`, the evidence kind `type-checked` and a named retention owner for the release decision record.",
+      "family": "standards",
+      "id": "evidence-record",
+      "see": [
+        "provenance",
+        "retention-owner"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "evidence-records",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/evidence-records.md#terms"
+      },
+      "term": "Evidence record",
+      "url": "https://hypertrial.github.io/handbook/#evidence-record"
+    },
+    {
+      "definition": "The observable outcome that each input message affects the result once, achieved by combining at-least-once delivery with idempotent or transactional writes, not by the transport alone.",
+      "example": "A replayed batch of offsets 8,950 to 9,001 is merged on `(kafka_partition, kafka_offset)`, so the 52 orders are stored once even though the messages were delivered twice.",
+      "family": "data",
+      "id": "exactly-once-processing",
+      "see": [
+        "idempotency",
+        "at-least-once-delivery",
+        "deduplication"
+      ],
+      "standard": null,
+      "term": "Exactly-once processing",
+      "url": "https://hypertrial.github.io/handbook/#exactly-once-processing"
+    },
+    {
+      "definition": "An optional target outside the twelve core contracts, such as `make dev`.",
+      "example": "A web app's Makefile adds `make dev`, which runs `make setup` first, serves on port 8000 in the foreground and exits nonzero if the server fails to start. `make ci` never calls it, so the gate passes without a running server.",
+      "family": "standards",
+      "id": "extension",
+      "see": [
+        "core-target",
+        "gate"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "make",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md#terms"
+      },
+      "term": "Extension",
+      "url": "https://hypertrial.github.io/handbook/#extension"
+    },
+    {
+      "definition": "An observable deviation of a system's behavior from its specification, produced when an error propagates to an output or interface.",
+      "example": "The dashboard shows 41 dollars of revenue for that day instead of 40. A user sees the wrong figure, which is a failure caused by the error in the total.",
+      "family": "assurance",
+      "id": "failure",
+      "see": [
+        "fault",
+        "error"
+      ],
+      "standard": null,
+      "term": "Failure",
+      "url": "https://hypertrial.github.io/handbook/#failure"
+    },
+    {
+      "definition": "A constraint on allowed executions, such as weak fairness, that excludes schedules in which an action stays continuously enabled yet is never taken.",
+      "example": "Without weak fairness, a scheduler that always picks process A makes \"B eventually runs\" false, and a checker reports that schedule as a counterexample. Assuming weak fairness of B's step rules out that schedule, so the claim holds under the stated assumption.",
+      "family": "assurance",
+      "id": "fairness-assumption",
+      "see": [
+        "liveness-property",
+        "counterexample"
+      ],
+      "standard": null,
+      "term": "Fairness assumption",
+      "url": "https://hypertrial.github.io/handbook/#fairness-assumption"
+    },
+    {
+      "definition": "A check result that reports no violation when the artifact actually violates the property.",
+      "example": "A secret scanner passes a commit that builds an access key from two concatenated string literals, so the key reaches the repository. The miss is a false negative for the secret-leak property.",
+      "family": "assurance",
+      "id": "false-negative",
+      "see": [
+        "false-positive",
+        "oracle"
+      ],
+      "standard": null,
+      "term": "False negative",
+      "url": "https://hypertrial.github.io/handbook/#false-negative"
+    },
+    {
+      "definition": "A check result that reports a violation when the artifact actually satisfies the property.",
+      "example": "A secret scanner flags the string \"changeme\" in a test fixture as a hard-coded password. The value is a placeholder that no system accepts, so the alert is a false positive for the secret-leak property.",
+      "family": "assurance",
+      "id": "false-positive",
+      "see": [
+        "false-negative",
+        "oracle"
+      ],
+      "standard": null,
+      "term": "False positive",
+      "url": "https://hypertrial.github.io/handbook/#false-positive"
+    },
+    {
+      "definition": "A join that matches one row to several rows on the other side, multiplying rows so that sums and counts computed after it are inflated.",
+      "example": "Joining `orders` to `shipments` on `order_id` gives order 7731 two rows, one per parcel, so `SUM(orders.order_total)` counts its 120.00 twice and overstates the total by 120.00.",
+      "family": "data",
+      "id": "fan-out-join",
+      "see": [
+        "grain",
+        "primary-key",
+        "referential-integrity",
+        "reconciliation"
+      ],
+      "standard": null,
+      "term": "Fan-out join",
+      "url": "https://hypertrial.github.io/handbook/#fan-out-join"
+    },
+    {
+      "definition": "A defect in an artifact, such as a line of code or a configuration setting, that may produce an error when the defective part executes.",
+      "example": "A revenue job computes sum(orders[:n + 1]) where sum(orders[:n]) was intended. The line is a fault that stays latent until the extra order has a nonzero amount.",
+      "family": "assurance",
+      "id": "fault",
+      "see": [
+        "error",
+        "failure"
+      ],
+      "standard": null,
+      "term": "Fault",
+      "url": "https://hypertrial.github.io/handbook/#fault"
+    },
+    {
+      "definition": "A named, typed column of a table.",
+      "example": "The field `boardings` is declared an integer in `ridership-contract.yaml`, so every record in `boardings_2026-03.csv` must hold a whole number of boardings.",
+      "family": "standards",
+      "id": "field",
+      "see": [
+        "record",
+        "reader",
+        "contract"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Field",
+      "url": "https://hypertrial.github.io/handbook/#field"
+    },
+    {
+      "definition": "The reviewer's recorded classification of a review entry or rule.",
+      "example": "The reviewer's finding on contradiction (`daily-total`, 2026-03-22) is `source-changed`, which attributes the 90-boardings gap to a revised export of `boardings_2026-03.csv`.",
+      "family": "standards",
+      "id": "finding",
+      "see": [
+        "review",
+        "contradiction",
+        "confirmed-contradiction"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Finding",
+      "url": "https://hypertrial.github.io/handbook/#finding"
+    },
+    {
+      "definition": "A fixed, prepared state or input, such as data, files or service instances, that a test sets up before it runs and tears down afterward.",
+      "example": "A pytest fixture creates a temporary SQLite file holding three customer rows, yields its path to each test that uses it, and deletes the file afterward. Each such test starts from the same three rows.",
+      "family": "assurance",
+      "id": "fixture",
+      "see": [
+        "test-double",
+        "flaky-test"
+      ],
+      "standard": null,
+      "term": "Fixture",
+      "url": "https://hypertrial.github.io/handbook/#fixture"
+    },
+    {
+      "definition": "A test whose result varies across runs on the same code and inputs, because of timing, test ordering, shared state or other uncontrolled factors.",
+      "example": "A test waits for a background worker with time.sleep(0.1) and then asserts the job is done. It passes on a laptop and fails on a loaded CI runner, so it is flaky until the sleep is replaced by a condition check.",
+      "family": "assurance",
+      "id": "flaky-test",
+      "see": [
+        "reproducibility",
+        "seed"
+      ],
+      "standard": null,
+      "term": "Flaky test",
+      "url": "https://hypertrial.github.io/handbook/#flaky-test"
+    },
+    {
+      "definition": "Evidence from a solver, model checker or proof checker that evaluates a formally stated property under stated semantics and assumptions, and bounds where the method is bounded.",
+      "example": "A bounded model checker run of the `queue` module at depth 12 shows that the queue never holds more items than its capacity. The verification claim is recorded as bounded model-checked to depth 12, not as a proof for all executions.",
+      "family": "standards",
+      "id": "formal-verification",
+      "see": [
+        "bounded-model-checking",
+        "proof-certificate",
+        "model-checking"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Formal verification",
+      "url": "https://hypertrial.github.io/handbook/#formal-verification"
+    },
+    {
+      "definition": "Fixing the contract and code before outcomes are inspected.",
+      "example": "The March 2026 investigation tagged `freeze-2026-04-02` on `ridership-contract.yaml` and its code, and the first verdict file was written only after that tag existed.",
+      "family": "standards",
+      "id": "freeze",
+      "see": [
+        "contract",
+        "snapshot",
+        "protocol"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Freeze",
+      "url": "https://hypertrial.github.io/handbook/#freeze"
+    },
+    {
+      "definition": "The lag between the current time and the newest data a dataset should hold, checked against an agreed threshold.",
+      "example": "The `orders_daily` threshold is 6 hours; at 06:20 UTC on 2026-12-28 the newest `order_ts` is 00:10 UTC, a lag of 6 hours 10 minutes, so the check fails.",
+      "family": "data",
+      "id": "freshness",
+      "see": [
+        "watermark",
+        "data-completeness",
+        "data-observability"
+      ],
+      "standard": null,
+      "term": "Freshness",
+      "url": "https://hypertrial.github.io/handbook/#freshness"
+    },
+    {
+      "definition": "A rebuild that recomputes a table from all of its inputs and replaces the previous output entirely.",
+      "example": "`dbt run --full-refresh --select fct_orders` rebuilds `fct_orders` from all 7.3 million rows in `stg_orders` and replaces the existing table.",
+      "family": "data",
+      "id": "full-refresh",
+      "see": [
+        "incremental-model",
+        "backfill",
+        "idempotency"
+      ],
+      "standard": null,
+      "term": "Full refresh",
+      "url": "https://hypertrial.github.io/handbook/#full-refresh"
+    },
+    {
+      "definition": "A testing method that runs a program on many generated or mutated inputs and reports crashes, hangs or violations of a stated oracle.",
+      "example": "A campaign runs a JSON parser for 24 hours on 8 cores and reports 3 crashes, all on nesting deeper than 512 levels. The report records the seed, the 24-hour budget and the oracle \"no crash and no hang over 2 seconds\".",
+      "family": "assurance",
+      "id": "fuzzing",
+      "see": [
+        "fuzzing-harness",
+        "coverage-guided-fuzzing"
+      ],
+      "standard": null,
+      "term": "Fuzzing",
+      "url": "https://hypertrial.github.io/handbook/#fuzzing"
+    },
+    {
+      "definition": "The code that connects a fuzzer to a target, turning raw input bytes into calls on the target and checking results against an oracle.",
+      "example": "A URL parser harness takes the fuzzer's byte array, decodes it as UTF-8, calls parse_url, and asserts that the only exception raised on bad input is ValueError. Any other exception is reported as a crash.",
+      "family": "assurance",
+      "id": "fuzzing-harness",
+      "see": [
+        "fuzzing",
+        "oracle"
+      ],
+      "standard": null,
+      "term": "Fuzzing harness",
+      "url": "https://hypertrial.github.io/handbook/#fuzzing-harness"
+    },
+    {
+      "definition": "An automated aggregate, such as `make ci`, that passes only when every required check it runs passes.",
+      "example": "`make ci` runs build, check and verify; the type checker cannot start, so its result is `not run`, the gate exits 2 and the push is refused.",
+      "family": "standards",
+      "id": "gate",
+      "see": [
+        "required-check",
+        "check-result"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "make",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md#terms"
+      },
+      "term": "Gate",
+      "url": "https://hypertrial.github.io/handbook/#gate"
+    },
+    {
+      "definition": "Files that a command produces from tracked source and that the repository does not treat as source.",
+      "example": "`make build` writes the wheel and its checksum file to `dist/`. The layout table lists `dist/` as generated output, `.gitignore` excludes it, and nobody edits it by hand.",
+      "family": "standards",
+      "id": "generated-output",
+      "see": [
+        "disposable-output",
+        "tracked-source"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "repository-layout",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/repository-layout.md#terms"
+      },
+      "term": "Generated output",
+      "url": "https://hypertrial.github.io/handbook/#generated-output"
+    },
+    {
+      "definition": "A component that produces test inputs from a defined input space, usually at random, for a property or harness to check.",
+      "example": "A generator for order records draws quantities from 1 to 50 and prices in cents from 0 to 99,999, and never produces an empty order list. That exclusion is a generator limit that the report must state.",
+      "family": "assurance",
+      "id": "generator",
+      "see": [
+        "property-based-testing",
+        "shrinking"
+      ],
+      "standard": null,
+      "term": "Generator",
+      "url": "https://hypertrial.github.io/handbook/#generator"
+    },
+    {
+      "definition": "Specification-only variables, functions or assignments added for proofs, erased before execution so that they do not change runtime behavior.",
+      "example": "A verified queue keeps a ghost variable holding the abstract sequence of elements, updated alongside the real array on each enqueue. The compiled program omits it, so it costs nothing at runtime, but the proof refers to it.",
+      "family": "assurance",
+      "id": "ghost-code",
+      "see": [
+        "loop-invariant",
+        "specification"
+      ],
+      "standard": null,
+      "term": "Ghost code",
+      "url": "https://hypertrial.github.io/handbook/#ghost-code"
+    },
+    {
+      "definition": "The level of detail one row of a table represents, such as one order line per order and product.",
+      "example": "`order_lines` has grain one row per order and product, so for 2026-12-27 its row count and its distinct (order_id, product_id) count both return 151,706; a lower distinct count would mean duplicate rows break the declared grain.",
+      "family": "data",
+      "id": "grain",
+      "see": [
+        "primary-key",
+        "fan-out-join",
+        "record"
+      ],
+      "standard": null,
+      "term": "Grain",
+      "url": "https://hypertrial.github.io/handbook/#grain"
+    },
+    {
+      "definition": "A measurable condition that a deployment must meet to continue.",
+      "example": "The rollout continues only while 5-minute p95 latency stays under 300 ms and the 5xx rate stays below 0.5 percent of requests. Both figures come from the dashboard named in the release decision record.",
+      "family": "standards",
+      "id": "health-criterion",
+      "see": [
+        "rollback-trigger",
+        "deployment-scope"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Health criterion",
+      "url": "https://hypertrial.github.io/handbook/#health-criterion"
+    },
+    {
+      "definition": "A statement {P} C {Q} that whenever precondition P holds before command C and C terminates, postcondition Q holds afterward.",
+      "example": "The triple {x = 3} x := x + 2 {x = 5} is valid. It says nothing about a run of C that never terminates, so it states a partial-correctness claim.",
+      "family": "assurance",
+      "id": "hoare-triple",
+      "see": [
+        "partial-correctness",
+        "weakest-precondition"
+      ],
+      "standard": null,
+      "term": "Hoare triple",
+      "url": "https://hypertrial.github.io/handbook/#hoare-triple"
+    },
+    {
+      "definition": "A runner, secret, service, hardware or permission that exists only in hosted CI.",
+      "example": "The `integration` job needs a Postgres service container and the secret `WAREHOUSE_TOKEN`. The README lists both under hosted-only prerequisites, and a local run records the `integration` check as `not run`.",
+      "family": "standards",
+      "id": "hosted-only-prerequisite",
+      "see": [
+        "service-credential",
+        "required-check"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "continuous-integration",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/continuous-integration.md#terms"
+      },
+      "term": "Hosted-only prerequisite",
+      "url": "https://hypertrial.github.io/handbook/#hosted-only-prerequisite"
+    },
+    {
+      "definition": "The property that applying an operation more than once leaves the target in the same state as applying it once.",
+      "example": "The `payments` load for 2026-12-01 ran twice and the table still holds 41,906 rows for that day, because the load is a keyed upsert:\n\n```sql\nMERGE INTO payments t\nUSING staging_payments s ON t.payment_id = s.payment_id\nWHEN MATCHED THEN UPDATE SET amount_usd = s.amount_usd\nWHEN NOT MATCHED THEN INSERT (payment_id, amount_usd) VALUES (s.payment_id, s.amount_usd);\n```",
+      "family": "data",
+      "id": "idempotency",
+      "see": [
+        "exactly-once-processing",
+        "at-least-once-delivery",
+        "deduplication",
+        "retry"
+      ],
+      "standard": null,
+      "term": "Idempotency",
+      "url": "https://hypertrial.github.io/handbook/#idempotency"
+    },
+    {
+      "definition": "A published release tag of full version form that is never moved, deleted or re-pointed.",
+      "example": "Tag v1.2.0 points to 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 and has been published. A later fix ships as v1.2.1, because moving v1.2.0 to a new commit would change what every pin to that tag means.",
+      "family": "standards",
+      "id": "immutable-tag",
+      "see": [
+        "upstream-pin",
+        "breaking-change"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "version-control",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/version-control.md#terms"
+      },
+      "term": "Immutable tag",
+      "url": "https://hypertrial.github.io/handbook/#immutable-tag"
+    },
+    {
+      "definition": "A transformation that updates a table by processing only new or changed input rows since its last run and merging them into the existing output.",
+      "example": "A dbt model `fct_orders` materialized as incremental filters `updated_at` against the `MAX(updated_at)` of its own table and merges on `order_id`, so a nightly run reads 40,000 changed orders, not 7.3 million rows.",
+      "family": "data",
+      "id": "incremental-model",
+      "see": [
+        "full-refresh",
+        "change-data-capture",
+        "backfill",
+        "idempotency"
+      ],
+      "standard": null,
+      "term": "Incremental model",
+      "url": "https://hypertrial.github.io/handbook/#incremental-model"
+    },
+    {
+      "definition": "An examination of work by a reviewer who meets the independence rules of the review standard.",
+      "example": "A data engineer who did not author the migration script or run its backfill reviews the v2 evidence record. The engineer files a review record that gives organizational independence as the basis and lists the criteria applied.",
+      "family": "standards",
+      "id": "independent-review",
+      "see": [
+        "independent-reviewer",
+        "review-record"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "review",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/review.md#terms"
+      },
+      "term": "Independent review",
+      "url": "https://hypertrial.github.io/handbook/#independent-review"
+    },
+    {
+      "definition": "The person or agent that performs an independent review and is recorded with its basis of independence.",
+      "example": "The reviewer named on the review record is a security engineer outside the pipeline team. The review record gives organizational independence as the basis and states that the engineer has no commit in the reviewed range.",
+      "family": "standards",
+      "id": "independent-reviewer",
+      "see": [
+        "independent-review",
+        "decision-owner"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "review",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/review.md#terms"
+      },
+      "term": "Independent reviewer",
+      "url": "https://hypertrial.github.io/handbook/#independent-reviewer"
+    },
+    {
+      "definition": "A test that exercises several components together through their real interfaces, such as a service and its database, to find faults at their boundaries.",
+      "example": "A test writes an order through the repository into a real Postgres container, then reads the total through the reporting query and asserts 40.00. It catches a numeric-to-text column mismatch that mocked repositories hide.",
+      "family": "assurance",
+      "id": "integration-test",
+      "see": [
+        "unit-test",
+        "end-to-end-test"
+      ],
+      "standard": null,
+      "term": "Integration test",
+      "url": "https://hypertrial.github.io/handbook/#integration-test"
+    },
+    {
+      "definition": "A change that stops one or more evidence records from matching their artifact revision, contract, dependency, configuration or tool versions.",
+      "example": "Bumping ruff from 0.6.9 to 0.7.0 in `uv.lock` is an invalidating change. Each evidence record that cites 0.6.9 no longer matches its tool version, so the lint evidence must be rerun before reuse.",
+      "family": "standards",
+      "id": "invalidating-change",
+      "see": [
+        "invalidation-trigger",
+        "reuse-condition"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "version-control",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/version-control.md#terms"
+      },
+      "term": "Invalidating change",
+      "url": "https://hypertrial.github.io/handbook/#invalidating-change"
+    },
+    {
+      "definition": "A change named in the project's rules, such as a dependency update, a changed contract or an altered data snapshot, that makes an evidence record invalid.",
+      "example": "The project's rules name a pyarrow version change as an invalidation trigger. When pyarrow moves from 17.0.0 to 18.0.0, every evidence record that cites 17.0.0 is marked invalid and cannot be reused.",
+      "family": "standards",
+      "id": "invalidation-trigger",
+      "see": [
+        "invalidating-change",
+        "reopening-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "evidence-records",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/evidence-records.md#terms"
+      },
+      "term": "Invalidation trigger",
+      "url": "https://hypertrial.github.io/handbook/#invalidation-trigger"
+    },
+    {
+      "definition": "A property that must hold in every reachable state or at every step of an execution.",
+      "example": "The ledger invariant that total debits equal total credits must hold after every transaction. A bounded model checker run explores each reachable balance state up to depth 12 and reports any state that breaks it.",
+      "family": "standards",
+      "id": "invariant",
+      "see": [
+        "property",
+        "model-checking"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Invariant",
+      "url": "https://hypertrial.github.io/handbook/#invariant"
+    },
+    {
+      "definition": "One whole piece of work that checks one dataset against a frozen contract.",
+      "example": "The Harbor County ridership investigation tests `ridership-report-2026-03.pdf` against its own `boardings_2026-03.csv` under `ridership-contract.yaml`, frozen on 2026-04-02 before any pair was decided.",
+      "family": "standards",
+      "id": "investigation",
+      "see": [
+        "snapshot",
+        "contract",
+        "freeze",
+        "audit"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Investigation",
+      "url": "https://hypertrial.github.io/handbook/#investigation"
+    },
+    {
+      "definition": "A deliberately defective input or implementation that the oracle must reject, showing that the oracle can detect a violation.",
+      "example": "A copy of `sort_rows` that drops its last element is kept in `tests/controls/`. The oracle must reject it on every run, and the CI log shows the oracle failing on that control before the real suite runs.",
+      "family": "standards",
+      "id": "known-bad-control",
+      "see": [
+        "oracle",
+        "vacuity"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "reporting",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/reporting.md#terms"
+      },
+      "term": "Known-bad control",
+      "url": "https://hypertrial.github.io/handbook/#known-bad-control"
+    },
+    {
+      "definition": "Rows that reach a pipeline after the window covering their event time has already been computed or closed.",
+      "example": "A payment with `paid_at` 2026-12-27 23:50 reaches the warehouse at 2026-12-28 01:10, after the 2026-12-27 partition was published, so it is late and the 2026-12-27 revenue must be restated by a backfill.",
+      "family": "data",
+      "id": "late-arriving-data",
+      "see": [
+        "watermark",
+        "backfill",
+        "freshness"
+      ],
+      "standard": null,
+      "term": "Late-arriving data",
+      "url": "https://hypertrial.github.io/handbook/#late-arriving-data"
+    },
+    {
+      "definition": "A logic for properties of infinite executions, built from operators such as always, eventually, next and until over a linear sequence of states.",
+      "example": "The formula G (request implies F grant) states that every request is eventually followed by a grant. An infinite run with a request at step 3 and no later grant violates it; no finite prefix of that run does.",
+      "family": "assurance",
+      "id": "linear-temporal-logic",
+      "see": [
+        "safety-property",
+        "liveness-property"
+      ],
+      "standard": null,
+      "term": "Linear temporal logic",
+      "url": "https://hypertrial.github.io/handbook/#linear-temporal-logic"
+    },
+    {
+      "definition": "A correctness condition for concurrent objects requiring each operation to appear to take effect atomically at one point between its invocation and response, consistent with a sequential specification.",
+      "example": "If push(1) completes before pop() is invoked, a pop that returns empty is not linearizable, because pop must return 1 unless another operation removed it first.",
+      "family": "assurance",
+      "id": "linearizability",
+      "see": [
+        "safety-property",
+        "data-race"
+      ],
+      "standard": null,
+      "term": "Linearizability",
+      "url": "https://hypertrial.github.io/handbook/#linearizability"
+    },
+    {
+      "definition": "A property asserting that some good thing eventually occurs, so no finite execution prefix alone can violate it.",
+      "example": "\"Every submitted job eventually reaches the state done\" is a liveness property. A job still waiting after 10 hours has not yet violated it, because a violation requires an infinite run in which the job never finishes.",
+      "family": "assurance",
+      "id": "liveness-property",
+      "see": [
+        "safety-property",
+        "fairness-assumption"
+      ],
+      "standard": null,
+      "term": "Liveness property",
+      "url": "https://hypertrial.github.io/handbook/#liveness-property"
+    },
+    {
+      "definition": "A property that holds before every iteration of a loop, is preserved by each iteration, and together with the exit condition implies the loop's postcondition.",
+      "example": "For \"s = 0; i = 0; while i < n: s += a[i]; i += 1\", the invariant is 0 <= i <= n and s equals the sum of a[0..i-1]. At exit i = n, so s is the sum of all n elements.",
+      "family": "assurance",
+      "id": "loop-invariant",
+      "see": [
+        "verification-condition",
+        "invariant"
+      ],
+      "standard": null,
+      "term": "Loop invariant",
+      "url": "https://hypertrial.github.io/handbook/#loop-invariant"
+    },
+    {
+      "definition": "A verification claim that a release, publication or external statement relies on, so it needs a verification plan.",
+      "example": "A forecasting library's README cites its verification claim that the imputation method is unbiased on the benchmark suite. The v2.0.0 release notes rely on that verification claim, so it is material, and its verification plan is recorded before any result is observed.",
+      "family": "standards",
+      "id": "material-claim",
+      "see": [
+        "verification-claim",
+        "independent-review"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Material claim",
+      "url": "https://hypertrial.github.io/handbook/#material-claim"
+    },
+    {
+      "definition": "A change made in response to a finding that alters a claim, an evidence record or a decision.",
+      "example": "A fix that tightens the oracle of `test_refunds` after a review finding changes the verification claim it supports. A second review record citing the fixed revision is filed before the verification claim is relied on.",
+      "family": "standards",
+      "id": "material-fix",
+      "see": [
+        "review-record",
+        "evidence-record"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "review",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/review.md#terms"
+      },
+      "term": "Material fix",
+      "url": "https://hypertrial.github.io/handbook/#material-fix"
+    },
+    {
+      "definition": "A testing method that checks a relation between the outputs of related inputs, such as an input and its transformed version, when no exact expected output is known.",
+      "example": "A search ranking function should return the same results when query terms are reordered. The test runs \"red shoes\" and \"shoes red\" and asserts identical result lists, with no expected ranking needed.",
+      "family": "assurance",
+      "id": "metamorphic-testing",
+      "see": [
+        "differential-testing",
+        "oracle"
+      ],
+      "standard": null,
+      "term": "Metamorphic testing",
+      "url": "https://hypertrial.github.io/handbook/#metamorphic-testing"
+    },
+    {
+      "definition": "The single written specification of a business measure, stating its formula, input columns, filters, grain and time basis.",
+      "example": "`net_revenue` is SUM(`order_total` - `refund_amount`) over `fct_orders` at one row per order, dated by `order_date` in UTC, excluding `status = 'TEST'`.",
+      "family": "data",
+      "id": "metric-definition",
+      "see": [
+        "semantic-layer",
+        "grain",
+        "fan-out-join",
+        "column-level-lineage"
+      ],
+      "standard": null,
+      "term": "Metric definition",
+      "url": "https://hypertrial.github.io/handbook/#metric-definition"
+    },
+    {
+      "definition": "An automated method that exhaustively explores all reachable states of a finite model of a system to decide whether a temporal property holds.",
+      "example": "A TLC run on a TLA+ model of two-phase commit with three nodes finds no reachable state with two nodes committed to different values. That result concerns the model, not the Java implementation.",
+      "family": "assurance",
+      "id": "model-checking",
+      "see": [
+        "bounded-model-checking",
+        "state-space-explosion"
+      ],
+      "standard": null,
+      "term": "Model checking",
+      "url": "https://hypertrial.github.io/handbook/#model-checking"
+    },
+    {
+      "definition": "The fraction of non-equivalent generated mutants that a test suite kills, computed as killed mutants divided by all mutants minus equivalent mutants.",
+      "example": "A suite kills 172 of 200 mutants, and 8 of the 28 survivors are shown equivalent, so the score is 172 / 192 = 89.6 percent.",
+      "family": "assurance",
+      "id": "mutation-score",
+      "see": [
+        "mutation-testing",
+        "test-adequacy"
+      ],
+      "standard": null,
+      "term": "Mutation score",
+      "url": "https://hypertrial.github.io/handbook/#mutation-score"
+    },
+    {
+      "definition": "A method that creates small deliberately faulty variants of a program, called mutants, and checks whether the test suite detects each one.",
+      "example": "A mutant changes \"balance >= amount\" to \"balance > amount\" in a withdrawal check. If some test fails on the mutant, the suite kills it; if every test still passes, the mutant survives.",
+      "family": "assurance",
+      "id": "mutation-testing",
+      "see": [
+        "mutation-score",
+        "test-adequacy"
+      ],
+      "standard": null,
+      "term": "Mutation testing",
+      "url": "https://hypertrial.github.io/handbook/#mutation-testing"
+    },
+    {
+      "definition": "An information-flow property stating that changes to high-security inputs never change the low-security outputs an observer can see.",
+      "example": "A program that returns low_out = f(low_in) and writes a secret only to high_out satisfies noninterference. A program that returns low_out = low_in + secret does not, because an observer can detect changes to the secret.",
+      "family": "assurance",
+      "id": "noninterference",
+      "see": [
+        "property",
+        "specification"
+      ],
+      "standard": null,
+      "term": "Noninterference",
+      "url": "https://hypertrial.github.io/handbook/#noninterference"
+    },
+    {
+      "definition": "A test that passes only when a declared column contains no NULL values across the rows it checks.",
+      "example": "`SELECT COUNT(*) FROM payments WHERE load_date = DATE '2026-12-27' AND amount_usd IS NULL;` returns 17, so the not-null test on `amount_usd` fails and the load is held.",
+      "family": "data",
+      "id": "not-null-test",
+      "see": [
+        "null-semantics",
+        "primary-key",
+        "uniqueness-test",
+        "schema"
+      ],
+      "standard": null,
+      "term": "Not-null test",
+      "url": "https://hypertrial.github.io/handbook/#not-null-test"
+    },
+    {
+      "definition": "The rules a system uses to treat unknown or missing values in comparisons, aggregates, joins and grouping.",
+      "example": "In SQL, `NULL = NULL` is not true, so `WHERE refund_code <> 'X'` drops rows where `refund_code` is NULL, while `SUM(amount)` ignores NULL amounts and `COUNT(*)` counts them.",
+      "family": "data",
+      "id": "null-semantics",
+      "see": [
+        "not-null-test",
+        "referential-integrity",
+        "schema"
+      ],
+      "standard": null,
+      "term": "Null semantics",
+      "url": "https://hypertrial.github.io/handbook/#null-semantics"
+    },
+    {
+      "definition": "The decision to proceed, hold or reject a release or deployment, taken by the decision owner.",
+      "example": "The decision owner for the pricing service records `hold` for the v2.3.0 rollout after the p95 latency health criterion fails in the canary. The gate was green, but the decision follows the recorded results, not the gate alone.",
+      "family": "standards",
+      "id": "operational-decision",
+      "see": [
+        "release-decision-record",
+        "decision-owner"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Operational decision",
+      "url": "https://hypertrial.github.io/handbook/#operational-decision"
+    },
+    {
+      "definition": "The stated rule that decides whether an observed behavior is correct.",
+      "example": "The oracle for the `sort_rows` tests states that output is non-decreasing on `key` and is a permutation of the input. A run that returns rows out of order fails the test.",
+      "family": "standards",
+      "id": "oracle",
+      "see": [
+        "counterexample",
+        "known-bad-control"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Oracle",
+      "url": "https://hypertrial.github.io/handbook/#oracle"
+    },
+    {
+      "definition": "The scheduling, ordering, monitoring and retrying of pipeline tasks according to their dependencies, performed by a controller separate from the tasks themselves.",
+      "example": "Airflow schedules `orders_daily` at 02:00 UTC, runs `load_orders` only after `extract_orders` succeeds, and retries `load_orders` twice before paging on-call.",
+      "family": "data",
+      "id": "orchestration",
+      "see": [
+        "directed-acyclic-graph",
+        "retry",
+        "data-lineage",
+        "idempotency"
+      ],
+      "standard": null,
+      "term": "Orchestration",
+      "url": "https://hypertrial.github.io/handbook/#orchestration"
+    },
+    {
+      "definition": "One claim on one unit, `(claim, unit)`, which is decided and receives a verdict.",
+      "example": "Claims `daily-total` (31 units) and `weekday-total` (22 units) give 31 + 22 = 53 pairs, not 2 × 31 = 62, and pair (`daily-total`, 2026-03-22) receives the verdict `UNSAT`.",
+      "family": "standards",
+      "id": "pair",
+      "see": [
+        "claim",
+        "unit",
+        "verdict",
+        "population"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Pair",
+      "url": "https://hypertrial.github.io/handbook/#pair"
+    },
+    {
+      "definition": "The property that if a program starts in a state satisfying its precondition and terminates, its final state satisfies its postcondition.",
+      "example": "A binary search proved partially correct returns a correct index whenever it returns. A version that loops forever on some input still satisfies this property, so termination needs a separate proof.",
+      "family": "assurance",
+      "id": "partial-correctness",
+      "see": [
+        "total-correctness",
+        "termination"
+      ],
+      "standard": null,
+      "term": "Partial correctness",
+      "url": "https://hypertrial.github.io/handbook/#partial-correctness"
+    },
+    {
+      "definition": "A subset of a table's rows stored together by the value or range of a column, such as a load date, so queries and writes can touch one part.",
+      "example": "`payments` is partitioned by `load_date`, so a backfill of 2026-12-27 replaces only that partition's 15,902 rows instead of the table's 1,204,551.",
+      "family": "data",
+      "id": "partition",
+      "see": [
+        "compaction",
+        "time-travel",
+        "backfill"
+      ],
+      "standard": null,
+      "term": "Partition",
+      "url": "https://hypertrial.github.io/handbook/#partition"
+    },
+    {
+      "definition": "The conjunction of branch conditions collected along one execution path in symbolic execution, satisfiable exactly when that path is feasible.",
+      "example": "After taking \"if x > 0\" and then not taking \"if y == x\", the path condition is x > 0 and y != x. A solver returns x = 1 and y = 2 as an input that drives execution down this path.",
+      "family": "assurance",
+      "id": "path-condition",
+      "see": [
+        "symbolic-execution",
+        "satisfiability"
+      ],
+      "standard": null,
+      "term": "Path condition",
+      "url": "https://hypertrial.github.io/handbook/#path-condition"
+    },
+    {
+      "definition": "The set of units a claim covers.",
+      "example": "The population of claim `daily-total` is the 31 days from 2026-03-01 to 2026-03-31, and the population of claim `weekday-total` is the 22 weekdays among them.",
+      "family": "standards",
+      "id": "population",
+      "see": [
+        "unit",
+        "cohort",
+        "claim"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Population",
+      "url": "https://hypertrial.github.io/handbook/#population"
+    },
+    {
+      "definition": "A condition an operation guarantees on exit, provided its precondition held on entry.",
+      "example": "For ys = sort(xs), the postcondition is that ys is non-decreasing and contains the elements of xs with the same multiplicities. A caller may rely on both facts after sort returns.",
+      "family": "assurance",
+      "id": "postcondition",
+      "see": [
+        "precondition",
+        "hoare-triple"
+      ],
+      "standard": null,
+      "term": "Postcondition",
+      "url": "https://hypertrial.github.io/handbook/#postcondition"
+    },
+    {
+      "definition": "A versioned repository hook that runs the documented local gate before a push is accepted.",
+      "example": "After `git config core.hooksPath .githooks`, the versioned `.githooks/pre-push` runs `make ci` before every push. A commit that fails lint is refused, and `git push` reports the failing check by name.",
+      "family": "standards",
+      "id": "pre-push-hook",
+      "see": [
+        "gate",
+        "required-check"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "continuous-integration",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/continuous-integration.md#terms"
+      },
+      "term": "Pre-push hook",
+      "url": "https://hypertrial.github.io/handbook/#pre-push-hook"
+    },
+    {
+      "definition": "A condition the caller must establish before an operation runs, so that the operation's postcondition is guaranteed.",
+      "example": "The function withdraw(amount) requires 0 < amount <= balance. A call with amount 0 violates the precondition, so the guarantee about the new balance does not apply to that call.",
+      "family": "assurance",
+      "id": "precondition",
+      "see": [
+        "postcondition",
+        "design-by-contract"
+      ],
+      "standard": null,
+      "term": "Precondition",
+      "url": "https://hypertrial.github.io/handbook/#precondition"
+    },
+    {
+      "definition": "The column or columns declared to uniquely identify each row of a table and to contain no NULLs, a declaration that many warehouses record without enforcing.",
+      "example": "In `customers`, `customer_id` is declared as the primary key, but Snowflake treats that constraint as metadata only, so a uniqueness test on `customer_id` is still required.",
+      "family": "data",
+      "id": "primary-key",
+      "see": [
+        "uniqueness-test",
+        "not-null-test",
+        "grain",
+        "referential-integrity"
+      ],
+      "standard": null,
+      "term": "Primary key",
+      "url": "https://hypertrial.github.io/handbook/#primary-key"
+    },
+    {
+      "definition": "An interactive software tool in which users state theorems and build proofs that a small trusted kernel checks mechanically, such as Coq, Lean or Isabelle.",
+      "example": "A Lean theorem that addition on natural numbers commutes, proved by applying Nat.add_comm, is accepted only if the kernel type-checks the proof term. Trust then rests on the kernel and on any axioms the proof uses.",
+      "family": "assurance",
+      "id": "proof-assistant",
+      "see": [
+        "proof-certificate",
+        "trusted-base"
+      ],
+      "standard": null,
+      "term": "Proof assistant",
+      "url": "https://hypertrial.github.io/handbook/#proof-assistant"
+    },
+    {
+      "definition": "A machine-readable proof artifact, such as a proof term or resolution trace, that an independent checker replays to confirm a result without repeating the search.",
+      "example": "A SAT solver that reports unsat also emits a DRAT proof of learned clauses. A separate checker replays it and confirms the formula is unsatisfiable, so trust rests on the checker rather than the solver.",
+      "family": "assurance",
+      "id": "proof-certificate",
+      "see": [
+        "proof-assistant",
+        "trusted-base"
+      ],
+      "standard": null,
+      "term": "Proof certificate",
+      "url": "https://hypertrial.github.io/handbook/#proof-certificate"
+    },
+    {
+      "definition": "One checkable statement about the behavior of an artifact.",
+      "example": "\"parse_amount returns a non-negative Decimal for every string that matches the currency pattern\" is a property, because a test run can falsify it. \"The parser is good\" is not checkable and is not a property.",
+      "family": "standards",
+      "id": "property",
+      "see": [
+        "specification",
+        "verification-claim"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Property",
+      "url": "https://hypertrial.github.io/handbook/#property"
+    },
+    {
+      "definition": "A testing method that states a general property of a function and checks it against many generated inputs, rather than a fixed list of expected outputs.",
+      "example": "The property decode(encode(s)) == s is checked on 1,000 random Unicode strings per run, with strings capped at 200 characters. The run report gives those 1,000 cases and the 200-character limit.",
+      "family": "assurance",
+      "id": "property-based-testing",
+      "see": [
+        "generator",
+        "shrinking"
+      ],
+      "standard": null,
+      "term": "Property-based testing",
+      "url": "https://hypertrial.github.io/handbook/#property-based-testing"
+    },
+    {
+      "definition": "The research plan around a contract: cohorts, endpoints and review procedure.",
+      "example": "The ridership protocol declares the cohorts `weekday` and `weekend` and requires that every contradiction goes to a reviewer who did not write the contract.",
+      "family": "standards",
+      "id": "protocol",
+      "see": [
+        "contract",
+        "cohort",
+        "review",
+        "freeze"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Protocol",
+      "url": "https://hypertrial.github.io/handbook/#protocol"
+    },
+    {
+      "definition": "The record of how an artifact or result was produced, including its revisions, inputs, environment and method.",
+      "example": "The provenance for the Parquet extract records source snapshot 2026-12-01, the Python 3.12.4 interpreter from the lock file, a macOS 15 arm64 runner and the command `make verify`, so a rerun can match each input.",
+      "family": "standards",
+      "id": "provenance",
+      "see": [
+        "evidence-record",
+        "reuse-condition"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "evidence-records",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/evidence-records.md#terms"
+      },
+      "term": "Provenance",
+      "url": "https://hypertrial.github.io/handbook/#provenance"
+    },
+    {
+      "definition": "How far a number may be from what is printed.",
+      "example": "Claim `daily-total` has radius 0, so the printed 41,206 for 2026-03-14 must equal its record sum exactly, and no slack is allowed.",
+      "family": "standards",
+      "id": "radius",
+      "see": [
+        "reported-value",
+        "rule",
+        "claim"
+      ],
+      "standard": {
+        "anchor": "what-is-claimed",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-is-claimed"
+      },
+      "term": "Radius",
+      "url": "https://hypertrial.github.io/handbook/#radius"
+    },
+    {
+      "definition": "A program that turns one source file into rows.",
+      "example": "The reader `read_boardings.py` turns `boardings_2026-03.csv` into 59,520 rows, one per stop and hour (80 stops × 744 hours), with the fields `stop_id`, `hour` and `boardings`.",
+      "family": "standards",
+      "id": "reader",
+      "see": [
+        "source",
+        "record",
+        "field",
+        "snapshot"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Reader",
+      "url": "https://hypertrial.github.io/handbook/#reader"
+    },
+    {
+      "definition": "One permitted way to read the source inside a claim.",
+      "example": "Claim `daily-total` permits two readings of `boardings_2026-03.csv`: `all-boardings` sums every row, and `paid-only` sums rows whose `fare_status` is `paid`.",
+      "family": "standards",
+      "id": "reading",
+      "see": [
+        "claim",
+        "reader",
+        "rule"
+      ],
+      "standard": {
+        "anchor": "what-is-claimed",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-is-claimed"
+      },
+      "term": "Reading",
+      "url": "https://hypertrial.github.io/handbook/#reading"
+    },
+    {
+      "definition": "Comparison of two datasets, such as an upstream extract and a loaded table, by identity and content to find missing, extra and changed records.",
+      "example": "Matching the vendor's 12,480 invoice IDs to `invoices_loaded` on `invoice_id` finds 3 missing and 3 extra IDs, so the row count still reads 12,480 and only the match exposes the gap.",
+      "family": "data",
+      "id": "reconciliation",
+      "see": [
+        "control-total",
+        "row-count-check",
+        "digest",
+        "data-completeness"
+      ],
+      "standard": null,
+      "term": "Reconciliation",
+      "url": "https://hypertrial.github.io/handbook/#reconciliation"
+    },
+    {
+      "definition": "A row behind a reported value; a number in it is a record value.",
+      "example": "The row `2026-03-14T08:00, stop 0142, boardings 318` in `boardings_2026-03.csv` is one record behind the reported value 41,206, and its 318 is a record value.",
+      "family": "standards",
+      "id": "record",
+      "see": [
+        "reported-value",
+        "field",
+        "reader"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Record",
+      "url": "https://hypertrial.github.io/handbook/#record"
+    },
+    {
+      "definition": "The guarantee that every non-NULL foreign key value in a child table matches a primary key value in its parent table.",
+      "example": "Zero orphan line items is expected; this query returned 14 on 2026-12-01, so 14 `order_items` rows reference orders missing from `orders`.\n\n```sql\nSELECT COUNT(*)\nFROM order_items oi\nLEFT JOIN orders o ON o.order_id = oi.order_id\nWHERE oi.order_id IS NOT NULL AND o.order_id IS NULL;\n-- 14\n```",
+      "family": "data",
+      "id": "referential-integrity",
+      "see": [
+        "primary-key",
+        "not-null-test",
+        "reconciliation"
+      ],
+      "standard": null,
+      "term": "Referential integrity",
+      "url": "https://hypertrial.github.io/handbook/#referential-integrity"
+    },
+    {
+      "definition": "A relation showing that every behavior of a concrete implementation or model corresponds to a behavior the abstract specification allows, so the specification's properties hold for it.",
+      "example": "A proof shows that every response of a Go key-value store, which uses a hash map and a write-ahead log, matches some behavior the set-of-pairs model allows. Because each store behavior corresponds to an allowed model behavior, the model's read-after-write property holds for the store under the stated simulation relation.",
+      "family": "assurance",
+      "id": "refinement",
+      "see": [
+        "formal-verification",
+        "trusted-base"
+      ],
+      "standard": null,
+      "term": "Refinement",
+      "url": "https://hypertrial.github.io/handbook/#refinement"
+    },
+    {
+      "definition": "A test written for a fixed defect that fails on the defective version and passes on the fixed version, guarding against the defect returning.",
+      "example": "After a bug applied a coupon discount twice, a test with coupon DISC10 on a 100.00 cart asserts the charge is 90.00, not 80.00. The test fails on the previous release and passes on the fixed one.",
+      "family": "assurance",
+      "id": "regression-test",
+      "see": [
+        "fault",
+        "test-adequacy"
+      ],
+      "standard": null,
+      "term": "Regression test",
+      "url": "https://hypertrial.github.io/handbook/#regression-test"
+    },
+    {
+      "definition": "A candidate revision proposed for release and not yet released.",
+      "example": "Commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 on main, which passed `make ci`, is proposed as the release candidate for v1.2.0. Its release decision record names that full commit identifier.",
+      "family": "standards",
+      "id": "release-candidate",
+      "see": [
+        "candidate-revision",
+        "release-decision-record"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Release candidate",
+      "url": "https://hypertrial.github.io/handbook/#release-candidate"
+    },
+    {
+      "definition": "The stored record that states a release's evidence, owner, risks, reopening triggers and operational decision.",
+      "example": "The release decision record for v1.2.0 names candidate revision 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07, lists the `make ci` result as `pass`, names the decision owner, records one residual risk with its owner, and ends with the operational decision `proceed`.",
+      "family": "standards",
+      "id": "release-decision-record",
+      "see": [
+        "operational-decision",
+        "release-candidate",
+        "reopening-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Release decision record",
+      "url": "https://hypertrial.github.io/handbook/#release-decision-record"
+    },
+    {
+      "definition": "A condition named in a decision that requires the decision and its evidence to be reassessed when it occurs.",
+      "example": "The release decision for v1.2.0 names one reopening trigger: a change to the `orders` schema contract. When a later commit changes that contract, the decision and its evidence are reassessed before the next release.",
+      "family": "standards",
+      "id": "reopening-trigger",
+      "see": [
+        "release-decision-record",
+        "invalidation-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Reopening trigger",
+      "url": "https://hypertrial.github.io/handbook/#reopening-trigger"
+    },
+    {
+      "definition": "A folder of evidence and related files that anyone can check offline.",
+      "example": "The folder `replay/2026.03-1/` holds the 53 evidence files, `boardings_2026-03.csv` (sha256 `3f9c1a07…`) and a replay script, so anyone can recompute the verdicts without network access.",
+      "family": "standards",
+      "id": "replay-kit",
+      "see": [
+        "evidence",
+        "edition",
+        "digest"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Replay kit",
+      "url": "https://hypertrial.github.io/handbook/#replay-kit"
+    },
+    {
+      "definition": "A number the publisher states; \"published value\" is accepted.",
+      "example": "Table 3 of `ridership-report-2026-03.pdf` prints 41,206 boardings for 2026-03-14, and that printed number is the reported value for the pair (`daily-total`, 2026-03-14).",
+      "family": "standards",
+      "id": "reported-value",
+      "see": [
+        "record",
+        "claim",
+        "rule"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Reported value",
+      "url": "https://hypertrial.github.io/handbook/#reported-value"
+    },
+    {
+      "definition": "The property that rerunning a stated procedure on the same artifact, inputs, configuration, seeds and environment gives the same results.",
+      "example": "A report lists commit a1b2c3d, Python 3.12.4, the locked dependency file, seed 42 and the command make test. A second engineer reruns that command on the commit and gets the same 1,204 passing tests.",
+      "family": "assurance",
+      "id": "reproducibility",
+      "see": [
+        "seed",
+        "flaky-test"
+      ],
+      "standard": null,
+      "term": "Reproducibility",
+      "url": "https://hypertrial.github.io/handbook/#reproducibility"
+    },
+    {
+      "definition": "A check that the project's gate must run and that must pass for the gate to pass.",
+      "example": "The gate runs `make lint`, `make typecheck` and `make test` as required checks. When `make typecheck` finds no mypy binary, its check result is `not run` and `make ci` exits nonzero, naming the check.",
+      "family": "standards",
+      "id": "required-check",
+      "see": [
+        "gate",
+        "check-result"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "continuous-integration",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/continuous-integration.md#terms"
+      },
+      "term": "Required check",
+      "url": "https://hypertrial.github.io/handbook/#required-check"
+    },
+    {
+      "definition": "Whether an applicable requirement is satisfied, unsatisfied or not applicable for a stated scope-based reason.",
+      "example": "REQ-12, which requires type checking of the sources, reads `not applicable` for the scope-based reason that the project ships no typed sources. If the typecheck were `not run`, REQ-12 would read `unsatisfied` instead.",
+      "family": "standards",
+      "id": "requirement-status",
+      "see": [
+        "check-result",
+        "operational-decision"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Requirement status",
+      "url": "https://hypertrial.github.io/handbook/#requirement-status"
+    },
+    {
+      "definition": "Maintained links from each requirement to the design elements, tests and evidence that address it, and back, so coverage gaps are visible.",
+      "example": "REQ-114, \"refunds are idempotent\", links to the refund service design section, to test_refund_retry_twice and to a property test. A requirement with no test link shows as an open row in the matrix.",
+      "family": "assurance",
+      "id": "requirements-traceability",
+      "see": [
+        "verification-claim",
+        "requirement-status"
+      ],
+      "standard": null,
+      "term": "Requirements traceability",
+      "url": "https://hypertrial.github.io/handbook/#requirements-traceability"
+    },
+    {
+      "definition": "The risk that remains after all planned checks and controls are applied, including untested behavior, unchecked assumptions and bounded search.",
+      "example": "A fuzzing campaign of 10 million inputs finds no parser crash, but inputs over 64 KB were never generated. The report states the untested size class as residual risk, together with the campaign's budget.",
+      "family": "assurance",
+      "id": "residual-risk",
+      "see": [
+        "search-budget",
+        "assurance-report"
+      ],
+      "standard": null,
+      "term": "Residual risk",
+      "url": "https://hypertrial.github.io/handbook/#residual-risk"
+    },
+    {
+      "definition": "The person or role accountable for keeping an evidence record available, unaltered and for its stated duration.",
+      "example": "The retention owner for the evidence behind release v1.4.0 is the platform lead. The lead keeps the evidence records in the committed evidence directory for three years and answers any request to reproduce them.",
+      "family": "standards",
+      "id": "retention-owner",
+      "see": [
+        "evidence-record",
+        "waiver"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "evidence-records",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/evidence-records.md#terms"
+      },
+      "term": "Retention owner",
+      "url": "https://hypertrial.github.io/handbook/#retention-owner"
+    },
+    {
+      "definition": "Running a failed operation again, typically after a delay, on the assumption that the failure was transient.",
+      "example": "Retrying `extract_orders` after HTTP 503 on attempt 1 returns 2,000 rows on attempt 2, 30 seconds later; the retry is safe only if the load is idempotent.",
+      "family": "data",
+      "id": "retry",
+      "see": [
+        "idempotency",
+        "at-least-once-delivery",
+        "orchestration",
+        "failure"
+      ],
+      "standard": null,
+      "term": "Retry",
+      "url": "https://hypertrial.github.io/handbook/#retry"
+    },
+    {
+      "definition": "The set of matches that must hold before a record may be reused.",
+      "example": "A typecheck evidence record for commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 may be reused only for that same commit, and only if mypy 1.11.2, Python 3.12, the linux-x86_64 platform, the `mypy.ini` hash, and the contracts and inputs all match. A later commit gets a rerun.",
+      "family": "standards",
+      "id": "reuse-condition",
+      "see": [
+        "evidence-record",
+        "invalidation-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "evidence-records",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/evidence-records.md#terms"
+      },
+      "term": "Reuse condition",
+      "url": "https://hypertrial.github.io/handbook/#reuse-condition"
+    },
+    {
+      "definition": "Independent examination of contradictions by someone other than the author, operator and attesting verifier (Bettong's falsifier; review standard).",
+      "example": "A reviewer who did not write the contract, run the pipeline or attest the candidate examines the one contradiction in `review-log-2026-03.csv` on 2026-04-09 and records a finding.",
+      "family": "standards",
+      "id": "review",
+      "see": [
+        "finding",
+        "contradiction",
+        "confirmed-contradiction",
+        "protocol"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Review",
+      "url": "https://hypertrial.github.io/handbook/#review"
+    },
+    {
+      "definition": "The stored record of an independent review, with its reviewer, revision, criteria, findings and disposition.",
+      "example": "Review record RR-41 names a reviewer with organizational independence and stated qualifications, covers commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 against three criteria, and lists two findings: the first is fixed, and the second is recorded as an unresolved disagreement.",
+      "family": "standards",
+      "id": "review-record",
+      "see": [
+        "independent-review",
+        "material-fix"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "review",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/review.md#terms"
+      },
+      "term": "Review record",
+      "url": "https://hypertrial.github.io/handbook/#review-record"
+    },
+    {
+      "definition": "A measurable condition that starts a rollback.",
+      "example": "When the 5xx rate exceeds 1 percent for 10 consecutive minutes, the release owner starts the rollback to v3.0.4 and records the time in the release decision record.",
+      "family": "standards",
+      "id": "rollback-trigger",
+      "see": [
+        "health-criterion",
+        "reopening-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Rollback trigger",
+      "url": "https://hypertrial.github.io/handbook/#rollback-trigger"
+    },
+    {
+      "definition": "A file at the repository root, such as the README or agent instructions, through which a reader finds the contract and the validation commands.",
+      "example": "A new reader opens README.md, finds the contract link and the `make ci` command on the first screen, and reaches the standard in at most two links. AGENTS.md repeats the same validation commands.",
+      "family": "standards",
+      "id": "root-entry-point",
+      "see": [
+        "agent-instructions",
+        "stable-route"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "repository-layout",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/repository-layout.md#terms"
+      },
+      "term": "Root entry point",
+      "url": "https://hypertrial.github.io/handbook/#root-entry-point"
+    },
+    {
+      "definition": "A test that compares the number of rows in a table or partition with an expected count from an upstream system or a prior run.",
+      "example": "Run on 2026-12-27:\n\n```sql\nSELECT COUNT(*) FROM stg_orders WHERE load_date = DATE '2026-12-27';\n```\n\nIt returns 48,217, but the vendor manifest lists 48,305 rows for that date, so the check fails by 88 rows.",
+      "family": "data",
+      "id": "row-count-check",
+      "see": [
+        "control-total",
+        "reconciliation",
+        "data-completeness"
+      ],
+      "standard": null,
+      "term": "Row-count check",
+      "url": "https://hypertrial.github.io/handbook/#row-count-check"
+    },
+    {
+      "definition": "The relation a claim states, saying how a reported value follows from records; a project MAY give a rule an identifier.",
+      "example": "Rule `sum-hourly` in claim `daily-total` says a day's reported boardings equal the sum of the `boardings` field over that day's 1,920 hourly records (80 stops × 24 hours).",
+      "family": "standards",
+      "id": "rule",
+      "see": [
+        "claim",
+        "reported-value",
+        "record",
+        "radius"
+      ],
+      "standard": {
+        "anchor": "what-is-claimed",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-is-claimed"
+      },
+      "term": "Rule",
+      "url": "https://hypertrial.github.io/handbook/#rule"
+    },
+    {
+      "definition": "A condition checked while the program runs, which halts or reports the execution when the condition is false.",
+      "example": "After writing a batch, a loader runs `if rows_out != rows_in: raise LoadError(...)`, which halts the job before consumers read the partial table. The check covers only the inputs the deployed job actually receives.",
+      "family": "assurance",
+      "id": "runtime-assertion",
+      "see": [
+        "assertion",
+        "runtime-monitor"
+      ],
+      "standard": null,
+      "term": "Runtime assertion",
+      "url": "https://hypertrial.github.io/handbook/#runtime-assertion"
+    },
+    {
+      "definition": "A component that observes execution events as they occur and checks them against a formal property, reporting a violation at the moment it happens.",
+      "example": "A monitor for \"every lock is released within 5 seconds\" consumes the service's event stream and, using a timer, flags thread 7 at the instant lock L9 has been held for 5 seconds. The monitor proves nothing about behavior it does not observe.",
+      "family": "assurance",
+      "id": "runtime-monitor",
+      "see": [
+        "runtime-assertion",
+        "safety-property"
+      ],
+      "standard": null,
+      "term": "Runtime monitor",
+      "url": "https://hypertrial.github.io/handbook/#runtime-monitor"
+    },
+    {
+      "definition": "A property asserting that some bad thing never occurs, so every violation is witnessed by a finite execution prefix.",
+      "example": "\"The account balance never goes negative\" is a safety property. A violating run is a finite trace ending in the withdrawal that drives the balance to -5, which a checker can report as a counterexample.",
+      "family": "assurance",
+      "id": "safety-property",
+      "see": [
+        "liveness-property",
+        "invariant"
+      ],
+      "standard": null,
+      "term": "Safety property",
+      "url": "https://hypertrial.github.io/handbook/#safety-property"
+    },
+    {
+      "definition": "The decision problem of whether some assignment of true or false to the Boolean variables of a propositional formula makes the formula true.",
+      "example": "The formula (p or q) and (not p or r) and (not q or not r) is satisfied by p true, q false and r true. A SAT solver returns that assignment as its model, which can be checked by evaluating each clause.",
+      "family": "assurance",
+      "id": "sat",
+      "see": [
+        "smt",
+        "satisfiability"
+      ],
+      "standard": null,
+      "term": "SAT",
+      "url": "https://hypertrial.github.io/handbook/#sat"
+    },
+    {
+      "definition": "The property of a formula that at least one assignment of values to its variables makes it true under the stated semantics.",
+      "example": "The formula x > 5 and x < 3 is unsatisfiable over the integers, since no integer meets both bounds. The formula x > 5 is satisfiable, with x = 6 as a witness.",
+      "family": "assurance",
+      "id": "satisfiability",
+      "see": [
+        "sat",
+        "validity"
+      ],
+      "standard": null,
+      "term": "Satisfiability",
+      "url": "https://hypertrial.github.io/handbook/#satisfiability"
+    },
+    {
+      "definition": "The formal description of a table's columns, including each column's name, data type, nullability and the keys that identify rows.",
+      "example": "The `payments` schema is `payment_id BIGINT NOT NULL`, `paid_at TIMESTAMP NOT NULL` and `amount_usd DECIMAL(12,2)`, with `payment_id` as its primary key.",
+      "family": "data",
+      "id": "schema",
+      "see": [
+        "schema-evolution",
+        "schema-drift",
+        "primary-key",
+        "data-contract"
+      ],
+      "standard": null,
+      "term": "Schema",
+      "url": "https://hypertrial.github.io/handbook/#schema"
+    },
+    {
+      "definition": "An unplanned change in an upstream feed's schema, such as a renamed, retyped or removed column, that breaks or silently alters downstream loads.",
+      "example": "The vendor's nightly CSV renames `cust_id` to `customer_id` and changes `txn_date` from `20261201` to `01/12/2026`; the loader's `TRY_CAST` silently reads 3,120 of these dates as 12 January or as NULL, and the run does not fail.",
+      "family": "data",
+      "id": "schema-drift",
+      "see": [
+        "schema-evolution",
+        "data-contract",
+        "schema"
+      ],
+      "standard": null,
+      "term": "Schema drift",
+      "url": "https://hypertrial.github.io/handbook/#schema-drift"
+    },
+    {
+      "definition": "A planned change to a table's schema, such as adding a nullable column, made through a versioned, announced and tested migration.",
+      "example": "The `orders` data contract moves from v2.3 to v2.4 by adding a nullable `channel` column, announced two weeks ahead and backfilled from the `web_sessions` table.",
+      "family": "data",
+      "id": "schema-evolution",
+      "see": [
+        "schema-drift",
+        "backward-compatibility",
+        "data-contract"
+      ],
+      "standard": null,
+      "term": "Schema evolution",
+      "url": "https://hypertrial.github.io/handbook/#schema-evolution"
+    },
+    {
+      "definition": "The stated limit on runs, time, seeds or coverage within which an absence of findings is reported.",
+      "example": "The fuzzing campaign for the CSV parser ran 2 million inputs with seeds 1 to 4 over 30 minutes. The report states \"no crashes found within this search budget\" and does not claim the parser is crash-free.",
+      "family": "standards",
+      "id": "search-budget",
+      "see": [
+        "fuzzing",
+        "seed"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "reporting",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/reporting.md#terms"
+      },
+      "term": "Search budget",
+      "url": "https://hypertrial.github.io/handbook/#search-budget"
+    },
+    {
+      "definition": "The initial value of a pseudorandom number generator, which fixes the sequence it produces so that a random run can be repeated.",
+      "example": "Calling `random.seed(42)` before generating 1,000 test orders yields the same orders on every run. A failure reported with seed 42 can be replayed exactly on another machine running the same Python version.",
+      "family": "assurance",
+      "id": "seed",
+      "see": [
+        "reproducibility",
+        "property-based-testing"
+      ],
+      "standard": null,
+      "term": "Seed",
+      "url": "https://hypertrial.github.io/handbook/#seed"
+    },
+    {
+      "definition": "A set of initial valid or representative inputs given to a fuzzer, which it mutates to reach new behavior faster than starting from random bytes.",
+      "example": "A PNG decoder fuzzer starts from 40 small PNG files covering chunk types such as IHDR, IDAT and tEXt. Mutating valid files gets past the header check, which random bytes rarely pass.",
+      "family": "assurance",
+      "id": "seed-corpus",
+      "see": [
+        "fuzzing",
+        "coverage-guided-fuzzing"
+      ],
+      "standard": null,
+      "term": "Seed corpus",
+      "url": "https://hypertrial.github.io/handbook/#seed-corpus"
+    },
+    {
+      "definition": "A layer of shared, governed metric definitions and join paths that BI tools and queries use instead of each writing their own SQL.",
+      "example": "The `revenue` metric compiles to the single `net_revenue` definition, so a BI tile and an analyst's notebook both return 86,004,113.40 for 2026-12-26.",
+      "family": "data",
+      "id": "semantic-layer",
+      "see": [
+        "metric-definition",
+        "data-lineage",
+        "fan-out-join"
+      ],
+      "standard": null,
+      "term": "Semantic layer",
+      "url": "https://hypertrial.github.io/handbook/#semantic-layer"
+    },
+    {
+      "definition": "A program logic that describes heap memory with a separating conjunction, so assertions about disjoint memory regions combine without interfering.",
+      "example": "The assertion \"p |-> 1 * q |-> 2\" says that p and q are distinct cells holding 1 and 2. The frame rule lets a proof that a write to p leaves q unchanged reuse q's contents without reproving them.",
+      "family": "assurance",
+      "id": "separation-logic",
+      "see": [
+        "hoare-triple",
+        "weakest-precondition"
+      ],
+      "standard": null,
+      "term": "Separation logic",
+      "url": "https://hypertrial.github.io/handbook/#separation-logic"
+    },
+    {
+      "definition": "A secret or access grant that an external service requires, identified by name and never stored in tracked source.",
+      "example": "The README lists `WAREHOUSE_TOKEN` as the service credential for the staging warehouse and says to request it from the platform team. The token value itself lives only in the CI secret store.",
+      "family": "standards",
+      "id": "service-credential",
+      "see": [
+        "hosted-only-prerequisite",
+        "tracked-source"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "environments",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/environments.md#terms"
+      },
+      "term": "Service credential",
+      "url": "https://hypertrial.github.io/handbook/#service-credential"
+    },
+    {
+      "definition": "The automatic reduction of a failing test input to a smaller input that still violates the property, so the cause is easier to see.",
+      "example": "A property test fails on a 300-element list. Shrinking reduces it to the two-element list [0, -1], which still breaks the sorted-output property and points at the comparator's handling of negative numbers.",
+      "family": "assurance",
+      "id": "shrinking",
+      "see": [
+        "property-based-testing",
+        "delta-debugging"
+      ],
+      "standard": null,
+      "term": "Shrinking",
+      "url": "https://hypertrial.github.io/handbook/#shrinking"
+    },
+    {
+      "definition": "A dimension whose attribute values change over time, with each change handled by a policy that overwrites or versions history.",
+      "example": "In type 2 handling, `dim_customer` keeps `customer_sk` 101 with `city` 'Leeds' valid from 2025-03-01 to 2026-06-14 and adds `customer_sk` 4402 with `city` 'York' valid from 2026-06-14 with no end date, so 2025 orders still join to Leeds.",
+      "family": "data",
+      "id": "slowly-changing-dimension",
+      "see": [
+        "grain",
+        "primary-key",
+        "change-data-capture",
+        "incremental-model"
+      ],
+      "standard": null,
+      "term": "Slowly changing dimension",
+      "url": "https://hypertrial.github.io/handbook/#slowly-changing-dimension"
+    },
+    {
+      "definition": "The decision problem of whether a first-order formula over background theories, such as linear integer arithmetic, arrays or bit-vectors, has a model.",
+      "example": "The equations x + y = 10 and x - y = 4 over the integers have the model x = 7, y = 3. A bit-vector encoding of the same program can admit extra models through 8-bit wraparound, so the encoding must match the artifact.",
+      "family": "assurance",
+      "id": "smt",
+      "see": [
+        "sat",
+        "satisfiability"
+      ],
+      "standard": null,
+      "term": "SMT",
+      "url": "https://hypertrial.github.io/handbook/#smt"
+    },
+    {
+      "definition": "The frozen, digest-identified copy of the sources an investigation reads.",
+      "example": "Snapshot `ridership-2026-03-snap` holds `boardings_2026-03.csv` at sha256 `3f9c1a07…` and the report PDF at sha256 `b07e52d4…`, and the investigation reads nothing else.",
+      "family": "standards",
+      "id": "snapshot",
+      "see": [
+        "source",
+        "digest",
+        "freeze",
+        "reader"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Snapshot",
+      "url": "https://hypertrial.github.io/handbook/#snapshot"
+    },
+    {
+      "definition": "An isolation level where each transaction reads the committed data as of its start and aborts on a write-write conflict with a concurrent transaction that committed first.",
+      "example": "The invariant is A + B >= 0, with accounts A and B at 500 each. Two transactions each read a total of 1,000, see that it covers a 600 withdrawal, and withdraw 600 from different accounts. Both commit under snapshot isolation with no write-write conflict, leaving a total of -200.",
+      "family": "data",
+      "id": "snapshot-isolation",
+      "see": [
+        "acid",
+        "time-travel"
+      ],
+      "standard": null,
+      "term": "Snapshot isolation",
+      "url": "https://hypertrial.github.io/handbook/#snapshot-isolation"
+    },
+    {
+      "definition": "A property of a proof system or analyzer whose certified results, such as proofs or no-race verdicts, are always true, so it never certifies a violating artifact.",
+      "example": "A sound race detector issues a no-race verdict only when its model shows no race exists. An unsound detector that ignores reflective calls can issue that verdict while a race exists, so its silence establishes nothing.",
+      "family": "assurance",
+      "id": "soundness",
+      "see": [
+        "completeness-logic",
+        "static-analysis"
+      ],
+      "standard": null,
+      "term": "Soundness",
+      "url": "https://hypertrial.github.io/handbook/#soundness"
+    },
+    {
+      "definition": "A registered raw file or feed from the publisher.",
+      "example": "Harbor County Transit's `boardings_2026-03.csv` (hourly boardings by stop) and `ridership-report-2026-03.pdf` are the two sources registered for the March 2026 investigation.",
+      "family": "standards",
+      "id": "source",
+      "see": [
+        "snapshot",
+        "reader",
+        "digest"
+      ],
+      "standard": {
+        "anchor": "setting-up",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#setting-up"
+      },
+      "term": "Source",
+      "url": "https://hypertrial.github.io/handbook/#source"
+    },
+    {
+      "definition": "The set of properties an artifact must satisfy for its intended use.",
+      "example": "The billing service specification lists 14 properties, among them that every invoice total equals the sum of its line items and that a refund never exceeds the original charge. The verification plan checks each one.",
+      "family": "standards",
+      "id": "specification",
+      "see": [
+        "property",
+        "assumption"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Specification",
+      "url": "https://hypertrial.github.io/handbook/#specification"
+    },
+    {
+      "definition": "A published path, URL or release asset that other documents or repositories cite.",
+      "example": "The URL `https://standards.example.com/v1.0.0/make.html` is a stable route cited by seven repositories. Moving it requires a redirect and a changelog entry that names both the old and new paths.",
+      "family": "standards",
+      "id": "stable-route",
+      "see": [
+        "breaking-change",
+        "canonical-page"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "repository-layout",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/repository-layout.md#terms"
+      },
+      "term": "Stable route",
+      "url": "https://hypertrial.github.io/handbook/#stable-route"
+    },
+    {
+      "definition": "The exponential growth in reachable states as a system's components or variables increase, which makes exhaustive model checking infeasible.",
+      "example": "Ten processes with five local states each give 5^10, about 9.8 million global states, before message queues are counted. Adding one process multiplies the count by 5, which can exhaust memory for the same checker.",
+      "family": "assurance",
+      "id": "state-space-explosion",
+      "see": [
+        "model-checking",
+        "bounded-model-checking"
+      ],
+      "standard": null,
+      "term": "State-space explosion",
+      "url": "https://hypertrial.github.io/handbook/#state-space-explosion"
+    },
+    {
+      "definition": "The fraction of executable statements in the code that run at least once during the test suite's executions.",
+      "example": "A suite runs 452 of 500 executable statements, so statement coverage is 90.4 percent. Those 452 statements ran, but the suite may not check their results.",
+      "family": "assurance",
+      "id": "statement-coverage",
+      "see": [
+        "branch-coverage",
+        "test-adequacy"
+      ],
+      "standard": null,
+      "term": "Statement coverage",
+      "url": "https://hypertrial.github.io/handbook/#statement-coverage"
+    },
+    {
+      "definition": "Analysis of code, bytecode or a model without executing it, to detect defects or establish properties under a stated abstraction.",
+      "example": "A null-dereference analyzer reports that billing.py line 88 may read user.email after a lookup that can return None. The result is a finding under the analyzer's abstraction, and no test was run.",
+      "family": "assurance",
+      "id": "static-analysis",
+      "see": [
+        "abstract-interpretation",
+        "type-soundness"
+      ],
+      "standard": null,
+      "term": "Static analysis",
+      "url": "https://hypertrial.github.io/handbook/#static-analysis"
+    },
+    {
+      "definition": "Any other documented per-pair outcome word, which is not a verdict.",
+      "example": "Pair (`daily-total`, 2026-03-22) keeps verdict `UNSAT`, while the review log gives it the status `queued`, documented in the protocol to mean awaiting examination; `queued` is not a verdict.",
+      "family": "standards",
+      "id": "status",
+      "see": [
+        "verdict",
+        "pair",
+        "audit"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Status",
+      "url": "https://hypertrial.github.io/handbook/#status"
+    },
+    {
+      "definition": "A recorded decision that a later decision replaces, kept as history with a link to its successor.",
+      "example": "`docs/decisions/0004-hosted-ci.md` is marked superseded and links to `docs/decisions/0009-no-hosted-ci.md`, which replaces it. The earlier text stays in the file as history.",
+      "family": "standards",
+      "id": "superseded-decision",
+      "see": [
+        "operational-decision",
+        "reopening-trigger"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "documentation",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/documentation.md#terms"
+      },
+      "term": "Superseded decision",
+      "url": "https://hypertrial.github.io/handbook/#superseded-decision"
+    },
+    {
+      "definition": "A program analysis that runs code on symbolic inputs and tracks each path as a path condition over those inputs, so one run covers many concrete inputs.",
+      "example": "For \"if x * 2 == 10: error()\", symbolic execution finds the error path with path condition x * 2 == 10. A solver returns x = 5, and replaying x = 5 on the real program reproduces the error.",
+      "family": "assurance",
+      "id": "symbolic-execution",
+      "see": [
+        "path-condition",
+        "sat"
+      ],
+      "standard": null,
+      "term": "Symbolic execution",
+      "url": "https://hypertrial.github.io/handbook/#symbolic-execution"
+    },
+    {
+      "definition": "The property that every execution, started from a state meeting the precondition, reaches its end after finitely many steps.",
+      "example": "The loop \"while hi - lo > 1\" that sets hi or lo to the midpoint must terminate, because hi - lo is a natural number that strictly decreases each step. This is a termination proof by a decreasing variant.",
+      "family": "assurance",
+      "id": "termination",
+      "see": [
+        "total-correctness",
+        "liveness-property"
+      ],
+      "standard": null,
+      "term": "Termination",
+      "url": "https://hypertrial.github.io/handbook/#termination"
+    },
+    {
+      "definition": "The degree to which a test suite can detect the faults that matter for an artifact, which coverage alone does not measure.",
+      "example": "A parser module has 95 percent statement coverage, yet its suite kills only 40 percent of injected mutants. Coverage is high while adequacy is low, so the suite would miss most of the injected faults.",
+      "family": "assurance",
+      "id": "test-adequacy",
+      "see": [
+        "mutation-score",
+        "statement-coverage"
+      ],
+      "standard": null,
+      "term": "Test adequacy",
+      "url": "https://hypertrial.github.io/handbook/#test-adequacy"
+    },
+    {
+      "definition": "A stand-in for a real dependency in a test, such as a stub, mock, fake or spy, whose behavior the test controls or observes.",
+      "example": "A test replaces the payment gateway client with a stub that returns \"declined\" for the test card ending in 0002. The test then asserts the order status is payment_failed, with no network call made.",
+      "family": "assurance",
+      "id": "test-double",
+      "see": [
+        "unit-test",
+        "fixture"
+      ],
+      "standard": null,
+      "term": "Test double",
+      "url": "https://hypertrial.github.io/handbook/#test-double"
+    },
+    {
+      "definition": "Querying a table as it was at an earlier version or timestamp, using retained table history or transaction log.",
+      "example": "This query returns the 1,204,551 rows and 88,310,442.17 published that morning, even after a later correction, provided retention still covers that timestamp:\n\n```sql\nSELECT COUNT(*) AS row_count, SUM(amount_usd) AS total_usd\nFROM payments TIMESTAMP AS OF '2026-12-27 06:00:00';\n```",
+      "family": "data",
+      "id": "time-travel",
+      "see": [
+        "snapshot-isolation",
+        "digest",
+        "reproducibility",
+        "partition"
+      ],
+      "standard": null,
+      "term": "Time travel",
+      "url": "https://hypertrial.github.io/handbook/#time-travel"
+    },
+    {
+      "definition": "The property that a program, started in a state satisfying its precondition, always terminates and its final state satisfies its postcondition.",
+      "example": "Total correctness for binary search over a sorted array needs a variant such as hi - lo, a natural number that decreases on each iteration. That decrease proves the loop terminates, which partial correctness does not establish.",
+      "family": "assurance",
+      "id": "total-correctness",
+      "see": [
+        "partial-correctness",
+        "termination"
+      ],
+      "standard": null,
+      "term": "Total correctness",
+      "url": "https://hypertrial.github.io/handbook/#total-correctness"
+    },
+    {
+      "definition": "Files under version control that a build, check or reader needs to reproduce the artifact.",
+      "example": "`src/`, `tests/`, `pyproject.toml` and `uv.lock` are tracked source for the pricing package, because a fresh clone needs each one to rebuild and check the wheel. `dist/` is not tracked source.",
+      "family": "standards",
+      "id": "tracked-source",
+      "see": [
+        "generated-output",
+        "root-entry-point"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "repository-layout",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/repository-layout.md#terms"
+      },
+      "term": "Tracked source",
+      "url": "https://hypertrial.github.io/handbook/#tracked-source"
+    },
+    {
+      "definition": "The components whose correctness a result depends on without being checked by the result itself, such as a kernel, solver, compiler or external specification.",
+      "example": "The sorting proof is accepted by the Coq 8.19 kernel and depends on two axioms declared in its header. The kernel, the Coq toolchain and those two axioms form the trusted base for that verification claim.",
+      "family": "standards",
+      "id": "trusted-base",
+      "see": [
+        "axiom",
+        "assumption"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "reporting",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/reporting.md#terms"
+      },
+      "term": "Trusted base",
+      "url": "https://hypertrial.github.io/handbook/#trusted-base"
+    },
+    {
+      "definition": "The property of a type system that a well-typed program cannot reach a runtime state where an operation is applied to a value of an incompatible type.",
+      "example": "A compiler rejects a call of an int -> int function on the string \"42\". Type soundness says no run of a well-typed program reaches that call, assuming the compiler and runtime are correct.",
+      "family": "assurance",
+      "id": "type-soundness",
+      "see": [
+        "static-analysis",
+        "trusted-base"
+      ],
+      "standard": null,
+      "term": "Type soundness",
+      "url": "https://hypertrial.github.io/handbook/#type-soundness"
+    },
+    {
+      "definition": "A test that passes only when no two rows share the same values in a declared key or column set.",
+      "example": "Run against the raw feed:\n\n```sql\nSELECT order_id, COUNT(*) FROM orders_raw GROUP BY order_id HAVING COUNT(*) > 1;\n```\n\nIt returns 4 keys, including `order_id` 7731 with count 3, so the test fails.",
+      "family": "data",
+      "id": "uniqueness-test",
+      "see": [
+        "primary-key",
+        "deduplication",
+        "not-null-test",
+        "grain"
+      ],
+      "standard": null,
+      "term": "Uniqueness test",
+      "url": "https://hypertrial.github.io/handbook/#uniqueness-test"
+    },
+    {
+      "definition": "One member of the population.",
+      "example": "2026-03-16, a Monday, is one unit of both `daily-total` and `weekday-total`, and the investigation counts that day once among the 31 units of March.",
+      "family": "standards",
+      "id": "unit",
+      "see": [
+        "population",
+        "pair",
+        "claim"
+      ],
+      "standard": {
+        "anchor": "what-it-is-claimed-about",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-it-is-claimed-about"
+      },
+      "term": "Unit",
+      "url": "https://hypertrial.github.io/handbook/#unit"
+    },
+    {
+      "definition": "A test that exercises one function, class or module in isolation, with its collaborators replaced by test doubles, and checks its output.",
+      "example": "A test calls apply_discount(100.0, 0.15) and asserts the result is 85.0. It touches no database or network, because the function takes plain numbers and returns one.",
+      "family": "assurance",
+      "id": "unit-test",
+      "see": [
+        "integration-test",
+        "test-double"
+      ],
+      "standard": null,
+      "term": "Unit test",
+      "url": "https://hypertrial.github.io/handbook/#unit-test"
+    },
+    {
+      "definition": "A recorded difference between a reviewer and the author that the reviewer and author have not resolved.",
+      "example": "The review record for the cache module notes that the reviewer judges a 300-second expiry unsafe, while the author holds that it meets the spec. The item is referred to the decision owner and stays open until that owner decides.",
+      "family": "standards",
+      "id": "unresolved-disagreement",
+      "see": [
+        "independent-reviewer",
+        "decision-owner"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "review",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/review.md#terms"
+      },
+      "term": "Unresolved disagreement",
+      "url": "https://hypertrial.github.io/handbook/#unresolved-disagreement"
+    },
+    {
+      "definition": "A reference that fixes an upstream standard or dependency to a full release tag and its commit.",
+      "example": "A consumer's `AGENTS.md` pins Hypertrial Standards to `v1.0.0` and records the full commit that tag resolves to, 0c4e9a7f3b28d15e6a70c94d2b8e1f5a36d7c0b2. It mentions `v1` only as a browsing alias.",
+      "family": "standards",
+      "id": "upstream-pin",
+      "see": [
+        "immutable-tag",
+        "dependency-pin"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "release",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/release.md#terms"
+      },
+      "term": "Upstream pin",
+      "url": "https://hypertrial.github.io/handbook/#upstream-pin"
+    },
+    {
+      "definition": "The condition in which a property holds only because its premises can never be satisfied or its relevant behavior is never reached.",
+      "example": "The property that every order with a negative quantity is rejected passes trivially if the generator never emits a negative quantity. The report shows a witness count of zero for that premise, so the pass is vacuous.",
+      "family": "standards",
+      "id": "vacuity",
+      "see": [
+        "known-bad-control",
+        "precondition"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "reporting",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/reporting.md#terms"
+      },
+      "term": "Vacuity",
+      "url": "https://hypertrial.github.io/handbook/#vacuity"
+    },
+    {
+      "definition": "The process of checking whether a system, as built, serves its intended use, answering whether the right thing was built.",
+      "example": "A spec says refunds are issued within 30 days, and the built system passes verification against it. Finance then states the business needs 14 days, so the system fails validation.",
+      "family": "assurance",
+      "id": "validation",
+      "see": [
+        "verification",
+        "specification"
+      ],
+      "standard": null,
+      "term": "Validation",
+      "url": "https://hypertrial.github.io/handbook/#validation"
+    },
+    {
+      "definition": "The property of a formula that it is true under every assignment of values to its variables, equivalently that its negation is unsatisfiable.",
+      "example": "The formula p or not p is valid, since it holds for both values of p. To check that a property P is valid, a solver checks not P: an unsat answer establishes P under the encoding.",
+      "family": "assurance",
+      "id": "validity",
+      "see": [
+        "satisfiability",
+        "sat"
+      ],
+      "standard": null,
+      "term": "Validity",
+      "url": "https://hypertrial.github.io/handbook/#validity"
+    },
+    {
+      "definition": "The result of deciding a pair, one of six uppercase values.",
+      "example": "Pair (`daily-total`, 2026-03-14) gets `SAT`, pair (`daily-total`, 2026-03-22) gets `UNSAT`, and pair (`daily-total`, 2026-03-09) gets `UNKNOWN` because hour 17 is missing from that day's rows.",
+      "family": "standards",
+      "id": "verdict",
+      "see": [
+        "pair",
+        "status",
+        "contradiction"
+      ],
+      "standard": {
+        "anchor": "what-comes-out",
+        "id": "terminology",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/terminology.md#what-comes-out"
+      },
+      "term": "Verdict",
+      "url": "https://hypertrial.github.io/handbook/#verdict"
+    },
+    {
+      "definition": "The process of checking whether an artifact satisfies its stated specification, answering whether it was built right.",
+      "example": "A checker confirms that a sort routine returns a non-decreasing permutation of its input for 10,000 generated lists of up to 200 integers. The routine is verified against that specification within those bounds only.",
+      "family": "assurance",
+      "id": "verification",
+      "see": [
+        "validation",
+        "specification"
+      ],
+      "standard": null,
+      "term": "Verification",
+      "url": "https://hypertrial.github.io/handbook/#verification"
+    },
+    {
+      "definition": "A statement that names a property, artifact and revision, evidence method, assumptions and bounds, with its outcome recorded separately.",
+      "example": "Verification claim VC-7 states that `reconcile` in `pipeline/reconcile.py` at commit 4b7e1d0c9a2f58e6b3d1a04c7f9e2d8a51c36b07 preserves the row count. Its evidence method is property-based testing over 10,000 generated batches, and its outcome `pass` sits in a separate field.",
+      "family": "standards",
+      "id": "verification-claim",
+      "see": [
+        "property",
+        "material-claim",
+        "evidence-kind"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "claims-and-evidence",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/claims-and-evidence.md#terms"
+      },
+      "term": "Verification claim",
+      "url": "https://hypertrial.github.io/handbook/#verification-claim"
+    },
+    {
+      "definition": "A logical formula, generated from code and its annotations, whose validity implies that the code meets its specification.",
+      "example": "For {x >= 0} y := x + 1 {y >= 1}, the verification condition is x >= 0 implies x + 1 >= 1. A solver reports it valid over the integers, so the triple holds for every integer x.",
+      "family": "assurance",
+      "id": "verification-condition",
+      "see": [
+        "weakest-precondition",
+        "validity"
+      ],
+      "standard": null,
+      "term": "Verification condition",
+      "url": "https://hypertrial.github.io/handbook/#verification-condition"
+    },
+    {
+      "definition": "A bounded, time-limited exception approved by an authorized owner for a waivable requirement, without changing its check result.",
+      "example": "The release owner approves a waiver for the `hosted-integration` check on v1.4.0. It is bounded to the staging tenant and expires on 2027-01-31. The check result stays `not run`, and the gate still exits nonzero.",
+      "family": "standards",
+      "id": "waiver",
+      "see": [
+        "check-result",
+        "decision-owner"
+      ],
+      "standard": {
+        "anchor": "terms",
+        "id": "evidence-records",
+        "url": "https://github.com/hypertrial/standards/blob/v1.0.0/standards/evidence-records.md#terms"
+      },
+      "term": "Waiver",
+      "url": "https://hypertrial.github.io/handbook/#waiver"
+    },
+    {
+      "definition": "A stream processor's running threshold of event-time progress, used to decide when a window is complete and events with earlier event times are treated as late.",
+      "example": "With 10 minutes of allowed lateness, a `clicks` event stamped 12:50 sets the watermark to 12:40, so a click stamped 12:25 that arrives at 13:02 is dropped from the closed 12:00-12:30 window.",
+      "family": "data",
+      "id": "watermark",
+      "see": [
+        "late-arriving-data",
+        "freshness"
+      ],
+      "standard": null,
+      "term": "Watermark",
+      "url": "https://hypertrial.github.io/handbook/#watermark"
+    },
+    {
+      "definition": "For a command and a postcondition, the least restrictive condition on the initial state that guarantees the command terminates in a state satisfying the postcondition.",
+      "example": "For the command x := x + 2 and postcondition x = 5, the weakest precondition is x + 2 = 5, which is x = 3. Every initial state with x = 3 leads to the postcondition, and no other initial state does.",
+      "family": "assurance",
+      "id": "weakest-precondition",
+      "see": [
+        "hoare-triple",
+        "verification-condition"
+      ],
+      "standard": null,
+      "term": "Weakest precondition",
+      "url": "https://hypertrial.github.io/handbook/#weakest-precondition"
+    }
+  ],
+  "version": "1.0.0"
+}
