@@ -1,11 +1,84 @@
 """Static layout shared by the three Hypertrial Labs resources."""
 
+from datetime import date
 from html import escape
 from pathlib import Path
 from shutil import copyfile
 
 SITES = {"handbook": "Handbook", "standards": "Standards", "anki": "Anki"}
 LABS = "https://www.hypertrial.ai/"
+
+
+HERE = Path(__file__).parent
+EXTERNAL = 'target="_blank" rel="noopener noreferrer"'
+GRAPHIC = (HERE / "assurance.svg").read_text(encoding="utf-8")
+GITHUB_ICON = (HERE / "github.svg").read_text(encoding="utf-8")
+
+
+def hero(
+    title: str,
+    description: str,
+    primary_label: str,
+    primary_href: str,
+    secondary_label: str,
+    secondary_href: str,
+) -> str:
+    """Match the Labs homepage, with calls to action specific to this resource."""
+    download = " download" if primary_href.endswith(".apkg") else ""
+    external = f" {EXTERNAL}" if secondary_href.startswith("https://") else ""
+    return f"""<div class="lab-hero">
+<section class="wrap home-grid" aria-labelledby="hero-heading">
+<div class="hero-copy">
+<h1 id="hero-heading">{escape(title)}</h1>
+<p>{escape(description)}</p>
+<div class="hero-actions">
+<a class="button" href="{escape(primary_href)}"{download}>{escape(primary_label)}</a>
+<a href="{escape(secondary_href)}"{external}>{escape(secondary_label)}</a>
+</div>
+</div>
+{GRAPHIC}
+</section>
+</div>"""
+
+
+HEADER = f"""<a href="#main" class="ht-skip">Skip to Content</a>
+<header class="ht-header">
+<div class="wrap site-bar">
+<a class="ht-brand" href="{LABS}" aria-label="Hypertrial Labs Home">
+<img width="100" height="100" alt="" src="/assets/hypertrial-mark.svg">Hypertrial Labs</a>
+<nav aria-label="Main Navigation">
+<details>
+<summary>Research Labs</summary>
+<div>
+<a href="https://www.titanskies.com/" {EXTERNAL}>TitanSkies</a>
+<a href="https://travelcanary.org/" {EXTERNAL}>TravelCanary</a>
+</div>
+</details>
+<a href="{LABS}#method">How We Work</a>
+<a href="https://github.com/hypertrial" {EXTERNAL}>{GITHUB_ICON}GitHub</a>
+</nav>
+</div>
+</header>"""
+
+
+def footer() -> str:
+    return f"""<footer class="ht-footer">
+<div class="wrap">
+<p>© <span>{date.today().year}</span> Hypertrial Labs</p>
+<nav aria-label="Footer Navigation">
+<ul>
+<li><a href="https://github.com/hypertrial" {EXTERNAL}>GitHub</a></li>
+<li><a href="https://www.linkedin.com/company/hypertrialai" {EXTERNAL}>LinkedIn</a></li>
+<li><a href="https://x.com/hypertrialai" {EXTERNAL}>X</a></li>
+</ul>
+<ul>
+<li><a href="mailto:matt@hypertrial.ai">Contact</a></li>
+<li><a href="{LABS}privacy">Privacy</a></li>
+<li><a href="{LABS}terms">Terms</a></li>
+</ul>
+</nav>
+</div>
+</footer>"""
 
 
 def page(
@@ -16,6 +89,7 @@ def page(
     body: str,
     version: str = "v1.0.0",
     extra_head: str = "",
+    hero: str = "",
 ) -> str:
     """Render a trusted HTML body with escaped page metadata."""
     origin = f"https://{site}.hypertrial.ai"
@@ -25,8 +99,8 @@ def page(
         current = ' aria-current="true"' if key == site else ""
         links.append(f'<a href="{href}"{current}>{label}</a>')
     source = ""
-    if site != "anki":
-        source = f'<a href="https://github.com/hypertrial/{site}">Source</a>'
+    if not hero and site in ("handbook", "standards"):
+        source = f'<a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub</a>'
     robots = (
         '<meta name="robots" content="noindex,follow">'
         if (path.startswith(f"/{version}/") or path == "/404.html")
@@ -54,29 +128,25 @@ def page(
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/base.css">
+<script src="/assets/navigation.js" defer></script>
 {extra_head}
 </head>
 <body>
-<a href="#main" class="ht-skip">Skip to Content</a>
-<header class="ht-header">
+{HEADER}
+<main id="main" tabindex="-1">
+{hero}
+<div class="resource-bar">
 <div class="wrap">
-<a class="ht-brand" href="{LABS}">
-<img width="30" height="30" alt="" src="/assets/hypertrial-mark.svg">Hypertrial Labs</a>
 <nav aria-label="Resources">{"".join(links)}</nav>
+<div class="resource-links">{source}
+<a href="/{escape(version)}/">{SITES[site]} {escape(version)}</a></div>
 </div>
-</header>
-<main id="main" class="wrap" tabindex="-1">
-{body}
-</main>
-<footer class="ht-footer">
+</div>
 <div class="wrap">
-<div><a href="{LABS}">Hypertrial Labs</a>
-<a href="/{escape(version)}/">{SITES[site]} {escape(version)}</a>{source}</div>
-<nav aria-label="Social profiles"><a href="https://github.com/hypertrial">GitHub</a>
-<a href="https://www.linkedin.com/company/hypertrialai">LinkedIn</a>
-<a href="https://x.com/hypertrialai">X</a></nav>
+{body}
 </div>
-</footer>
+</main>
+{footer()}
 </body>
 </html>
 """
@@ -88,6 +158,7 @@ def copy_assets(out: Path, site: str) -> None:
     target.mkdir(parents=True, exist_ok=True)
     for name in (
         "base.css",
+        "navigation.js",
         "plex.woff2",
         "ibm-plex-sans-OFL.txt",
         "favicon.svg",
@@ -97,8 +168,9 @@ def copy_assets(out: Path, site: str) -> None:
     ):
         copyfile(Path(__file__).parent / "assets" / name, target / name)
     body = (
-        '<h1>Page Not Found</h1><p class="lede">This address may have changed.</p>'
-        f'<a class="button" href="/">Go to {SITES[site]}</a>'
+        '<section class="lab-section"><h1>Page Not Found</h1>'
+        '<p class="lede">This address may have changed.</p>'
+        f'<a class="button" href="/">Go to {SITES[site]}</a></section>'
     )
     (out / "404.html").write_text(
         page(site, "Page Not Found", "Return to the resource index.", "/404.html", body),

@@ -1,0 +1,100 @@
+<svg
+  viewBox="0 0 560 262"
+  class="assurance-graphic"
+  role="img"
+  aria-label="Claim, checked two ways: hypertrial checks code against its specification for software assurance, bettong checks statistics against records for data assurance, then a result"
+>
+  <defs>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1" fill="white" opacity=".19" />
+    </pattern>
+  </defs>
+  <rect width="560" height="262" fill="url(#dots)" />
+  <g
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-width="2"
+    stroke-dasharray="3 6"
+    opacity=".65"
+  >
+    <path d="M116 131 C 137 131, 137 70, 158 70" />
+    <path d="M116 131 C 137 131, 137 192, 158 192" />
+    <path d="M402 70 C 423 70, 423 131, 444 131" />
+    <path d="M402 192 C 423 192, 423 131, 444 131" />
+  </g>
+  <rect
+    x="158"
+    y="26"
+    width="244"
+    height="88"
+    rx="14"
+    fill="#1E1E44"
+    stroke="#FF9940"
+    stroke-width="2.5"
+  />
+  <rect
+    x="158"
+    y="148"
+    width="244"
+    height="88"
+    rx="14"
+    fill="#1E1E44"
+    stroke="#65C9F7"
+    stroke-width="2.5"
+  />
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="62" cy="131" r="54" fill="#1E1E44" stroke="white" stroke-opacity=".4" />
+    <circle cx="498" cy="131" r="54" fill="#1E1E44" stroke="white" stroke-opacity=".4" />
+    <g stroke-width="3">
+      <g transform="translate(62 131)">
+        <path d="M-20 -26 h28 l12 12 v40 h-40 z M8 -26 v13 h12" />
+        <path d="M-10 -2 h20 m-20 9 h20 m-20 9 h11" stroke="#FF9940" />
+      </g>
+      <g transform="translate(498 131)">
+        <path d="M-24 -20 h48 v40 h-48 z M-14 29 h28" />
+        <path d="M-13 -1 l9 8 17 -19" stroke="#FF9940" />
+      </g>
+    </g>
+  </g>
+  <g class="desktop-labels">
+    <g fill="white" text-anchor="middle">
+      <text x="280" y="63" font-size="17" font-weight="500">
+        Code vs. Specification
+      </text>
+      <text x="280" y="90" font-size="13.5" font-weight="600" fill="#FF9940">
+        hypertrial · Software Assurance
+      </text>
+      <text x="280" y="185" font-size="17" font-weight="500">
+        Statistics vs. Records
+      </text>
+      <text x="280" y="212" font-size="13.5" font-weight="600" fill="#65C9F7">
+        bettong · Data Assurance
+      </text>
+    </g>
+  </g>
+  <g class="mobile-labels">
+    <g fill="white" text-anchor="middle">
+      <text x="280" y="66" font-size="21" font-weight="600">
+        hypertrial
+      </text>
+      <text x="280" y="92" font-size="14" font-weight="600" fill="#FF9940">
+        Software Assurance
+      </text>
+      <text x="280" y="188" font-size="21" font-weight="600">
+        bettong
+      </text>
+      <text x="280" y="214" font-size="14" font-weight="600" fill="#65C9F7">
+        Data Assurance
+      </text>
+    </g>
+  </g>
+  <g fill="white" text-anchor="middle" font-size="19" font-weight="500">
+    <text x="62" y="214">
+      Claim
+    </text>
+    <text x="498" y="214">
+      Result
+    </text>
+  </g>
+</svg>
