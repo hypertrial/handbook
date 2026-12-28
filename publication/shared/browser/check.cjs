@@ -25,7 +25,7 @@ async function check(browserType) {
       return route.fulfill({ path: file })
     }
     await page.route('**/*', serve)
-    for (const width of [320, 390, 768, 1280]) {
+    for (const width of [320, 390, 680, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 })
       for (const route of routes) {
         await page.goto(origin + route)
@@ -33,7 +33,9 @@ async function check(browserType) {
         if (width === 320) {
           const rows = await page.locator('header nav > *').evaluateAll(nodes =>
             nodes.map(node => node.getBoundingClientRect().top))
-          assert.equal(new Set(rows).size, 1, 'phone navigation should fit on one row')
+          assert.equal(new Set(rows).size, 2, 'phone navigation should use two rows')
+          assert.equal(rows[0], rows[1])
+          assert.equal(rows[2], rows[3])
         }
         const resources = page.locator('nav[aria-label="Resources"]')
         assert.deepEqual(await resources.getByRole('link').allTextContents(), ['Handbook', 'Standards', 'Anki'])
@@ -55,14 +57,36 @@ async function check(browserType) {
         assert.ok(await page.locator('.ht-skip:focus').count())
         await page.keyboard.press('Enter')
         assert.equal(await page.evaluate(() => document.activeElement.id), 'main')
-        const menu = page.locator('header summary')
+        const menu = page.locator('header summary').first()
         await menu.focus()
         await page.keyboard.press('Enter')
         assert.ok(await page.getByRole('link', {name: 'TitanSkies'}).isVisible())
         assert.ok(await page.getByRole('link', {name: 'TravelCanary'}).isVisible())
+        await page.getByRole('link', {name: 'TitanSkies'}).focus()
+        await page.locator('header .resources-menu summary').hover()
+        assert.ok(await page.getByRole('link', {name: 'TitanSkies'}).evaluate(el => el === document.activeElement))
+        assert.equal(await page.locator('header .resources-menu').evaluate(el => el.open), false)
         await page.keyboard.press('Escape')
         assert.ok(await page.locator('header summary:focus').count())
         assert.equal(await page.locator('header details[open]').count(), 0)
+        const resourceMenu = page.locator('header .resources-menu')
+        const resourceSummary = resourceMenu.locator('summary')
+        await resourceSummary.focus()
+        await page.keyboard.press('Enter')
+        assert.deepEqual(await resourceMenu.locator('a').allTextContents(), ['Standards', 'Handbook', 'Anki'])
+        assert.deepEqual(await resourceMenu.locator('a').evaluateAll(nodes => nodes.map(n => [n.href, n.target])), [
+          ['https://standards.hypertrial.ai/', ''], ['https://handbook.hypertrial.ai/', ''], ['https://anki.hypertrial.ai/', '']
+        ])
+        assert.ok(await resourceMenu.locator('a').first().isVisible())
+        await page.keyboard.press('Escape')
+        assert.ok(await resourceSummary.evaluate(el => el === document.activeElement))
+        await menu.hover()
+        assert.ok(await menu.locator('..').evaluate(el => el.open))
+        await resourceSummary.hover()
+        assert.ok(await resourceMenu.evaluate(el => el.open))
+        assert.equal(await menu.locator('..').evaluate(el => el.open), false)
+        await page.locator('main').click({ position: { x: 5, y: 5 } })
+        assert.equal(await resourceMenu.evaluate(el => el.open), false)
         for (const size of [200, 100]) {
           const fits = await page.evaluate(percent => {
             document.documentElement.style.fontSize = percent + '%'
@@ -96,7 +120,7 @@ async function check(browserType) {
           assert.equal(await page.evaluate(() => document.activeElement.id), 'standard-search')
           const heading = await page.locator('#search-heading').boundingBox()
           const header = await page.locator('header').boundingBox()
-          assert.ok(heading.y >= header.y + header.height, 'search heading stays below the header')
+          assert.ok(heading.y >= header.y + header.height, `search heading stays below the header at ${width}px: ${heading.y} vs ${header.y + header.height}`)
           const failure = width === 320 ? { json: { error: 'unavailable' } } : { status: 503 }
           await page.route('**/search-index.json', r => r.fulfill(failure), { times: 1 })
           await page.fill('#standard-search', 'required check')
@@ -161,6 +185,17 @@ async function check(browserType) {
         assert.ok(label.y >= top && field.y + field.height <= height)
       }
     }
+    const touch = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+    await touch.route('**/*', route => {
+      if (route.request().url() === 'https://standards.hypertrial.ai/' && route.request().isNavigationRequest() && touch.url() !== 'about:blank') return route.fulfill({ body: 'destination' })
+      return serve(route)
+    })
+    await touch.goto(origin + '/v1.0.0/')
+    await touch.locator('header .resources-menu summary').tap()
+    await touch.locator('header .resources-menu a').first().tap()
+    await touch.waitForURL('https://standards.hypertrial.ai/')
+    assert.equal(await touch.locator('body').textContent(), 'destination')
+    await touch.close()
     if (resource !== 'anki') {
       const fallback = await browser.newPage({ javaScriptEnabled: false })
       await fallback.route('**/*', serve)
