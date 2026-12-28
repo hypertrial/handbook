@@ -30,13 +30,10 @@ async function check(browserType) {
       for (const route of routes) {
         await page.goto(origin + route)
         await page.evaluate(() => document.fonts.ready)
-        if (width === 320) {
-          const rows = await page.locator('header nav > *').evaluateAll(nodes =>
-            nodes.map(node => node.getBoundingClientRect().top))
-          assert.equal(new Set(rows).size, 2, 'phone navigation should use two rows')
-          assert.equal(rows[0], rows[1])
-          assert.equal(rows[2], rows[3])
-        }
+        const controls = page.locator('header nav > a, header nav summary')
+        assert.deepEqual(await controls.allInnerTexts(), ['Research Labs', 'Resources', 'GitHub'])
+        const rows = await controls.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top))
+        assert.equal(new Set(rows).size, 1, 'navigation should fit one row')
         assert.equal(await page.locator('nav[aria-label="Resources"], .resource-bar').count(), 0)
         const edition = page.locator('main .version-link')
         assert.ok(await edition.isVisible())
@@ -96,6 +93,9 @@ async function check(browserType) {
           }, size)
           if (width === 320 && size === 200) {
             assert.equal(await page.locator('header').evaluate(el => getComputedStyle(el).position), 'relative')
+            await menu.press('Enter')
+            await page.locator('header').getByRole('link', { name: 'TitanSkies' }).click({ trial: true })
+            await page.keyboard.press('Escape')
           }
           if (route === '/make/') {
             const tables = await page.locator('.std-table-scroll').evaluateAll(nodes => nodes.map(node => ({

@@ -62,7 +62,6 @@ HEADER = f"""<a href="#main" class="ht-skip">Skip to Content</a>
 <a href="https://anki.hypertrial.ai/">Anki</a>
 </div>
 </details>
-<a href="{LABS}#method">How We Work</a>
 <a href="https://github.com/hypertrial" {EXTERNAL}>{GITHUB_ICON}GitHub</a>
 </nav>
 </div>
