@@ -58,6 +58,7 @@ build:
 
 test:
 	$(PYTHON) -m unittest discover -s scripts
+	$(PYTHON) -m unittest discover -s publication -p 'test_*.py'
 
 lint: $(STAMP)
 	$(RUFF) check scripts
