@@ -138,7 +138,7 @@ def overview(terms: list[dict], prefix: str, version: str) -> tuple[str, str]:
     )
     before = (f'<span id="search"></span><span id="top" data-handbook-overview data-prefix="{e(prefix, quote=True)}"></span>'
               f'<noscript>{fallback_terms}{fallback_groups}</noscript>')
-    return resource_overview("handbook", "A glossary of assurance, data and engineering terms, with a definition and an example for each.",
+    return resource_overview("handbook", f"{len(terms)} terms defined with examples.",
                              started, browse, reference, versions, before=before)
 
 
