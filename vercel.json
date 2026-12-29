@@ -31,6 +31,15 @@
       ]
     },
     {
+      "source": "/:version/resources-search/v1.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://handbook.hypertrial.ai"
+        }
+      ]
+    },
+    {
       "source": "/resources-search/v1.json",
       "headers": [
         {
@@ -40,6 +49,22 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/resources-search/v1.json",
+      "missing": [
+        {
+          "type": "header",
+          "key": "origin",
+          "value": "(https://standards\\.hypertrial\\.ai|https://anki\\.hypertrial\\.ai)"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://handbook.hypertrial.ai"
         }
       ]
     },

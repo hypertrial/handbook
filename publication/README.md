@@ -61,7 +61,10 @@ Verify new search destinations before making them available to other origins.
 Stage the index headers and routes with existing destinations first. Promote
 Standards, then Handbook with new deck links withheld, then Anki. Verify each
 promotion over HTTPS, including CORS with both approved origins and an unrelated
-origin. Keep preview credentials and hosts out of production configuration.
+origin. The latest search index must return the requesting sibling origin for
+the two supported sites. For any other origin, expect the index site's own
+origin in the response, never a wildcard. Versioned search indexes always use
+the site's own origin. Keep preview credentials and hosts out of production configuration.
 
 Before enabling a card link, compare the pinned Handbook commit and terms
 digest against Anki's `publication/releases.json`, check each published
