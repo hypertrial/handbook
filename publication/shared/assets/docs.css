@@ -73,20 +73,42 @@
 .page-links > * { display:block; min-height:2rem; line-height:2rem; margin-bottom:.2rem; text-decoration:none; }
 .page-links > :hover { text-decoration:underline; }
 .page-links:has(> [hidden]:only-child) { display:none; }
-.doc-content { min-width:0; line-height:1.68; }
+/* Reserve the reading column even while the sidebar moves into or out of the drawer. */
+.doc-content { grid-column:2; min-width:0; line-height:1.68; }
 .doc-content h1 { font-size:clamp(2.12rem,3.25vw,2.88rem); letter-spacing:-.045em; }
 .doc-content h2 { font-size:1.86rem; margin:2rem 0 .86rem; }
 .doc-content h3 { font-size:1.32rem; margin:1.5rem 0 .75rem; }
+.doc-meta, .doc-credit { color:var(--muted); font-size:.9rem; }
+.doc-credit { margin:2rem 0 0; padding-top:1rem; border-top:1px solid var(--rule); }
+.doc-content #reference a[download]::after { content:" ↓"; }
 .doc-content :is(ol,ul) { padding-left:1.4rem; }
 .doc-content li { padding-left:.25rem; margin-bottom:.45rem; }
 .doc-content li::marker { color:var(--blue); }
 .doc-content .index-list { padding-left:0; list-style:none; }
 .doc-content .index-list li { padding:0; margin:0; border-bottom:1px solid var(--rule); }
 :where(.index-list) a { display:block; padding:.55rem .25rem; min-height:2.75rem; }
-.overview-list {
+.overview-list, .browse-list {
   display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
   column-gap:1.5rem;
 }
+.filter-label { font-weight:600; margin:0 0 .5rem; padding:0; }
+.family-options {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
+  gap:.5rem;
+}
+.family-options > * {
+  display:flex; align-items:center; gap:.35rem; min-height:2.75rem; padding:.45rem .6rem;
+  border:1px solid var(--rule); border-radius:.375rem; cursor:pointer; text-decoration:none;
+}
+.family-options > :hover { background:var(--ice); }
+.family-options [aria-current] { border-color:var(--navy); background:var(--navy); color:white; font-weight:600; }
+.index-count { color:var(--muted); margin:1rem 0 0; }
+.browse-list a {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+  gap:.15rem .75rem; text-decoration:none;
+}
+.browse-list a > span:first-child { flex:1 1 8rem; text-decoration:underline; }
+.item-family { font-size:.875rem; color:var(--muted); }
 .letters { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.5rem 0; }
 .letters a {
   display:inline-flex; align-items:center; justify-content:center;
@@ -94,10 +116,20 @@
   border-radius:.375rem; font-weight:600; text-decoration:none;
 }
 .index-list a:hover, .letters a:hover { background:var(--ice); }
-.doc-content .example { background:var(--ice); border-left:3px solid var(--blue); padding:1rem 1.25rem; border-radius:0 7px 7px 0; }
+.doc-content :is(.example, #applicability + p:has(strong)) {
+  background:var(--ice); border-left:3px solid var(--blue); padding:1rem 1.25rem;
+  border-radius:0 7px 7px 0; margin-bottom:1rem;
+}
+.doc-content pre { padding:1rem; border-radius:.375rem; background:var(--ice); font-size:.9rem; }
+.doc-content pre:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+.example pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; }
+.example > :first-child { margin-top:0; }
+.example > :last-child { margin-bottom:0; }
 .pager { display:flex; justify-content:space-between; gap:1rem; border-top:1px solid var(--rule); margin-top:2rem; padding-top:1rem; }
 .pager > * { min-width:0; }
+.pager > :last-child { text-align:right; }
 .doc-content code { background:var(--mist); padding:.12rem .25rem; font-size:.9em; }
+.doc-content pre code { background:none; padding:0; font-size:inherit; }
 dialog { color:var(--ink); border:0; padding:0; }
 dialog::backdrop { background:#10173980; }
 html:has(dialog[open]) { overflow:hidden; }
@@ -132,7 +164,6 @@ html:has(dialog[open]) { overflow:hidden; }
   }
   .doc-tools [data-search], .doc-tools:not(:has(.sections)) { display:none; }
   .doc-side { grid-row:1/3; grid-column:1; }
-  .doc-content { grid-column:2; }
   .doc-tools :is(button,summary), .page-links > * { min-height:2.75rem; line-height:2.75rem; }
   .sections nav {
     position:absolute; inset:100% 0 auto; max-height:50dvh; overflow:auto;

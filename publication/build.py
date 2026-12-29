@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import render_example, render_inline  # noqa: E402
 from heading_names import HEADING_NAMES, STANDARD_NAMES  # noqa: E402
-from shared.layout import alphabet_nav, copy_assets, page, resource_nav, resource_overview, write_search  # noqa: E402
+from shared.layout import (  # noqa: E402
+    alphabet_nav, browse_index, copy_assets, example_section, family_index,
+    page, resource_detail, resource_nav, resource_overview, write_search,
+)
 
 VERSION = "v1.0.0"
 COMMIT = "26e571c7cef0604c3a7c727878901cd51806e7a5"
@@ -96,19 +99,18 @@ def sidebar(terms: list[dict], prefix: str, active: str = "", *, browse_page: bo
 def overview(terms: list[dict], prefix: str, version: str) -> str:
     e = html.escape
     counts = Counter(t["family"] for t in terms)
-    started = (
-        f'<ul class="index-list overview-list"><li><a href="{prefix}/browse/">Browse all terms ({len(terms)})</a></li></ul>'
-    )
-    browse = '<ul class="index-list overview-list">' + "".join(
-        f'<li><a href="{prefix}/browse/?family={family}">{family.title()} ({counts[family]})</a></li>'
-        for family in FAMILIES
-    ) + '</ul>'
+    started = f'<p><a href="{prefix}/browse/">Browse the glossary</a> to find a definition and example.</p>'
+    browse = family_index("terms", [
+        ("All terms", f"{prefix}/browse/", len(terms)),
+        *((family.title(), f"{prefix}/browse/?family={family}", counts[family]) for family in FAMILIES),
+    ])
     reference = (
+        '<p>Download the glossary data or review the release notes.</p>'
         f'<ul class="index-list overview-list"><li><a href="/{e(version, quote=True)}/terms.json">Download terms.json</a></li>'
         f'<li><a href="https://github.com/hypertrial/handbook/releases/tag/{e(version, quote=True)}">Release notes</a></li></ul>'
     )
     version_links = " · ".join(
-        f'<a href="/{e(tag, quote=True)}/">Handbook {e(tag)}</a>' for tag in RELEASES
+        f'<a href="/{e(tag, quote=True)}/">{e(tag)}</a>' for tag in RELEASES
     )
     versions = (f'<p>{version_links}</p>'
                 '<p>Terms are by Hypertrial Labs and available under '
@@ -139,31 +141,25 @@ def browse(terms: list[dict], prefix: str) -> str:
     for key in dict.fromkeys(letter(t) for t in terms):
         items = "".join(
             f'<li data-index-term data-family="{e(t["family"], quote=True)}"><a id="{e(t["id"], quote=True)}" '
-            f'href="{prefix}/{e(t["id"], quote=True)}/">{e(name(t))}</a></li>'
+            f'href="{prefix}/{e(t["id"], quote=True)}/"><span>{e(name(t))}</span>'
+            f'<span class="item-family">{e(t["family"].title())}</span></a></li>'
             for t in terms if letter(t) == key
         )
-        groups.append(f'<section data-index-group id="group-{e(key)}"><h2>{e(key)}</h2><ul class="index-list">{items}</ul></section>')
-    letters = " ".join(f'<a href="#group-{e(key)}">{e(key)}</a>' for key in dict.fromkeys(letter(t) for t in terms))
-    return (f'<h1 id="top" tabindex="-1">Browse terms</h1><p class="lede">Browse {len(terms)} terms by letter<span class="filter-hint"> or filter by family</span>.</p>'
-            '<noscript><p>Family filters require JavaScript. All terms are listed below.</p></noscript>'
-            '<fieldset class="handbook-filters"><legend>Filter by family</legend>'
-            f'<div class="handbook-family-options">{families}</div></fieldset>'
-            f'<div class="handbook-overview-status"><p class="handbook-overview-count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>'
-            '<button type="button" class="handbook-overview-reset" hidden>Reset filters</button></div>'
-            '<h2 id="browse-letters">Browse by letter</h2>'
-            '<p class="handbook-overview-empty" hidden>No terms match these filters. Reset filters to see all terms.</p>'
-            f'<nav class="letters" aria-label="Jump to letter">{letters}</nav>'
-            + "".join(groups))
+        groups.append((key, f"group-{key}", items))
+    controls = ('<noscript><p>Family filters require JavaScript. All terms are listed below.</p></noscript>'
+            '<fieldset class="handbook-filters"><legend class="filter-label">Filter by family</legend>'
+            f'<div class="family-options">{families}</div></fieldset>'
+            f'<div class="handbook-overview-status"><p class="handbook-overview-count index-count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>'
+            '<button type="button" class="handbook-overview-reset" hidden>Reset filters</button></div>')
+    empty = '<p class="handbook-overview-empty" hidden>No terms match these filters. Reset filters to see all terms.</p>'
+    return browse_index("Browse terms", f"Browse {len(terms)} terms by letter.", controls, groups, empty=empty)
 
 
 def term_page(term: dict, terms: list[dict], prefix: str, document: dict, deck: dict | None) -> str:
     e = html.escape
     by_id = {item["id"]: item for item in terms}
     related = ", ".join(f'<a href="{prefix}/{e(id_, quote=True)}/">{e(name(by_id[id_]))}</a>' for id_ in term["see"])
-    example = render_example(term["example"]).replace("<pre>", '<pre tabindex="0">')
-    result = [f'<p class="term-family">{e(term["family"].title())}</p><h1>{e(name(term))}</h1>',
-              f'<p class="lede">{render_inline(term["definition"])}</p>',
-              '<h2 id="example">Example</h2>', f'<div class="example">{example}</div>']
+    result = [example_section(render_example(term["example"]))]
     if related:
         result.append(f'<h2 id="related-terms">Related terms</h2><p>{related}</p>')
     standard = term["standard"]
@@ -176,11 +172,16 @@ def term_page(term: dict, terms: list[dict], prefix: str, document: dict, deck: 
         url = f'https://anki.hypertrial.ai/{deck["deck_version"]}/cards/{term["id"]}/'
         result.append(f'<p><a href="{e(url, quote=True)}">Preview in Anki</a></p>')
     pos = terms.index(term)
-    previous = f'<a href="{prefix}/{e(terms[pos-1]["id"], quote=True)}/">← {e(name(terms[pos-1]))}</a>' if pos else '<span></span>'
-    following = f'<a href="{prefix}/{e(terms[pos+1]["id"], quote=True)}/">{e(name(terms[pos+1]))} →</a>' if pos + 1 < len(terms) else '<span></span>'
-    result.append(f'<nav class="pager" aria-label="Adjacent terms">{previous}{following}</nav>')
-    result.append('<p class="glossary-credit">Terms are by Hypertrial Labs and available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>')
-    return "\n".join(result)
+    previous = (name(terms[pos - 1]), f'{prefix}/{terms[pos - 1]["id"]}/') if pos else None
+    following = (name(terms[pos + 1]), f'{prefix}/{terms[pos + 1]["id"]}/') if pos + 1 < len(terms) else None
+    family = term["family"]
+    metadata = (f'<a href="{prefix}/browse/">All terms</a> · '
+                f'<a href="{prefix}/browse/?family={e(family, quote=True)}">{e(family.title())} terms</a> · '
+                f'<a href="/v{e(document["version"], quote=True)}/">v{e(document["version"])}</a>')
+    credit = ('Terms are by Hypertrial Labs and available under '
+              '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.')
+    return resource_detail(f'<h1>{e(name(term))}</h1>', metadata, render_inline(term["definition"]),
+                           "\n".join(result), previous, following, kind="term", credit=credit)
 
 
 def build() -> None:

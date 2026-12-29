@@ -136,11 +136,10 @@ def resource_overview(
     versions: str,
     *,
     before: str = "",
-    action: str = "",
 ) -> str:
     """Use the same overview sections for every resource.
 
-    The introduction is text. Section contents, legacy anchors and actions are
+    The introduction is text. Section contents and legacy anchors are
     trusted markup from the resource's release renderer.
     """
     browse_title = "Browse by topic" if site == "standards" else "Browse by family"
@@ -150,13 +149,78 @@ def resource_overview(
         ("reference", "Reference", reference),
         ("versions", "Versions and attribution", versions),
     ]
-    body = (
-        f'{before}<h1 id="hero-heading">{TITLES[site]}</h1>'
-        f'<p class="lede">{escape(intro)}</p>{action}'
-    )
+    body = f'{before}<h1 id="hero-heading">{TITLES[site]}</h1><p class="lede">{escape(intro)}</p>'
     for anchor, title, content in sections:
         body += f'<section id="{anchor}"><h2>{title}</h2>{content}</section>'
     return body
+
+
+def family_index(kind: Literal["terms", "cards"], families: list[tuple[str, str, int]]) -> str:
+    """Render the complete index and its filtered views in the overview grid."""
+    links = "".join(
+        f'<li><a href="{escape(url)}">{escape(label)} ({count})</a></li>'
+        for label, url, count in families
+    )
+    return f'<ul class="index-list overview-list" aria-label="Browse {kind}">{links}</ul>'
+
+
+def browse_index(
+    title: str,
+    intro: str,
+    controls: str,
+    groups: list[tuple[str, str, str]],
+    *,
+    empty: str = "",
+) -> str:
+    """Keep the jump links and lists in the same order, preserving legacy anchors."""
+    letters = []
+    sections = []
+    for label, anchor, items in groups:
+        key, text = escape(anchor), escape(label)
+        letters.append(f'<a href="#{key}">{text}</a>')
+        sections.append(
+            f'<section data-index-group id="{key}"><h2>{text}</h2>'
+            f'<ul class="index-list browse-list">{items}</ul></section>'
+        )
+    return (
+        f'<h1 id="top" tabindex="-1">{escape(title)}</h1><p class="lede">{escape(intro)}</p>'
+        f'{controls}<h2 id="browse-letters">Browse by letter</h2>{empty}'
+        f'<nav class="letters" aria-label="Jump to letter">{" ".join(letters)}</nav>'
+        + "".join(sections)
+    )
+
+
+def example_section(rendered: str) -> str:
+    example = rendered.replace("<pre>", '<pre tabindex="0" aria-label="Code Example">')
+    return f'<h2 id="example">Example</h2><div class="example">{example}</div>'
+
+
+def resource_detail(
+    heading: str,
+    metadata: str,
+    intro: str,
+    content: str,
+    previous: tuple[str, str] | None,
+    following: tuple[str, str] | None,
+    *,
+    kind: Literal["standard", "term", "card"],
+    credit: str = "",
+) -> str:
+    """Use trusted article HTML and plain (label, URL) pairs from the selected edition."""
+
+    def neighbor(item: tuple[str, str] | None, direction: str) -> str:
+        if item is None:
+            return "<span></span>"
+        label, url = map(escape, item)
+        text = f"← {label}" if direction == "Previous" else f"{label} →"
+        return f'<a href="{url}" aria-label="{direction} {kind}: {label}">{text}</a>'
+
+    attribution = f'<p class="doc-credit">{credit}</p>' if credit else ""
+    return (
+        f'{heading}<p class="doc-meta">{metadata}</p><p class="lede">{intro}</p>'
+        f'{content}<nav class="pager" aria-label="Adjacent {kind}s">'
+        f"{neighbor(previous, 'Previous')}{neighbor(following, 'Next')}</nav>{attribution}"
+    )
 
 
 class _Headings(HTMLParser):

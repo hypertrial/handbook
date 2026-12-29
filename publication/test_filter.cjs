@@ -50,6 +50,7 @@ async function run() {
         await page.reload()
         assert.equal(await page.locator('[data-index-term]:visible').count(), 0)
         assert.equal(await page.locator('.handbook-overview-empty').isVisible(), true)
+        assert.equal(await page.locator('#browse-letters + .handbook-overview-empty').isVisible(), true)
         await page.goto(`${origin}/browse/?family=data`)
         assert.equal(await page.locator('[data-index-term]:visible').count(), 43)
         // Both outlines reflect the same letter groups as the filtered glossary.

@@ -35,7 +35,7 @@ Review extra files manually. Each repository checks its own copy in `make check`
 Ignore installed packages, browser output and caches. Keep the IBM Plex Sans
 licence with the font and the Labs mark.
 
-## Shared navigation and overviews
+## Shared navigation and articles
 
 Edit the common template in Standards, then synchronize the other repositories.
 In `shared/layout.py`, `resource_nav` renders the same sidebar on all three sites.
@@ -47,7 +47,20 @@ drawer uses the same navigation, with search in the toolbar.
 
 Keep filters, family links, downloads and instructions in the article.
 Each site's `publication/build.py` supplies the article. `resource_overview`
-renders the four overview sections. The shared `page_outline` generates the
+renders the title, introduction, Getting started, Browse, Reference and
+Versions and attribution. Put the primary deck download in Getting started.
+Use `family_index` and `browse_index` for the term and card directories.
+Keep the family controls specific to each resource. Handbook supports
+multiple filters and Anki links to a separate page per family.
+
+Use `resource_detail` for standards, terms and cards. The title, links to
+the index, group and edition, introduction and previous/next navigation
+share one layout. Pass adjacent pages in sidebar order for the selected
+edition. Use `example_section` for term and card examples. The card keeps
+its definition and example inside the answer disclosure. Edit common
+styles in `shared/assets/docs.css`.
+
+The shared `page_outline` generates the
 desktop and mobile links from each article’s `h2` headings at build time.
 Give each heading a unique ID, or put it first in a section or div with an ID.
 The Handbook outline follows the visible letters when filtering. Anki answer

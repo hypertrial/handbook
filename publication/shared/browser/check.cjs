@@ -187,6 +187,28 @@ async function check(browserType) {
     for (const prefix of ['', '/v1.0.0']) {
       await page.goto(origin + prefix + '/')
       const headings = ['getting-started', 'browse', 'reference', 'versions']
+      const introduction = page.locator('.doc-content > h1 + p.lede')
+      assert.equal(await introduction.count(), 1, `${resource} overview has a title and introduction`)
+      assert.ok((await introduction.innerText()).trim().length > 0)
+      assert.equal(await page.locator('#getting-started > h2 + p').count(), 1,
+        `${resource} getting started opens with guidance`)
+      for (const id of ['browse', 'reference']) {
+        assert.ok(await page.locator('#' + id + ' .overview-list a').count() > 0,
+          `${resource} ${id} contains a list of links`)
+      }
+      assert.ok(await page.locator('#versions > p').count() >= 2,
+        `${resource} shows versions and attribution`)
+      if (resource === 'anki') {
+        const download = page.locator('#getting-started a.button[download]')
+        assert.equal(await download.count(), 1, 'The primary deck download is in Getting started')
+        assert.ok(await download.isVisible())
+      }
+      const font = locator => locator.evaluate(node => {
+        const style = getComputedStyle(node)
+        return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight]
+      })
+      const titleStyle = await font(page.locator('.doc-content > h1'))
+      const sectionStyle = await font(page.locator('#getting-started > h2'))
       assert.deepEqual(await page.locator('.doc-content h2').evaluateAll(nodes => nodes.map(node =>
         node.id || node.closest('section[id]')?.id || '')), headings,
       `${resource} overview sections ${prefix}`)
@@ -195,6 +217,44 @@ async function check(browserType) {
         headings.map(id => '#' + id), `${resource} overview outline ${prefix}`)
       for (const id of headings) {
         assert.ok(await page.locator('.doc-content #' + id).count(), `${resource} missing ${id}`)
+      }
+      await page.goto(origin + prefix + article)
+      assert.equal(await page.locator('.doc-content > h1 + p.doc-meta + p.lede').count(), 1,
+        `${resource} detail title, metadata and introduction have the shared order`)
+      assert.deepEqual(await font(page.locator('.doc-content > h1')), titleStyle,
+        `${resource} detail and overview titles share typography`)
+      const pager = page.locator('.doc-content > nav.pager')
+      assert.equal(await pager.count(), 1, `${resource} detail has previous and next navigation`)
+      const pagerLinks = await pager.locator('a').evaluateAll(nodes =>
+        nodes.map(node => ({href: node.href, text: node.textContent.trim()})))
+      assert.equal(pagerLinks.length, 2, `${resource} middle detail has both adjacent links`)
+      assert.ok(pagerLinks.every(link => link.text && new URL(link.href).origin === origin &&
+        (!prefix || new URL(link.href).pathname.startsWith(prefix + '/'))),
+      `${resource} adjacent links stay within the selected edition`)
+      if (resource !== 'standards') {
+        const example = page.locator('.doc-content h2#example')
+        assert.equal(await example.count(), 1)
+        assert.equal(await page.locator('.doc-content h2#example + .example').count(), 1,
+          `${resource} example follows its heading`)
+        assert.deepEqual(await font(example), sectionStyle, `${resource} example heading uses shared typography`)
+      }
+      if (resource === 'handbook' || resource === 'anki') {
+        const browseRoutes = resource === 'handbook' ? ['/browse/'] : ['/cards/', '/cards/data/']
+        for (const route of browseRoutes) {
+          await page.goto(origin + prefix + route)
+          assert.equal(await page.locator('.doc-content > h1 + p.lede').count(), 1,
+            `${resource} ${route} has a title and introduction`)
+          assert.equal(await page.locator('.doc-content h2#browse-letters').count(), 1)
+          const letters = page.locator('.doc-content nav.letters a')
+          assert.ok(await letters.count() > 0, `${resource} ${route} has letter navigation`)
+          assert.ok(await letters.evaluateAll(nodes => nodes.every(node =>
+            node.hash && document.getElementById(decodeURIComponent(node.hash.slice(1))))),
+          `${resource} ${route} letter links target groups`)
+          const lists = page.locator('.doc-content section .index-list')
+          assert.ok(await lists.count() > 0)
+          assert.ok(await lists.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).display === 'grid')),
+            `${resource} ${route} entries use the shared grid`)
+        }
       }
     }
     for (const width of [320, 390, 680, 768, 900, 1280]) {
@@ -545,8 +605,12 @@ async function check(browserType) {
       await page.locator('#doc-results a[href$="/claims-and-evidence/#acceptance-checks"]').click()
       await page.waitForURL(origin + article + '#acceptance-checks')
       await page.locator('#acceptance-checks:focus').waitFor()
-      await page.keyboard.press(nextControl)
-      assert.ok(await page.locator('#copy-link:focus').count(), 'Tab should continue from the selected search result')
+      for (const selector of ['.doc-content .pager a[href="/terminology/"]',
+        '.doc-content .pager a[href="/evidence-records/"]', '#copy-link']) {
+        await page.keyboard.press(nextControl)
+        assert.ok(await page.locator(selector + ':focus').count(),
+          `Tab should reach ${selector} after the selected search result`)
+      }
       await page.goto(origin + '/make/')
       assert.ok(await page.locator('.std-table-scroll').count() > 0)
       for (const width of [320, 1280]) {

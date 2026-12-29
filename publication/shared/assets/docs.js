@@ -43,7 +43,8 @@
   }
   resize();
   // Changing the text size can cross the rem breakpoint without a window resize.
-  new ResizeObserver(() => resize()).observe(menu);
+  // Moving the sidebar changes layout. Wait until observer delivery has finished.
+  new ResizeObserver(() => requestAnimationFrame(resize)).observe(menu);
   addEventListener('resize', resize);
   menu.onclick = () => {
     resize();
