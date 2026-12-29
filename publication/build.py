@@ -93,7 +93,7 @@ def sidebar(terms: list[dict], prefix: str, active: str = "", *, browse_page: bo
     )
 
 
-def overview(terms: list[dict], prefix: str, version: str) -> tuple[str, str]:
+def overview(terms: list[dict], prefix: str, version: str) -> str:
     e = html.escape
     counts = Counter(t["family"] for t in terms)
     started = (
@@ -207,28 +207,27 @@ def build() -> None:
         target = OUT / variant
         target.mkdir(parents=True, exist_ok=True)
         editions = {tag: f"/{tag}/" for tag in RELEASES}
-        home, home_outline = overview(terms, prefix, version)
+        home = overview(terms, prefix, version)
         (target / "index.html").write_text(page("handbook", "Hypertrial Handbook", "Search Hypertrial’s glossary of software and data assurance terms.",
             f"{prefix}/", home, version=version, extra_head=extra,
-            sidebar=sidebar(terms, prefix), outline=home_outline, editions=editions, latest=VERSION), encoding="utf-8")
+            sidebar=sidebar(terms, prefix), editions=editions, latest=VERSION), encoding="utf-8")
         browse_target = target / "browse"
         browse_target.mkdir()
         (browse_target / "index.html").write_text(page("handbook", "Browse terms", "Browse the Hypertrial Handbook by letter or family.",
             f"{prefix}/browse/", browse(terms, prefix), version=version, extra_head=extra,
-            sidebar=sidebar(terms, prefix, browse_page=True), outline='<a href="#browse-letters">Browse by letter</a>',
+            sidebar=sidebar(terms, prefix, browse_page=True),
             editions={tag: f"/{tag}/browse/" for tag in RELEASES}, latest=VERSION), encoding="utf-8")
         (target / "terms.json").write_bytes(data)
         entries = []
         for term in terms:
             id_ = term["id"]
             path = f"{prefix}/{id_}/"
-            outline = '<a href="#example">Example</a>' + ('<a href="#related-terms">Related terms</a>' if term["see"] else '')
             editions = {tag: f"/{tag}/{id_}/" if id_ in all_ids[tag] else None for tag in RELEASES}
             directory = target / id_
             directory.mkdir()
             (directory / "index.html").write_text(page("handbook", name(term), term["definition"], path,
                 term_page(term, terms, prefix, document, compatible.get(version)), version=version,
-                extra_head=extra, sidebar=sidebar(terms, prefix, id_), outline=outline,
+                extra_head=extra, sidebar=sidebar(terms, prefix, id_),
                 editions=editions, latest=VERSION), encoding="utf-8")
             entries.append({"id": id_, "title": name(term), "path": path, "text": term["definition"] + " " + term["example"]})
         write_search(target, "handbook", version, entries)

@@ -108,16 +108,21 @@
   }
   const outline = [...document.querySelectorAll('.doc-outline nav a')];
   const compact = [...document.querySelectorAll('.sections nav a')];
-  const targets = outline.map(link => document.getElementById(link.hash.slice(1)));
+  const targets = outline.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  let visible = [];
   let highlighted = -1;
-  function highlight() {
+  function highlight(event) {
     const top = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) + 4;
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const linked = outline.findIndex((link, i) => link.hash === location.hash && targets[i].getClientRects().length);
-    const active = atEnd ? (linked >= 0 && targets[linked].getBoundingClientRect().top >= top - 8
-      ? linked : outline.length - 1) : Math.max(0, targets.findLastIndex(el =>
-        el.getClientRects().length && el.getBoundingClientRect().top <= top));
-    if (active === highlighted) return;
+    const linked = visible.find(i => outline[i].hash === location.hash);
+    let active = visible.findLast(i => targets[i].getBoundingClientRect().top <= top);
+    if (atEnd && linked !== undefined && targets[linked].getBoundingClientRect().top >= top - 8) {
+      active = linked;
+    } else if (atEnd && scrollY > 0) {
+      active = visible.at(-1);
+    }
+    active ??= visible[0] ?? -1;
+    if (active === highlighted && event?.type !== 'resize') return;
     highlighted = active;
     for (const links of [outline, compact]) {
       links.forEach((link, i) => {
@@ -125,16 +130,28 @@
         else link.removeAttribute('aria-current');
       });
     }
-    const rail = $('.doc-outline');
+    const rail = $('.doc-outline nav');
     if (!rail.contains(document.activeElement)) revealActive(rail);
   }
-  if (outline.length && targets.every(Boolean)) {
+  function refreshOutline() {
+    visible = [];
+    targets.forEach((target, i) => {
+      // Filtered sections disappear. Links into closed disclosures must stay usable.
+      const hidden = target.hidden;
+      outline[i].hidden = compact[i].hidden = hidden;
+      if (!hidden && !target.closest('details:not([open])')) visible.push(i);
+    });
     highlight();
+  }
+  if (outline.length && targets.every(Boolean)) {
+    refreshOutline();
+    const filters = new MutationObserver(refreshOutline);
+    targets.forEach(target => filters.observe(target, {attributes: true, attributeFilter: ['hidden']}));
     addEventListener('scroll', highlight, { passive: true });
     addEventListener('hashchange', highlight);
     addEventListener('resize', highlight);
     // Opening an answer from a fragment changes the outline without necessarily scrolling.
-    document.querySelectorAll('.doc-content details').forEach(el => el.addEventListener('toggle', highlight));
+    document.querySelectorAll('.doc-content details').forEach(el => el.addEventListener('toggle', refreshOutline));
   }
   const copy = $('#copy-link');
   copy.hidden = false;

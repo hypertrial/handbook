@@ -46,9 +46,13 @@ links to Resources and Release history in the selected edition. The shared
 drawer uses the same navigation, with search in the toolbar.
 
 Keep filters, family links, downloads and instructions in the article.
-`resource_overview` builds the article and both outlines from the same four
-sections. Each site's `publication/build.py` supplies its links, release data
-and attribution.
+Each site's `publication/build.py` supplies the article. `resource_overview`
+renders the four overview sections. The shared `page_outline` generates the
+desktop and mobile links from each article’s `h2` headings at build time.
+Give each heading a unique ID, or put it first in a section or div with an ID.
+The Handbook outline follows the visible letters when filtering. Anki answer
+links open the card. Check that Copy page link preserves fragments and that
+only Standards and Handbook link to their public repositories.
 
 ## Review the sites together
 

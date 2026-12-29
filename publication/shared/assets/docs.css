@@ -62,13 +62,17 @@
 }
 .doc-nav summary:hover { background:var(--paper); color:var(--blue); }
 .doc-nav details a { padding-left:1.65rem; }
-.doc-outline { padding:5px; }
+/* Leave room for the header, resource tabs and grid padding before scrolling. */
+.doc-outline { display:flex; flex-direction:column; max-height:calc(100dvh - 12rem); padding:5px; }
 .doc-outline b { margin:0 0 .65rem; }
+.doc-outline nav { overflow:auto; scrollbar-width:thin; min-height:2.75rem; }
 .doc-outline nav a { border-left:2px solid var(--rule); padding:.37rem 0 .37rem .9rem; }
+.doc-outline nav a:focus-visible { outline-offset:-2px; }
 .doc-outline nav a[aria-current] { border-color:var(--orange); color:var(--blue); font-weight:bold; }
 .doc-outline nav + .page-links { border-top:1px solid var(--rule); margin-top:1.3rem; padding-top:1rem; }
 .page-links > * { display:block; min-height:2rem; line-height:2rem; margin-bottom:.2rem; text-decoration:none; }
 .page-links > :hover { text-decoration:underline; }
+.page-links:has(> [hidden]:only-child) { display:none; }
 .doc-content { min-width:0; line-height:1.68; }
 .doc-content h1 { font-size:clamp(2.12rem,3.25vw,2.88rem); letter-spacing:-.045em; }
 .doc-content h2 { font-size:1.86rem; margin:2rem 0 .86rem; }

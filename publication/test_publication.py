@@ -92,6 +92,8 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(browse.count('data-family-filter='), len(publication.FAMILIES))
             self.assertNotIn('data-family-filter=', browse.split('<article class="doc-content">')[0])
             self.assertIn('href="#browse-letters"', browse)
+            for letter in {publication.letter(term) for term in data["terms"]}:
+                self.assertEqual(browse.count(f'href="#group-{letter}"'), 3)
             self.assertIn('href="/v1.0.0/browse/"', browse)
             self.assertIn('aria-current="page">All terms (218)</a>', browse)
             self.assertIn('Browse by family', overview)
@@ -109,6 +111,8 @@ class PublicationTests(unittest.TestCase):
                     self.assertEqual(len(page_parser.ids), len(set(page_parser.ids)))
                     self.assertIn(publication.render_inline(term["definition"]), page)
                     self.assertIn('id="example"', page)
+                    self.assertEqual(page.count('href="#example"'), 2)
+                    self.assertEqual(page.count('href="#related-terms"'), 2 if term["see"] else 0)
                     if deck:
                         url = f'https://anki.hypertrial.ai/{deck["deck_version"]}/cards/{term["id"]}/'
                         self.assertIn(f'href="{url}">Preview in Anki</a>', page)

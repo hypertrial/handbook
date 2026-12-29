@@ -43,6 +43,96 @@ async function check(browserType) {
       return route.fulfill({path: file})
     }
     await page.route('**/*', serve)
+    // The rail and mobile menu expose the same article headings. Anchors use
+    // either the heading's own ID or the ID of its immediate container.
+    async function checkOutline(route) {
+      const headings = await page.locator('.doc-content h2').evaluateAll(nodes =>
+        nodes.map(node => ({
+          text: node.textContent.trim().replace(/\s+/g, ' '),
+          id: node.id || node.parentElement.id
+        })))
+      assert.ok(headings.length > 0, `${resource} ${route} has article headings`)
+      assert.ok(headings.every(item => item.id), `${resource} ${route} headings have anchors`)
+      for (const selector of ['.doc-outline nav', '.sections nav']) {
+        const links = await page.locator(selector + ' a').evaluateAll(nodes =>
+          nodes.map(node => ({
+            text: node.textContent.trim().replace(/\s+/g, ' '),
+            id: decodeURIComponent(node.hash.slice(1))
+          })))
+        assert.deepEqual(links, headings, `${resource} ${route} ${selector} matches article headings`)
+      }
+      assert.equal(await page.locator('.doc-outline > b').innerText(), 'On this page')
+      assert.equal(await page.locator('.sections > summary').innerText(), 'On this page')
+      assert.ok(await page.locator('#copy-link').isVisible(), 'Copy page link is available')
+      const actions = page.locator('.doc-outline .page-links a')
+      if (resource === 'anki') {
+        assert.equal(await actions.count(), 0, 'Anki does not expose its private repository')
+      } else {
+        assert.equal(await actions.count(), 1)
+        assert.equal(await actions.first().innerText(), 'View on GitHub ↗')
+        assert.equal(await actions.first().getAttribute('href'), 'https://github.com/hypertrial/' + resource)
+      }
+      assert.equal(await page.locator('.doc-outline .page-links a', {hasText:'Browse all cards'}).count(), 0)
+      const actionBounds = await page.locator('.doc-outline .page-links').evaluate(el => ({
+        scrollY,
+        height: innerHeight,
+        actions: [...el.children].filter(node => !node.hidden).map(node => {
+          const rect = node.getBoundingClientRect()
+          return {top: rect.top, bottom: rect.bottom, height: rect.height}
+        })
+      }))
+      assert.equal(actionBounds.scrollY, 0, 'Page actions are checked before scrolling')
+      assert.equal(actionBounds.actions.length, resource === 'anki' ? 1 : 2)
+      assert.ok(actionBounds.actions.every(rect =>
+        rect.height > 0 && rect.top >= 0 && rect.bottom <= actionBounds.height),
+      `${resource} ${route} page actions fit within a 900px viewport`)
+    }
+    await page.setViewportSize({width:1280, height:900})
+    const routes = resource === 'handbook' ? ['/', '/browse/', article] :
+      resource === 'anki' ? ['/', '/cards/', '/cards/data/', article] : ['/', article]
+    for (const prefix of ['', '/v1.0.0']) {
+      for (const route of routes) {
+        await page.goto(origin + prefix + route)
+        await checkOutline(prefix + route)
+      }
+    }
+    await page.goto(origin + article)
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {writeText: text => { window.copiedPageLink = text; return Promise.resolve() }}
+    }))
+    await page.locator('#copy-link').click()
+    assert.equal(await page.evaluate(() => window.copiedPageLink), origin + article)
+    assert.equal(await page.locator('#copy-link').innerText(), 'Link copied')
+
+    // When a long outline is scrolled to the current letter, reducing the
+    // viewport height must keep that letter visible inside the rail.
+    if (resource === 'handbook' || resource === 'anki') {
+      const route = resource === 'handbook' ? '/browse/' : '/cards/'
+      const target = resource === 'handbook' ? 'group-M' : 'letter-m'
+      await page.setViewportSize({width:1280, height:960})
+      await page.goto(origin + route)
+      await page.evaluate(id => {
+        const heading = document.getElementById(id)
+        const margin = parseFloat(getComputedStyle(heading).scrollMarginTop)
+        scrollTo(0, scrollY + heading.getBoundingClientRect().top - margin + 8)
+      }, target)
+      await page.waitForFunction(id =>
+        document.querySelector('.doc-outline nav a[aria-current]')?.hash === '#' + id, target)
+      await page.setViewportSize({width:1280, height:540})
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const position = await page.evaluate(id => {
+        const nav = document.querySelector('.doc-outline nav').getBoundingClientRect()
+        const active = document.querySelector('.doc-outline nav a[aria-current]')
+        const rect = active.getBoundingClientRect()
+        return {hash: active.hash, top: rect.top, bottom: rect.bottom,
+          navTop: nav.top, navBottom: nav.bottom, height: innerHeight}
+      }, target)
+      assert.equal(position.hash, '#' + target, 'Resizing preserves the active section')
+      assert.ok(position.top >= Math.max(0, position.navTop) - 1 &&
+        position.bottom <= Math.min(position.height, position.navBottom) + 1,
+      `${resource} active outline section remains visible after resizing`)
+    }
     // Readers get the same sidebar structure and navigation behaviour in
     // every resource, including when it moves into the mobile drawer.
     const indexLabels = {standards: 'All standards (12)', handbook: 'All terms (218)', anki: 'All cards (218)'}
@@ -271,6 +361,8 @@ async function check(browserType) {
     await page.waitForURL(origin + '/#browse')
     await page.locator('#browse:focus').waitFor()
     assert.equal(await overviewOutline.evaluate(el => el.open), false)
+    await page.waitForFunction(() =>
+      document.querySelector('.sections nav a[aria-current]')?.getAttribute('href') === '#browse')
     await page.goto(origin + article)
 
     if (resource === 'standards') {
@@ -317,6 +409,35 @@ async function check(browserType) {
         'Overview should offer a concise introduction to the separate glossary')
       await page.goto(origin + '/browse/')
       assert.equal(await page.locator('[data-index-term]').count(), 218)
+      async function checkVisibleLetters() {
+        await page.waitForFunction(() => {
+          const groups = [...document.querySelectorAll('[data-index-group]')]
+          return ['.doc-outline nav', '.sections nav'].every(selector =>
+            groups.every(group => {
+              const link = document.querySelector(selector + ' a[href="#' + group.id + '"]')
+              return link && link.hidden === group.hidden
+            }))
+        })
+        const result = await page.evaluate(() => {
+          const expected = [...document.querySelectorAll('[data-index-group]:not([hidden])')].map(node => '#' + node.id)
+          const links = selector => [...document.querySelectorAll(selector + ' a:not([hidden])')].map(node => node.getAttribute('href'))
+          const active = [...document.querySelectorAll('.doc-outline a[aria-current], .sections a[aria-current]')]
+          return {expected: ['#browse-letters', ...expected], desktop: links('.doc-outline nav'),
+            mobile: links('.sections nav'), activeHidden: active.some(node => node.hidden)}
+        })
+        assert.deepEqual(result.desktop, result.expected)
+        assert.deepEqual(result.mobile, result.expected)
+        assert.equal(result.activeHidden, false, 'Hidden outline entries must not remain active')
+      }
+      await checkVisibleLetters()
+      await page.locator('.doc-outline a[href="#group-K"]').click()
+      await page.waitForFunction(() =>
+        document.querySelector('.doc-outline nav a[aria-current]')?.getAttribute('href') === '#group-K')
+      await page.locator('[data-family-filter=standards]').uncheck()
+      await checkVisibleLetters()
+      assert.equal(await page.locator('.doc-outline a[href="#group-K"]').getAttribute('aria-current'), null,
+        'Filtering out an active letter clears its active state')
+      await page.locator('.handbook-overview-reset').click()
       const initial = await page.locator('[data-index-term]:visible').count()
       const navLinks = await page.locator('.doc-nav [data-term-link]').count()
       await page.locator('[data-family-filter=assurance]').uncheck()
@@ -324,13 +445,25 @@ async function check(browserType) {
       assert.equal(await page.locator('.doc-nav [data-term-link]').count(), navLinks)
       assert.equal(await page.locator('.doc-nav [data-term-link][hidden]').count(), 0,
         'Filtering the glossary must not hide sidebar links')
+      await checkVisibleLetters()
       await page.locator('.handbook-overview-reset').click()
       assert.equal(await page.locator('[data-index-term]:visible').count(), initial)
+      await checkVisibleLetters()
       for (const filter of await page.locator('[data-family-filter]').all()) await filter.uncheck()
       assert.equal(await page.locator('[data-index-term]:visible').count(), 0)
       assert.ok(await page.locator('.handbook-overview-empty').isVisible())
+      await checkVisibleLetters()
       await page.locator('.handbook-overview-reset').click()
       assert.equal(await page.locator('[data-index-term]:visible').count(), initial)
+      await checkVisibleLetters()
+      await page.setViewportSize({width:390, height:844})
+      await page.locator('.sections summary').focus()
+      await page.keyboard.press('Enter')
+      assert.ok(await page.locator('.sections').evaluate(node => node.open))
+      await page.locator('.sections a[href="#group-A"]').click()
+      await page.waitForURL(origin + '/browse/#group-A')
+      assert.equal(await page.locator('.sections').evaluate(node => node.open), false)
+      await page.setViewportSize({width:1280, height:900})
       await page.goto(origin + '/v1.0.0/browse/')
       assert.equal(await page.locator('[data-index-term]').count(), 218)
       assert.equal(await page.locator('#verification').getAttribute('href'), '/v1.0.0/verification/')
@@ -367,14 +500,26 @@ async function check(browserType) {
       await page.goto(origin + article)
       const card = page.locator('.anki-card')
       assert.equal(await card.getAttribute('open'), null)
-      assert.equal(await page.locator('.doc-outline [aria-current]').getAttribute('href'), '#card')
+      assert.deepEqual(await page.locator('.doc-outline nav a').evaluateAll(nodes => nodes.map(a => a.hash)),
+        ['#answer', '#example'])
+      assert.equal(await page.locator('.doc-outline [aria-current]').count(), 0,
+        'A closed card must not mark hidden answer sections as active')
       await page.locator('.doc-outline [href="#answer"]').click()
       await card.locator('.anki-answer').waitFor({state:'visible', timeout:3000})
       await card.locator('summary').click()
       assert.equal(await card.getAttribute('open'), null)
-      await card.locator('summary').click()
-      assert.ok(await card.locator('.anki-answer').isVisible())
+      await page.locator('.doc-outline [href="#example"]').click()
+      await card.locator('#example').waitFor({state:'visible', timeout:3000})
+      await page.goto(origin + '/v1.0.0' + article + '#example')
+      await card.locator('#example').waitFor({state:'visible', timeout:3000})
       assert.equal(await page.locator('a[download]').count(), 0)
+      await page.setViewportSize({width:390, height:844})
+      await page.goto(origin + article)
+      await page.locator('.sections summary').click()
+      await page.locator('.sections [href="#example"]').click()
+      await card.locator('#example').waitFor({state:'visible', timeout:3000})
+      assert.equal(await page.locator('.sections').evaluate(node => node.open), false)
+      await page.setViewportSize({width:1280, height:900})
       await page.goto(origin + '/')
       const downloads = await page.locator('a[download]').evaluateAll(links => links.map(a => a.href))
       assert.equal(downloads.length, 2)
@@ -462,12 +607,19 @@ async function check(browserType) {
       await fallback.locator('.anki-answer').waitFor({state:'visible', timeout:3000})
       await fallback.locator('.anki-card summary').click()
       assert.ok(await fallback.locator('.anki-answer').isHidden())
-      await fallback.locator('.anki-card summary').click()
-      assert.ok(await fallback.locator('.anki-answer').isVisible())
+      await fallback.locator('.doc-outline [href="#example"]').click()
+      await fallback.locator('#example').waitFor({state:'visible', timeout:3000})
+      await fallback.goto(origin + '/v1.0.0' + article + '#example')
+      await fallback.locator('#example').waitFor({state:'visible', timeout:3000})
     }
     assert.ok(await fallback.locator('h1').isVisible())
     await fallback.setViewportSize({width:390, height:844})
     await fallback.goto(origin + article)
+    if (resource === 'anki') {
+      await fallback.locator('.sections summary').click()
+      await fallback.locator('.sections [href="#example"]').click()
+      await fallback.locator('#example').waitFor({state:'visible', timeout:3000})
+    }
     const headingBox = await fallback.locator('h1').boundingBox()
     const fallbackNavBox = await fallback.locator('.doc-side').boundingBox()
     assert.ok(headingBox && headingBox.y < 844 * .7,

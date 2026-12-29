@@ -30,6 +30,9 @@ async function run() {
         await page.goto(`${origin}/#group-A`)
         assert.equal(await page.locator('#group-A').getAttribute('href'), '/browse/#group-A')
         assert.equal(await page.locator('#group-A').isVisible(), true)
+        await page.goto(`${origin}/browse/`)
+        assert.equal(await page.locator('.doc-outline nav a[href="#group-A"]').count(), 1)
+        assert.equal(await page.locator('.sections nav a[href="#group-A"]').count(), 1)
       }
       await page.goto(`${origin}/v1.0.0/#search`)
       assert.equal(await page.locator('#search').count(), 1)
@@ -49,9 +52,21 @@ async function run() {
         assert.equal(await page.locator('.handbook-overview-empty').isVisible(), true)
         await page.goto(`${origin}/browse/?family=data`)
         assert.equal(await page.locator('[data-index-term]:visible').count(), 43)
+        // Both outlines reflect the same letter groups as the filtered glossary.
+        const outlinesMatch = () => page.waitForFunction(() => {
+          const groups = [...document.querySelectorAll('[data-index-group]')]
+          return groups.every(group => {
+            const links = [...document.querySelectorAll('.doc-outline nav a, .sections nav a')]
+              .filter(link => link.hash === '#' + group.id)
+            return links.length === 2 && links.every(link => !!link.closest('[hidden]') === group.hidden)
+          })
+        })
+        await outlinesMatch()
+        assert.ok(await page.locator('[data-index-group][hidden]').count() > 0)
         await page.locator('.letters a[href="#group-A"]').click()
         await page.locator('.handbook-overview-reset').click()
         assert.equal(await page.locator('[data-index-term]:visible').count(), 218)
+        await outlinesMatch()
         await page.goBack()
         assert.equal(await page.locator('[data-index-term]:visible').count(), 43)
         await page.goForward()
@@ -82,6 +97,7 @@ async function run() {
         assert.equal(await page.locator('.doc-nav [data-term-link]').count(), 218)
         assert.equal(await page.locator('.doc-nav [data-letter-group][hidden]').count(), 0)
         assert.equal(await page.locator('.handbook-overview-empty').isVisible(), true)
+        await outlinesMatch()
         assert.equal(await page.locator('.letters').isHidden(), true)
         await page.locator('.handbook-overview-reset').focus()
         await page.keyboard.press('Enter')

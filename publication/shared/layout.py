@@ -6,6 +6,7 @@ import json
 import re
 from datetime import date
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 from shutil import copyfile
 from typing import Literal
@@ -136,8 +137,8 @@ def resource_overview(
     *,
     before: str = "",
     action: str = "",
-) -> tuple[str, str]:
-    """Use the same sections for the article, desktop outline and mobile outline.
+) -> str:
+    """Use the same overview sections for every resource.
 
     The introduction is text. Section contents, legacy anchors and actions are
     trusted markup from the resource's release renderer.
@@ -153,11 +154,56 @@ def resource_overview(
         f'{before}<h1 id="hero-heading">{TITLES[site]}</h1>'
         f'<p class="lede">{escape(intro)}</p>{action}'
     )
-    outline = []
     for anchor, title, content in sections:
         body += f'<section id="{anchor}"><h2>{title}</h2>{content}</section>'
-        outline.append(f'<a href="#{anchor}">{title}</a>')
-    return body, "".join(outline)
+    return body
+
+
+class _Headings(HTMLParser):
+    """Collect h2 text and its own anchor or that of its enclosing section."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.entries: dict[str, str] = {}
+        self.wrapper: str | None = None
+        self.anchor: str | None = None
+        self.text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        identifier = dict(attrs).get("id")
+        if tag == "h2":
+            self.anchor = identifier or self.wrapper
+            if not self.anchor or self.anchor in self.entries:
+                raise ValueError(f"Missing or duplicate outline anchor: {self.anchor!r}")
+            self.text.clear()
+        # An existing section ID applies only to its opening heading.
+        self.wrapper = identifier if tag in ("section", "div") else None
+
+    def handle_data(self, data: str) -> None:
+        if data.strip():
+            self.wrapper = None
+        if self.anchor:
+            self.text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        self.wrapper = None
+        if tag == "h2" and self.anchor:
+            label = " ".join("".join(self.text).split())
+            if not label:
+                raise ValueError(f"Empty outline heading: {self.anchor!r}")
+            self.entries[self.anchor] = label
+            self.anchor = None
+
+
+def page_outline(body: str) -> str:
+    """Build the same static links for the desktop rail and mobile menu."""
+    headings = _Headings()
+    headings.feed(body)
+    headings.close()
+    return "".join(
+        f'<a href="#{escape(anchor)}">{escape(title)}</a>'
+        for anchor, title in headings.entries.items()
+    )
 
 
 def resource_nav(
@@ -213,7 +259,6 @@ def reader(
     latest: str,
     editions: dict[str, str | None],
     sidebar: str,
-    outline: str,
 ) -> str:
     label = "Handbook" if site == "handbook" else TITLES[site]
     archive = latest != version
@@ -237,14 +282,15 @@ def reader(
         if not url:
             suffix += " · Overview only"
         options.append(f'<a href="{escape(url or "/" + tag + "/")}">{escape(tag + suffix)}</a>')
+    outline = page_outline(body)
     toc = f'<nav aria-label="On this page">{outline}</nav>' if outline else ""
     mobile_outline = (
         f'<details class="sections"><summary>On this page</summary>{toc}</details>' if toc else ""
     )
     source = (
         f'<a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub ↗</a>'
-        if site != "anki"
-        else f'<a href="{prefix}/cards/">Browse all cards</a>'
+        if site in ("standards", "handbook")
+        else ""
     )
     search = f"""<button type="button" data-search hidden aria-label="Search {label}">
 <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="6"/>
@@ -297,7 +343,6 @@ def page(
     version: str = "v1.0.0",
     extra_head: str = "",
     sidebar: str = "",
-    outline: str = "",
     editions: dict[str, str | None] | None = None,
     latest: str = "v1.0.0",
 ) -> str:
@@ -310,7 +355,7 @@ def page(
         else ""
     )
     content = (
-        reader(site, path, body, version, latest, editions, sidebar, outline)
+        reader(site, path, body, version, latest, editions, sidebar)
         if editions
         else f'{tabs(site)}<div class="wrap">{body}</div>'
     )
