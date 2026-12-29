@@ -8,6 +8,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from shutil import copyfile
+from typing import Literal
 
 SITES = {"handbook": "Handbook", "standards": "Standards", "anki": "Anki"}
 LABS = "https://www.hypertrial.ai/"
@@ -160,14 +161,32 @@ def resource_overview(
 
 
 def resource_nav(
-    prefix: str, browse: str, reference: str, *, home: bool = False, started: str = ""
+    prefix: str,
+    groups: str,
+    *,
+    index_path: str,
+    index_label: str,
+    home: bool = False,
+    index_active: Literal["page", "location"] | None = None,
 ) -> str:
-    """Render the shared sidebar below the resource name, version and search."""
-    current = ' aria-current="page"' if home else ""
+    """Keep resource-specific filters and actions outside the navigation."""
+    base = escape(prefix)
+    current_home = ' aria-current="page"' if home else ""
+    current_index = f' aria-current="{index_active}"' if index_active else ""
     return (
-        f'<b>Getting started</b><a href="{escape(prefix)}/"{current}>Overview</a>{started}'
-        f"<b>Browse</b>{browse}<b>Reference</b>{reference}"
+        f'<b>Getting started</b><a href="{base}/"{current_home}>Overview</a>'
+        f'<b>Browse</b><a href="{base}{escape(index_path)}"{current_index}>'
+        f"{escape(index_label)}</a>"
+        f'{groups}<b>Reference</b><a href="{base}/#reference">Resources</a>'
+        f'<a href="{base}/#versions">Release history</a>'
     )
+
+
+def browse_group(title: str, links: str, *, active: bool, alphabetical: bool = False) -> str:
+    """Open the group containing the current page, including without JavaScript."""
+    kind = "letter" if alphabetical else "topic"
+    opened = " open" if active else ""
+    return f"<details data-{kind}-group{opened}><summary>{escape(title)}</summary>{links}</details>"
 
 
 def alphabet_nav(items: list[tuple[str, str, bool]]) -> str:
@@ -180,13 +199,10 @@ def alphabet_nav(items: list[tuple[str, str, bool]]) -> str:
         groups.setdefault(key, []).append(link)
         if current:
             selected = key
-    result = []
-    for key, links in groups.items():
-        opened = " open" if key == selected else ""
-        result.append(
-            f"<details data-letter-group{opened}><summary>{key}</summary>{''.join(links)}</details>"
-        )
-    return "".join(result)
+    return "".join(
+        browse_group(key, "".join(links), active=key == selected, alphabetical=True)
+        for key, links in groups.items()
+    )
 
 
 def reader(

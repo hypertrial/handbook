@@ -38,12 +38,17 @@ licence with the font and the Labs mark.
 ## Shared navigation and overviews
 
 Edit the common template in Standards, then synchronize the other repositories.
-In `shared/layout.py`, `resource_nav` orders Getting started, Browse and
-Reference below the version selector and search. `resource_overview` builds the
-article and both outlines from the same four sections. Each site's
-`publication/build.py` supplies its links, release data and attribution.
-Standards groups documents by topic. Handbook and Anki use `alphabet_nav` to
-open the current term or card's letter automatically.
+In `shared/layout.py`, `resource_nav` renders the same sidebar on all three sites.
+Getting started links to Overview. Browse links to the complete index, followed
+by collapsible topics in Standards and letters in Handbook and Anki. Reference
+links to Resources and Release history in the selected edition. The shared
+`browse_group` opens only the current page’s group by default. The mobile
+drawer uses the same navigation, with search in the toolbar.
+
+Keep filters, family links, downloads and instructions in the article.
+`resource_overview` builds the article and both outlines from the same four
+sections. Each site's `publication/build.py` supplies its links, release data
+and attribution.
 
 ## Review the sites together
 

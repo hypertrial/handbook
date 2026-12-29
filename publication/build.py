@@ -81,30 +81,16 @@ def letter(term: dict) -> str:
 
 def sidebar(terms: list[dict], prefix: str, active: str = "", *, browse_page: bool = False) -> str:
     e = html.escape
-    counts = Counter(t["family"] for t in terms)
-    families = "".join(
-        f'<label><input type="checkbox" data-family-filter="{family}" checked> {family.title()} <span>{counts[family]}</span></label>'
-        for family in FAMILIES
-    )
     def term_link(term: dict) -> str:
         current = ' aria-current="page"' if term["id"] == active else ""
         return (f'<a data-term-link data-term-id="{e(term["id"], quote=True)}" data-family="{e(term["family"], quote=True)}" '
                 f'href="{prefix}/{e(term["id"], quote=True)}/"{current}>{e(name(term))}</a>')
 
-    selected = ' aria-current="page"' if browse_page else ""
-    browse = (
-        f'<a href="{prefix}/browse/"{selected}>All terms ({len(terms)})</a>'
-        '<fieldset class="handbook-filters"><legend>Filter by family</legend>' + families + '</fieldset>'
-        f'<p class="handbook-count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>'
-        '<button type="button" class="handbook-reset" hidden>Reset filters</button>'
-        '<p class="handbook-empty" hidden>No terms match these filters.</p>'
-        + alphabet_nav([(name(t), term_link(t), t["id"] == active) for t in terms])
+    groups = alphabet_nav([(name(t), term_link(t), t["id"] == active) for t in terms])
+    return resource_nav(
+        prefix, groups, index_path="/browse/", index_label=f"All terms ({len(terms)})",
+        home=not active and not browse_page, index_active="page" if browse_page else None,
     )
-    reference = (
-        f'<a href="{prefix}/#reference">Terms and licence</a>'
-        f'<a href="{prefix}/#versions">Release history</a>'
-    )
-    return resource_nav(prefix, browse, reference, home=not active and not browse_page)
 
 
 def overview(terms: list[dict], prefix: str, version: str) -> tuple[str, str]:
@@ -144,6 +130,11 @@ def overview(terms: list[dict], prefix: str, version: str) -> tuple[str, str]:
 
 def browse(terms: list[dict], prefix: str) -> str:
     e = html.escape
+    counts = Counter(t["family"] for t in terms)
+    families = "".join(
+        f'<label><input type="checkbox" data-family-filter="{family}" checked> {family.title()} <span>({counts[family]})</span></label>'
+        for family in FAMILIES
+    )
     groups = []
     for key in dict.fromkeys(letter(t) for t in terms):
         items = "".join(
@@ -153,8 +144,10 @@ def browse(terms: list[dict], prefix: str) -> str:
         )
         groups.append(f'<section data-index-group id="group-{e(key)}"><h2>{e(key)}</h2><ul class="index-list">{items}</ul></section>')
     letters = " ".join(f'<a href="#group-{e(key)}">{e(key)}</a>' for key in dict.fromkeys(letter(t) for t in terms))
-    return (f'<h1 id="top" tabindex="-1">Browse terms</h1><p class="lede">Browse {len(terms)} terms by letter<span class="filter-hint"> or filter by family<span class="filter-mobile"> in Menu</span></span>.</p>'
+    return (f'<h1 id="top" tabindex="-1">Browse terms</h1><p class="lede">Browse {len(terms)} terms by letter<span class="filter-hint"> or filter by family</span>.</p>'
             '<noscript><p>Family filters require JavaScript. All terms are listed below.</p></noscript>'
+            '<fieldset class="handbook-filters"><legend>Filter by family</legend>'
+            f'<div class="handbook-family-options">{families}</div></fieldset>'
             f'<div class="handbook-overview-status"><p class="handbook-overview-count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>'
             '<button type="button" class="handbook-overview-reset" hidden>Reset filters</button></div>'
             '<h2 id="browse-letters">Browse by letter</h2>'

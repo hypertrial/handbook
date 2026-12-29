@@ -43,15 +43,59 @@ async function check(browserType) {
       return route.fulfill({path: file})
     }
     await page.route('**/*', serve)
-    // Both editions present the same resource navigation and overview landmarks.
-    // Check the links as well as their labels so the outline remains useful.
+    // Readers get the same sidebar structure and navigation behaviour in
+    // every resource, including when it moves into the mobile drawer.
+    const indexLabels = {standards: 'All standards (12)', handbook: 'All terms (218)', anki: 'All cards (218)'}
+    const indexPaths = {standards: '/#browse', handbook: '/browse/', anki: '/cards/'}
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({width, height: 900})
+      for (const prefix of ['', '/v1.0.0']) {
+        await page.goto(origin + prefix + '/')
+        if (width === 390) await page.locator('#open-menu').click()
+        const nav = page.locator('.doc-nav')
+        const children = await nav.evaluate(el => [...el.children].map(child => ({
+          tag: child.tagName.toLowerCase(),
+          text: child.tagName === 'DETAILS' ? child.querySelector('summary').textContent.trim() : child.textContent.trim(),
+          href: child.getAttribute('href'),
+          open: child.tagName === 'DETAILS' ? child.open : undefined
+        })))
+        assert.deepEqual(children.slice(0, 4).map(({tag,text,href}) => [tag,text,href]), [
+          ['b', 'Getting started', null], ['a', 'Overview', prefix + '/'],
+          ['b', 'Browse', null], ['a', indexLabels[resource], prefix + indexPaths[resource]]
+        ], `${resource} sidebar opening ${prefix} at ${width}px`)
+        const reference = children.findIndex(item => item.tag === 'b' && item.text === 'Reference')
+        assert.ok(reference > 4, `${resource} has browse groups ${prefix} at ${width}px`)
+        assert.ok(children.slice(4, reference).every(item => item.tag === 'details' && !item.open),
+          `${resource} overview browse groups start closed ${prefix} at ${width}px`)
+        assert.deepEqual(children.slice(reference).map(({tag,text,href}) => [tag,text,href]), [
+          ['b', 'Reference', null], ['a', 'Resources', prefix + '/#reference'],
+          ['a', 'Release history', prefix + '/#versions']
+        ], `${resource} sidebar reference ${prefix} at ${width}px`)
+        assert.equal(await nav.locator('input, button, fieldset').count(), 0,
+          `${resource} sidebar contains navigation only`)
+        assert.equal(await nav.locator('a[aria-current="page"]').getAttribute('href'), prefix + '/')
+        const summary = nav.locator(':scope > details > summary').first()
+        await summary.focus()
+        await page.keyboard.press('Enter')
+        assert.equal(await summary.locator('..').evaluate(el => el.open), true)
+        await page.keyboard.press('Enter')
+        assert.equal(await summary.locator('..').evaluate(el => el.open), false)
+        if (width === 390) await page.locator('#close-menu').click()
+        await page.goto(origin + prefix + article)
+        if (width === 390) await page.locator('#open-menu').click()
+        const selected = nav.locator('details a[aria-current="page"]')
+        assert.equal(await selected.count(), 1, `${resource} active detail ${prefix} at ${width}px`)
+        assert.equal(await selected.getAttribute('href'), prefix + article)
+        assert.ok(await selected.isVisible(), `${resource} active detail is visible`)
+        assert.equal(await nav.locator(':scope > details[open]').count(), 1,
+          `${resource} opens only the active group`)
+        if (width === 390) await page.locator('#close-menu').click()
+      }
+    }
+    // Both editions expose matching overview landmarks and usable outlines.
     await page.setViewportSize({width: 1280, height: 900})
     for (const prefix of ['', '/v1.0.0']) {
       await page.goto(origin + prefix + '/')
-      assert.deepEqual(await page.locator('.doc-nav > b').allInnerTexts(),
-        ['Getting started', 'Browse', 'Reference'], `${resource} navigation order ${prefix}`)
-      const overview = page.locator('.doc-nav > a[aria-current="page"]')
-      assert.equal(await overview.getAttribute('href'), prefix + '/')
       const headings = ['getting-started', 'browse', 'reference', 'versions']
       assert.deepEqual(await page.locator('.doc-content h2').evaluateAll(nodes => nodes.map(node =>
         node.id || node.closest('section[id]')?.id || '')), headings,
@@ -274,9 +318,13 @@ async function check(browserType) {
       await page.goto(origin + '/browse/')
       assert.equal(await page.locator('[data-index-term]').count(), 218)
       const initial = await page.locator('[data-index-term]:visible').count()
+      const navLinks = await page.locator('.doc-nav [data-term-link]').count()
       await page.locator('[data-family-filter=assurance]').uncheck()
       assert.ok(await page.locator('[data-index-term]:visible').count() < initial)
-      await page.locator('.handbook-reset').click()
+      assert.equal(await page.locator('.doc-nav [data-term-link]').count(), navLinks)
+      assert.equal(await page.locator('.doc-nav [data-term-link][hidden]').count(), 0,
+        'Filtering the glossary must not hide sidebar links')
+      await page.locator('.handbook-overview-reset').click()
       assert.equal(await page.locator('[data-index-term]:visible').count(), initial)
       for (const filter of await page.locator('[data-family-filter]').all()) await filter.uncheck()
       assert.equal(await page.locator('[data-index-term]:visible').count(), 0)

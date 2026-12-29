@@ -1,15 +1,13 @@
-.handbook-filters, .handbook-count { display: none; }
+.handbook-filters { display: none; }
 .handbook-js .handbook-filters { display: block; }
-.handbook-js .handbook-count { display: block; }
 .handbook-filters { border: 0; padding: 0; margin: 1.25rem 0 .5rem; }
 .handbook-filters legend { font-weight: 600; margin-bottom: .35rem; }
-.handbook-filters label { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .3rem .5rem; cursor: pointer; }
+.handbook-family-options { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.handbook-filters label { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; cursor: pointer; }
 .handbook-filters input { width: 1.125rem; height: 1.125rem; }
-.handbook-filters label span { margin-left: auto; color: var(--muted); }
-.handbook-count, .handbook-empty { font-size: .875rem; color: var(--muted); margin: .5rem; }
-.handbook-reset { border: 0; background: transparent; color: var(--blue); padding: .5rem; font: inherit; text-decoration: underline; cursor: pointer; }
+.handbook-filters label span { color: var(--muted); }
 .handbook-overview-status, .handbook-overview-empty { display: none; }
-.handbook-js .handbook-overview-status:has(button:not([hidden])) { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; }
+.handbook-js .handbook-overview-status { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; }
 .handbook-js .handbook-overview-empty { display: block; }
 .handbook-overview-count { color: var(--muted); margin: 0; }
 .handbook-overview-reset { border: 0; background: transparent; color: var(--blue); padding: .5rem 0; font: inherit; text-decoration: underline; cursor: pointer; }
@@ -24,11 +22,8 @@
 .example pre { max-width: 100%; padding: .75rem; overflow-x: auto; background: white; border: 1px solid var(--rule); border-radius: .375rem; }
 .glossary-credit { margin: 2rem 0; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
 [hidden] { display: none !important; }
-.filter-hint, .filter-mobile { display: none; }
+.filter-hint { display: none; }
 .handbook-js .filter-hint { display: inline; }
-@container (width < 49rem) {
-  .filter-mobile { display: inline; }
-}
 
 .legacy-fallback { display: none; }
 .legacy-fallback:target { display: block; margin: 1rem 0; }

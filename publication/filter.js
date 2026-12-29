@@ -5,9 +5,6 @@
   var filters = Array.prototype.slice.call(document.querySelectorAll('[data-family-filter]'));
   var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('[data-term-link]'));
   var indexTerms = Array.prototype.slice.call(document.querySelectorAll('[data-index-term]'));
-  var count = document.querySelector('.handbook-count');
-  var reset = document.querySelector('.handbook-reset');
-  var empty = document.querySelector('.handbook-empty');
   var overviewCount = document.querySelector('.handbook-overview-count');
   var overviewReset = document.querySelector('.handbook-overview-reset');
   var overviewEmpty = document.querySelector('.handbook-overview-empty');
@@ -45,23 +42,16 @@
   function apply() {
     var selected = filters.filter(function (filter) { return filter.checked; }).map(function (filter) { return filter.getAttribute('data-family-filter'); });
     var shown = 0;
-    sidebarLinks.forEach(function (link) {
-      link.hidden = selected.indexOf(link.getAttribute('data-family')) === -1;
-      if (!link.hidden) shown += 1;
-    });
-    indexTerms.forEach(function (entry) { entry.hidden = selected.indexOf(entry.getAttribute('data-family')) === -1; });
-    document.querySelectorAll('[data-letter-group]').forEach(function (group) {
-      group.hidden = !group.querySelector('[data-term-link]:not([hidden])');
+    indexTerms.forEach(function (entry) {
+      entry.hidden = selected.indexOf(entry.getAttribute('data-family')) === -1;
+      if (!entry.hidden) shown += 1;
     });
     document.querySelectorAll('[data-index-group]').forEach(function (group) {
       group.hidden = !group.querySelector('[data-index-term]:not([hidden])');
       var link = document.querySelector('.letters a[href="#' + group.id + '"]');
       if (link) link.hidden = group.hidden;
     });
-    if (count) count.textContent = shown + ' of ' + sidebarLinks.length + ' terms';
-    if (reset) reset.hidden = selected.length === filters.length;
-    if (empty) empty.hidden = shown > 0;
-    if (overviewCount) overviewCount.textContent = shown + ' of ' + sidebarLinks.length + ' terms';
+    if (overviewCount) overviewCount.textContent = shown + ' of ' + indexTerms.length + ' terms';
     if (overviewReset) overviewReset.hidden = selected.length === filters.length;
     if (overviewEmpty) overviewEmpty.hidden = shown > 0;
     if (letters) letters.hidden = shown === 0;
@@ -73,10 +63,6 @@
     syncFamilyUrl();
   }
   filters.forEach(function (filter) { filter.addEventListener('change', function () { apply(); syncFamilyUrl(); }); });
-  if (reset) reset.addEventListener('click', function () {
-    resetFilters();
-    if (filters[0]) filters[0].focus();
-  });
   if (overviewReset) overviewReset.addEventListener('click', function () {
     resetFilters();
     var heading = document.getElementById('top');
