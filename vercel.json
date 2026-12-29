@@ -26,7 +26,52 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'"
+          "value": "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'self' https://standards.hypertrial.ai https://anki.hypertrial.ai"
+        }
+      ]
+    },
+    {
+      "source": "/resources-search/v1.json",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Origin"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/resources-search/v1.json",
+      "has": [
+        {
+          "type": "header",
+          "key": "origin",
+          "value": "https://standards\\.hypertrial\\.ai"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://standards.hypertrial.ai"
+        }
+      ]
+    },
+    {
+      "source": "/resources-search/v1.json",
+      "has": [
+        {
+          "type": "header",
+          "key": "origin",
+          "value": "https://anki\\.hypertrial\\.ai"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://anki.hypertrial.ai"
         }
       ]
     }

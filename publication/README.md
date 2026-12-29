@@ -16,14 +16,58 @@ npm test
 
 Setup downloads packages and browser binaries. The tests use Node 24 and serve
 only local files from `dist/site` through Playwright. Check both browser engines,
-four screen widths, doubled text size, keyboard access, axe and the primary
+six screen widths, doubled text size, keyboard access, axe and the primary
 reader task. The checks cover Handbook filter reset and forced-color focus in
-Chromium, Standards search recovery and short screens, browsing both sites
+Chromium, Standards search recovery and short screens, browsing all three sites
 without JavaScript, and matching Anki download links.
+In the Handbook repository, also run `node publication/test_filter.cjs` from
+the repository root to check legacy links and mobile filter recovery.
+
 Review the public file list and preview before merging. Failures
 block release. Recheck links, HTTPS, file digests and downloads in production.
 
 The three resource repositories share the same files in `publication/shared`.
-Copy intentional changes across them and compare the files, excluding caches
-and node_modules. The H mark and IBM Plex Sans font come from Hypertrial Labs.
-The font license is included with the assets.
+Standards owns the canonical copy. From its root, run
+`python3 publication/sync_shared.py --sync ../handbook ../anki-cards`
+after reviewing the edits. This writes the shared files, checker and
+content hashes. Check with `python3 publication/sync_shared.py ../handbook ../anki-cards`.
+Review extra files manually. Each repository checks its own copy in `make check`.
+Ignore installed packages, browser output and caches. Keep the IBM Plex Sans
+licence with the font and the Labs mark.
+
+## Review the sites together
+
+Use the approved publication snapshots and keep the existing release files
+unchanged. Build each repository with its own environment. For a linked local
+preview, build Handbook with `HYPERTRIAL_PREVIEW=1 python3 publication/build.py`
+after checking the candidate deck against its approved release data. This selects
+`publication/anki-preview.json` without changing production approvals.
+From Standards run `python3 publication/preview.py`. Open the three loopback
+origins on ports 8310, 8311 and 8312. This serves generated files, maps resource
+links to the local sites and keeps production canonical metadata. The deployed
+origin checks must also be tested on their actual hosts.
+
+Search in each site, then choose All Resources. Check the labels, search retry
+with a missing site, mobile navigation and the round trip from a versioned
+Handbook bookmark to a card and back. Compare previews at the same revisions
+reviewed for release. Keep the three public domains and existing index formats.
+Each site exposes an additional `/resources-search/v1.json` for cross-site
+search. The versioned equivalent serves local search on older pages.
+
+## Release order and recovery
+
+Record production deployment IDs and review all three previews together.
+Verify new search destinations before making them available to other origins.
+Stage the index headers and routes with existing destinations first. Promote
+Standards, then Handbook with new deck links withheld, then Anki. Verify each
+promotion over HTTPS, including CORS with both approved origins and an unrelated
+origin. Keep preview credentials and hosts out of production configuration.
+
+Before enabling a card link, compare the pinned Handbook commit and terms
+digest against Anki's `publication/releases.json`, check each published
+versioned card and verify the package checksum. Add the matching release
+record to Handbook's `publication/anki-releases.json` and rebuild without
+the preview flag. Review that candidate and retest the links before promotion.
+If a check fails, stop. Withdraw affected search entries and inbound links
+first. Preserve paths used by cached results and old bookmarks when restoring
+the last good deployments. Repeat the link, download and digest checks.

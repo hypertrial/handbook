@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "releases": {
+    "v1.0.0": {
+      "deck_version": "v1.0.0",
+      "handbook_commit": "26e571c7cef0604c3a7c727878901cd51806e7a5",
+      "terms_sha256": "4ec649984aa6ad1745d6ae4f9a8f5a4d270818bd03feeee21496fb4c9d79fa8e"
+    }
+  }
+}

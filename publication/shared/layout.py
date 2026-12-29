@@ -1,5 +1,9 @@
 """Static layout shared by the three Hypertrial Labs resources."""
 
+from __future__ import annotations
+
+import json
+import re
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -11,34 +15,7 @@ LABS = "https://www.hypertrial.ai/"
 
 HERE = Path(__file__).parent
 EXTERNAL = 'target="_blank" rel="noopener noreferrer"'
-GRAPHIC = (HERE / "assurance.svg").read_text(encoding="utf-8")
 GITHUB_ICON = (HERE / "github.svg").read_text(encoding="utf-8")
-
-
-def hero(
-    title: str,
-    description: str,
-    primary_label: str,
-    primary_href: str,
-    secondary_label: str,
-    secondary_href: str,
-) -> str:
-    """Match the Labs homepage, with calls to action specific to this resource."""
-    download = " download" if primary_href.endswith(".apkg") else ""
-    external = f" {EXTERNAL}" if secondary_href.startswith("https://") else ""
-    return f"""<div class="lab-hero">
-<section class="wrap home-grid" aria-labelledby="hero-heading">
-<div class="hero-copy">
-<h1 id="hero-heading">{escape(title)}</h1>
-<p>{escape(description)}</p>
-<div class="hero-actions">
-<a class="button" href="{escape(primary_href)}"{download}>{escape(primary_label)}</a>
-<a href="{escape(secondary_href)}"{external}>{escape(secondary_label)}</a>
-</div>
-</div>
-{GRAPHIC}
-</section>
-</div>"""
 
 
 HEADER = f"""<a href="#main" class="ht-skip">Skip to Content</a>
@@ -95,6 +72,137 @@ def version_link(site: str, version: str) -> str:
     return f'<a class="version-link" href="/{tag}/" aria-label="{label}">{label}</a>'
 
 
+def write_search(root: Path, site: str, version: str, entries: list[dict]) -> None:
+    """Write a self-contained, edition-specific index, separate from legacy feeds."""
+    if not entries or len({item["id"] for item in entries}) != len(entries):
+        raise ValueError("Empty or duplicate search entries")
+    for item in entries:
+        if (
+            not re.fullmatch(r"/[A-Za-z0-9._/-]*(?:#[A-Za-z0-9._-]+)?", item["path"])
+            or "//" in item["path"]
+            or ".." in item["path"]
+        ):
+            raise ValueError(f"Invalid search path {item['path']}")
+    data = {
+        "schema": 1,
+        "site": site,
+        "version": version,
+        "count": len(entries),
+        "entries": entries,
+    }
+    dest = root / "resources-search" / "v1.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+ICONS = {
+    "standards": "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5",
+    "handbook": "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
+    "anki": "M6 8h16v13H6zM2 16V3h16",
+}
+
+
+def tabs(site: str) -> str:
+    links = []
+    for key, icon in ICONS.items():
+        active = ' aria-current="page"' if site == key else ""
+        text = "Anki Deck" if key == "anki" else SITES[key]
+        links.append(
+            f'<a href="https://{key}.hypertrial.ai/" data-site="{key}"{active}>'
+            f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icon}"/></svg>{text}</a>'
+        )
+    return (
+        '<div class="doc-band"><nav class="wrap" aria-label="Resources">'
+        + "".join(links)
+        + "</nav></div>"
+    )
+
+
+def reader(
+    site: str,
+    path: str,
+    body: str,
+    version: str,
+    latest: str,
+    editions: dict[str, str | None],
+    sidebar: str,
+    outline: str,
+) -> str:
+    label = {"standards": "Engineering Standards", "handbook": "Handbook", "anki": "Anki Deck"}[
+        site
+    ]
+    archive = latest != version
+    prefix = f"/{version}" if path.startswith(f"/{version}/") else ""
+    latest_path = editions[latest]
+    current = latest_path.removeprefix("/" + latest) if latest_path else "/"
+    notice = ""
+    if archive:
+        action = (
+            "Read the latest edition"
+            if latest_path
+            else "Topic unavailable in latest edition. Open overview"
+        )
+        notice = (
+            f'<p class="example">You are reading {version}. '
+            f'<a href="{escape(current)}">{action}</a></p>'
+        )
+    options = []
+    for tag, url in editions.items():
+        suffix = " (Latest)" if tag == latest else ""
+        if not url:
+            suffix += " · Overview only"
+        options.append(f'<a href="{escape(url or "/" + tag + "/")}">{escape(tag + suffix)}</a>')
+    toc = f'<nav aria-label="On this page">{outline}</nav>' if outline else ""
+    mobile_outline = (
+        f'<details class="sections"><summary>On this page</summary>{toc}</details>' if toc else ""
+    )
+    source = (
+        f'<a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub ↗</a>'
+        if site != "anki"
+        else f'<a href="{prefix}/cards/">Browse all cards</a>'
+    )
+    search = f"""<button type="button" data-search hidden aria-label="Search {label}">
+<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="6"/>
+<path d="M13 13l5 5"/></svg>
+Search <span>{SITES[site].lower()}</span><kbd>/</kbd></button>"""
+    return f"""{tabs(site)}
+<div class="wrap doc-grid">
+<div class="doc-tools">
+<noscript><a href="#resource-menu">Menu</a></noscript>
+<button type="button" id="open-menu" aria-haspopup="dialog" hidden>☰ Menu</button>
+{mobile_outline}{search}
+</div>
+<dialog id="drawer" aria-label="Browse {label}"></dialog>
+<aside class="doc-side" id="resource-menu" aria-label="{label} navigation">
+<div class="doc-title">
+<button type="button" id="close-menu" hidden>Close ×</button>
+<a class="doc-name" href="{prefix}/">{label}</a>
+</div>
+<details class="editions"><summary>{version}{"" if archive else " (Latest)"}</summary>
+{"".join(options)}</details>
+{search}
+<nav class="doc-nav" aria-label="Browse {label}">{sidebar}</nav>
+</aside>
+<article class="doc-content">{notice}{body}</article>
+<aside class="doc-outline" aria-label="Page tools">
+{"<b>On this page</b>" + toc if toc else ""}
+<div class="page-links"><button id="copy-link" type="button" aria-live="polite" hidden>
+Copy page link</button>{source}</div>
+</aside>
+</div>
+<dialog id="doc-search" data-resource="{site}" data-prefix="{prefix}"
+ data-version="{version}" aria-label="Search resources">
+<form method="dialog"><input autofocus id="doc-query" type="search"
+ placeholder="Search {label}" aria-label="Search query" autocomplete="off">
+<button type="submit" aria-label="Close search">Close ×</button></form>
+<div class="scopes"><button aria-pressed="true">{label}</button>
+<button aria-pressed="false">All Resources · Latest</button></div>
+<p role="status" id="doc-status"></p>
+<button id="retry-search" type="button" hidden>Try again</button>
+<div id="doc-results"></div>
+</dialog>"""
+
+
 def page(
     site: str,
     title: str,
@@ -103,7 +211,10 @@ def page(
     body: str,
     version: str = "v1.0.0",
     extra_head: str = "",
-    hero: str = "",
+    sidebar: str = "",
+    outline: str = "",
+    editions: dict[str, str | None] | None = None,
+    latest: str = "v1.0.0",
 ) -> str:
     """Render a trusted HTML body with escaped page metadata."""
     origin = f"https://{site}.hypertrial.ai"
@@ -112,6 +223,11 @@ def page(
         if (path.startswith(f"/{version}/") or path == "/404.html")
         and 'name="robots"' not in extra_head
         else ""
+    )
+    content = (
+        reader(site, path, body, version, latest, editions, sidebar, outline)
+        if editions
+        else f'{tabs(site)}<div class="wrap">{body}</div>'
     )
     heading = escape(title) + " | Hypertrial Labs"
     canonical = escape(origin + path)
@@ -135,15 +251,14 @@ def page(
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/base.css">
 <script src="/assets/navigation.js" defer></script>
+<link rel="stylesheet" href="/assets/docs.css">
+<script src="/assets/docs.js" defer></script>
 {extra_head}
 </head>
 <body>
 {HEADER}
 <main id="main" tabindex="-1">
-{hero}
-<div class="wrap">
-{body}
-</div>
+{content}
 </main>
 {footer()}
 </body>
@@ -158,6 +273,8 @@ def copy_assets(out: Path, site: str, version: str) -> None:
     for name in (
         "base.css",
         "navigation.js",
+        "docs.css",
+        "docs.js",
         "plex.woff2",
         "ibm-plex-sans-OFL.txt",
         "favicon.svg",

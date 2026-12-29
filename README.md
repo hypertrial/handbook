@@ -56,7 +56,7 @@ Every term meets the entry contract and resolves against the pinned standards. T
 
 ## Published paths
 
-Readers can browse by letter without JavaScript. With JavaScript enabled, select Search the Handbook or press `/` to focus the search field. Letter links follow the filtered results. Reset Filters clears the query, restores all families and returns focus to search. Following a direct link to a hidden term also clears the filters so the term is visible. See the [website checks](publication/README.md).
+Readers can browse by letter without JavaScript. With JavaScript enabled, use Search or press `/` to open the search dialog. Family filters in the sidebar update the term list and letter links. Reset filters restores all families. Following a link to a hidden letter also restores the filters. See the [website checks](publication/README.md).
 
 - The approved website build is `python3 publication/build.py`. It writes `dist/site/` from the byte-verified release in `publication/releases/v1.0.0/terms.json`. The build reads no work-in-progress terms. `publication/shared/` contains the shared website shell and licensed assets.
 - The current `terms.json` contract is retained at the root and `/v1.0.0/terms.json`. Its v1.0.0 bytes and old URLs are unchanged.

@@ -1,219 +1,350 @@
-// Exercise the generated public files only. No local server or live accounts needed.
+// Exercise only generated public files. Remote search fixtures never contact the network.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const { chromium, webkit } = require('playwright')
-const directory = path.resolve(__dirname, '../../../dist/site')
-const source = fs.readFileSync(path.join(directory, 'index.html'), 'utf8')
-const origin = new URL(source.match(/rel="canonical" href="([^"]+)"/)[1]).origin
+const directory = process.env.RESOURCE_SITE_DIR ? path.resolve(process.env.RESOURCE_SITE_DIR) : path.resolve(__dirname, '../../../dist/site')
+const html = fs.readFileSync(path.join(directory, 'index.html'), 'utf8')
+const origin = new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]).origin
 const resource = new URL(origin).hostname.split('.')[0]
-const routes = resource === 'standards' ? ['/', '/make/'] : ['/']
+const names = { standards: 'Standards', handbook: 'Handbook', anki: 'Anki Deck' }
+const article = { standards: '/claims-and-evidence/', handbook: '/verification/', anki: '/cards/verification/' }[resource]
+const local = JSON.parse(fs.readFileSync(path.join(directory, 'resources-search/v1.json')))
+const remoteIndex = site => JSON.stringify({schema: 1, site, version: 'v2.0.0', count: 1, entries: [
+  {id: 'verification', title: 'Verification', path: site === 'anki' ? '/cards/verification/' : '/verification/', text: 'Verification of claims'}
+]})
 
 async function check(browserType) {
   const browser = await browserType.launch()
   try {
     const page = await browser.newPage()
     const errors = []
+    let failedSite = null
+    let failedOnce = false
+    let corruptSite = null
+    let newerLocalIndex = false
     page.on('pageerror', e => errors.push(e.message))
-    function serve(route) {
+    const serve = async route => {
       const url = new URL(route.request().url())
+      const site = url.hostname.split('.')[0]
+      if (url.origin !== origin && url.pathname === '/resources-search/v1.json' && names[site]) {
+        if (site === failedSite && !failedOnce) { failedOnce = true; return route.fulfill({status: 503}) }
+        if (site === corruptSite) return route.fulfill({status:200, contentType:'application/json', headers:{'access-control-allow-origin':'*'}, body:JSON.stringify({schema:1, site, version:'v2.0.0', count:1, entries:[{id:'bad', title:'Verification', path:'//evil.example/', text:'Verification'}]})})
+        return route.fulfill({status: 200, contentType:'application/json', headers:{'access-control-allow-origin':'*'}, body:remoteIndex(site)})
+      }
+      if (newerLocalIndex && url.origin === origin && url.pathname === '/resources-search/v1.json') {
+        return route.fulfill({status: 200, contentType:'application/json', body:remoteIndex(resource)})
+      }
       const file = path.join(directory, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '')
       if (url.origin !== origin || !file.startsWith(directory + path.sep) || !fs.existsSync(file)) {
         errors.push(url.href)
         return route.abort()
       }
-      return route.fulfill({ path: file })
+      return route.fulfill({path: file})
     }
     await page.route('**/*', serve)
-    for (const width of [320, 390, 680, 768, 1280]) {
-      await page.setViewportSize({ width, height: 900 })
-      for (const route of routes) {
+    for (const width of [320, 390, 680, 768, 900, 1280]) {
+      await page.setViewportSize({width, height: 900})
+      for (const route of ['/', article]) {
         await page.goto(origin + route)
         await page.evaluate(() => document.fonts.ready)
-        const controls = page.locator('header nav > a, header nav summary')
-        assert.deepEqual(await controls.allInnerTexts(), ['Research Labs', 'Resources', 'GitHub'])
-        const rows = await controls.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top))
-        assert.equal(new Set(rows).size, 1, 'navigation should fit one row')
-        assert.equal(await page.locator('nav[aria-label="Resources"], .resource-bar').count(), 0)
-        const edition = page.locator('main .version-link')
-        assert.ok(await edition.isVisible())
-        assert.equal(await edition.getAttribute('href'), '/v1.0.0/')
-        assert.equal(await edition.innerText(), {handbook: 'Handbook', standards: 'Standards', anki: 'Anki'}[resource] + ' v1.0.0')
-        assert.equal(await page.locator('header .ht-brand').getAttribute('href'), 'https://www.hypertrial.ai/')
-        assert.deepEqual(await page.locator('footer a').allTextContents(), ['GitHub', 'LinkedIn', 'X', 'Contact', 'Privacy', 'Terms'])
-        assert.deepEqual(await page.locator('footer a').evaluateAll(nodes => nodes.map(n => n.href)), [
-          'https://github.com/hypertrial', 'https://www.linkedin.com/company/hypertrialai', 'https://x.com/hypertrialai',
-          'mailto:matt@hypertrial.ai', 'https://www.hypertrial.ai/privacy', 'https://www.hypertrial.ai/terms'
-        ])
-        if (route === '/') {
-          const titles = {handbook: 'Hypertrial Handbook', standards: 'Engineering Standards', anki: 'Learn the Language of Assurance'}
-          assert.equal(await page.locator('.lab-hero h1').textContent(), titles[resource])
-          assert.ok(await page.locator('.lab-hero svg').isVisible())
-        }
+        assert.deepEqual(await page.locator('header nav > a, header nav summary').allInnerTexts(), ['Research Labs', 'Resources', 'GitHub'])
+        assert.deepEqual(await page.locator('.doc-band a').allInnerTexts(), ['Standards', 'Handbook', 'Anki Deck'])
+        assert.equal(await page.locator('.doc-band a[aria-current=page]').innerText(), names[resource])
         assert.equal(await page.locator('h1').count(), 1)
-        if (browserType === chromium) await page.keyboard.press('Tab')
-        else await page.locator('.ht-skip').focus()
-        assert.ok(await page.locator('.ht-skip:focus').count())
-        await page.keyboard.press('Enter')
-        assert.equal(await page.evaluate(() => document.activeElement.id), 'main')
-        const menu = page.locator('header summary').first()
-        await menu.focus()
-        await page.keyboard.press('Enter')
-        assert.ok(await page.getByRole('link', {name: 'TitanSkies'}).isVisible())
-        assert.ok(await page.getByRole('link', {name: 'TravelCanary'}).isVisible())
-        await page.getByRole('link', {name: 'TitanSkies'}).focus()
-        await page.locator('header .resources-menu summary').hover()
-        assert.ok(await page.getByRole('link', {name: 'TitanSkies'}).evaluate(el => el === document.activeElement))
-        assert.equal(await page.locator('header .resources-menu').evaluate(el => el.open), false)
-        await page.keyboard.press('Escape')
-        assert.ok(await page.locator('header summary:focus').count())
-        assert.equal(await page.locator('header details[open]').count(), 0)
-        const resourceMenu = page.locator('header .resources-menu')
-        const resourceSummary = resourceMenu.locator('summary')
-        await resourceSummary.focus()
-        await page.keyboard.press('Enter')
-        assert.deepEqual(await resourceMenu.locator('a').allTextContents(), ['Standards', 'Handbook', 'Anki'])
-        assert.deepEqual(await resourceMenu.locator('a').evaluateAll(nodes => nodes.map(n => [n.href, n.target])), [
-          ['https://standards.hypertrial.ai/', ''], ['https://handbook.hypertrial.ai/', ''], ['https://anki.hypertrial.ai/', '']
-        ])
-        assert.ok(await resourceMenu.locator('a').first().isVisible())
-        await page.keyboard.press('Escape')
-        assert.ok(await resourceSummary.evaluate(el => el === document.activeElement))
-        await menu.hover()
-        assert.ok(await menu.locator('..').evaluate(el => el.open))
-        await resourceSummary.hover()
-        assert.ok(await resourceMenu.evaluate(el => el.open))
-        assert.equal(await menu.locator('..').evaluate(el => el.open), false)
-        await page.locator('main').click({ position: { x: 5, y: 5 } })
-        assert.equal(await resourceMenu.evaluate(el => el.open), false)
-        for (const size of [200, 100]) {
+        if (width === 900) {
+          const articleBox = await page.locator('.doc-content').boundingBox()
+          const navBox = await page.locator('.doc-side').boundingBox()
+          assert.ok(navBox && articleBox.x > navBox.x && articleBox.width > width / 2,
+            'Tablet layout must keep the reading column beside the visible sidebar')
+          assert.ok(await page.locator('#open-menu').isHidden())
+          assert.ok(await page.locator('.doc-side [data-search]').isVisible())
+        }
+        assert.equal(await page.locator('.lab-hero').count(), 0)
+        assert.deepEqual(await page.locator('footer a').allTextContents(), ['GitHub', 'LinkedIn', 'X', 'Contact', 'Privacy', 'Terms'])
+        for (const size of [100, 200]) {
           const fits = await page.evaluate(percent => {
             document.documentElement.style.fontSize = percent + '%'
             return document.documentElement.scrollWidth <= innerWidth
           }, size)
-          if (width === 320 && size === 200) {
-            assert.equal(await page.locator('header').evaluate(el => getComputedStyle(el).position), 'relative')
-            await menu.press('Enter')
-            await page.locator('header').getByRole('link', { name: 'TitanSkies' }).click({ trial: true })
-            await page.keyboard.press('Escape')
-          }
-          if (route === '/make/') {
-            const tables = await page.locator('.std-table-scroll').evaluateAll(nodes => nodes.map(node => ({
-              overflow: node.scrollWidth > node.clientWidth,
-              hint: node.previousElementSibling.getBoundingClientRect().height > 0
-            })))
-            assert.ok(tables.length > 0 && tables.every(t => t.overflow === t.hint))
-          }
-          assert.ok(fits, resource + route + ' overflow at ' + width + 'px, ' + size + '%')
+          assert.ok(fits, `${resource} ${route} overflows at ${width}px and ${size}% text`)
         }
+        if (width === 900) {
+          await page.locator('#open-menu').click()
+          await page.locator('#drawer .doc-nav').waitFor()
+          await page.locator('#close-menu').click()
+        }
+        await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+        if (width === 900) await page.locator('.doc-grid > .doc-side').waitFor()
         if (browserType === chromium && [320, 1280].includes(width)) {
-          await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
-          const findings = await page.evaluate(async () => {
-            const result = await axe.run(document, {runOnly: {type: 'tag',
-              values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']}})
-            return result.violations.filter(v => ['serious','critical'].includes(v.impact))
-              .map(v => [v.id, v.nodes[0].target])
-          })
-          assert.deepEqual(findings, [])
+          await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')})
+          const violations = await page.evaluate(async () => (await axe.run(document, {runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.filter(v => ['serious','critical'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]))
+          assert.deepEqual(violations, [], `${resource} ${route} axe ${width}px`)
         }
-        if (route !== '/') continue
-        if (resource === 'standards') {
-          await page.locator('.hero-actions .button').click()
-          assert.equal(await page.evaluate(() => document.activeElement.id), 'standard-search')
-          const heading = await page.locator('#search-heading').boundingBox()
-          const header = await page.locator('header').boundingBox()
-          assert.ok(heading.y >= header.y + header.height, `search heading stays below the header at ${width}px: ${heading.y} vs ${header.y + header.height}`)
-          const failure = width === 320 ? { json: { error: 'unavailable' } } : { status: 503 }
-          await page.route('**/search-index.json', r => r.fulfill(failure), { times: 1 })
-          await page.fill('#standard-search', 'required check')
-          await page.locator('#retry-search').click()
-          assert.equal(await page.inputValue('#standard-search'), 'required check')
-          await page.locator('#search-results a').first().waitFor()
-          await page.fill('#standard-search', 'zz_no_match')
-          await page.getByText('0 standards found', {exact: true}).waitFor()
-        } else if (resource === 'handbook') {
-          await page.locator('.hero-actions .button').click()
-          assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
-          if (width === 320 && browserType === chromium) {
-            await page.emulateMedia({ forcedColors: 'active' })
-            await page.keyboard.press('Tab')
-            const focused = page.locator('.chip:focus-visible')
-            assert.equal(await focused.count(), 1)
-            assert.ok(await focused.evaluate(el => {
-              const style = getComputedStyle(el)
-              return style.outlineStyle !== 'none' && parseFloat(style.outlineOffset) > 0
-            }), 'selected filters still need a separate keyboard focus ring')
-            await page.emulateMedia({ forcedColors: 'none' })
-          }
-          await page.locator('[data-filter=assurance]').focus()
-          await page.keyboard.press('/')
-          assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
-          await page.fill('#search-input', 'zz_no_match')
-          await page.locator('#empty').waitFor()
-          assert.equal(await page.locator('.letters a:visible').count(), 0)
-          await page.locator('#reset-filters').click()
-          assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input')
-          assert.equal(await page.inputValue('#search-input'), '')
-          const before = await page.locator('article.term:visible').count()
-          await page.locator('[data-filter=assurance]').click()
-          assert.ok(await page.locator('article.term:visible').count() < before)
-          await page.fill('#search-input', 'data')
-          assert.deepEqual(await page.locator('.letters a:visible').evaluateAll(links => links.map(a => a.hash)),
-            await page.locator('section.group:visible').evaluateAll(groups => groups.map(g => '#' + g.id)))
-          await page.locator('.letters a:visible').first().click()
-          assert.equal(await page.inputValue('#search-input'), 'data')
-          await page.locator('#reset-filters').click()
-          assert.equal(await page.locator('article.term:visible').count(), before)
-        } else if (resource === 'anki') {
-          assert.equal(await page.locator('#import a[download]').getAttribute('href'),
-            await page.locator('.hero-actions .button').getAttribute('href'))
-          const samples = page.locator('main details summary')
-          assert.equal(await samples.count(), 3)
-          await samples.last().click()
-          assert.ok(await page.locator('main details[open] a').isVisible())
-        } else throw Error('Unknown resource')
       }
+    }
+    await page.setViewportSize({width: 1280, height: 900})
+    await page.goto(origin + article)
+    await page.locator('.ht-skip').focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'main')
+    const research = page.locator('header summary').first()
+    await research.focus()
+    await page.keyboard.press('Enter')
+    assert.ok(await page.getByRole('link', {name: 'TitanSkies'}).isVisible())
+    await page.keyboard.press('Escape')
+    assert.ok(await research.evaluate(el => el === document.activeElement))
+    await page.keyboard.press('/')
+    assert.ok(await page.getByRole('dialog', {name: 'Search resources'}).isVisible())
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'doc-query')
+    await page.fill('#doc-query', 'verification')
+    await page.locator('#doc-results a').first().waitFor()
+    assert.ok((await page.locator('#doc-results').innerText()).toLowerCase().includes('verification'))
+    await page.keyboard.press('ArrowDown')
+    assert.ok(await page.locator('#doc-results a:focus').count())
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('#doc-search[open]').count(), 0)
+    await page.keyboard.press('Control+k')
+    assert.ok(await page.locator('#doc-search').isVisible())
+    await page.fill('#doc-query', 'zz_no_matches_0391')
+    await page.getByText('No matches. Try another term.').waitFor()
+    await page.keyboard.press('Enter')
+    assert.ok(await page.locator('#doc-search').isVisible(), 'An empty search must stay open')
+    await page.keyboard.press('Escape')
+
+    assert.equal(await page.locator('#doc-search[open]').count(), 0, 'Escape closes search even with text in the query')
+
+    // A remote index failure must not hide successful local results; retry restores it.
+    await page.reload()
+    failedSite = Object.keys(names).find(site => site !== resource)
+    failedOnce = false
+    await page.keyboard.press('/')
+    await page.fill('#doc-query', 'verification')
+    await page.locator('#doc-results a').first().waitFor()
+    await page.getByRole('button', {name:'All Resources · Latest'}).click()
+    await page.getByText(`Unavailable: ${names[failedSite]}.`, {exact:false}).waitFor()
+    assert.ok(await page.locator('#doc-results a').count())
+    await page.locator('#retry-search').click()
+    await page.locator('#doc-results h2').filter({hasText:names[failedSite]}).waitFor()
+    assert.ok(!(await page.locator('#doc-status').innerText()).includes('Unavailable'))
+    await page.keyboard.press('Escape')
+
+    // Search rejects remote entries that try to send a reader to another origin.
+    await page.reload()
+    corruptSite = Object.keys(names).find(site => site !== resource)
+    await page.keyboard.press('/')
+    await page.fill('#doc-query', 'verification')
+    await page.locator('#doc-results a').first().waitFor()
+    await page.getByRole('button', {name:'All Resources · Latest'}).click()
+    await page.getByText(`Unavailable: ${names[corruptSite]}.`, {exact:false}).waitFor()
+    assert.equal(await page.locator('#doc-results a[href^="https://evil.example"]').count(), 0)
+    corruptSite = null
+    await page.locator('#retry-search').click()
+    await page.locator('#doc-results h2').filter({hasText:names[Object.keys(names).find(site => site !== resource)]}).waitFor()
+    await page.keyboard.press('Escape')
+
+    // An open page can see a newer release in All Resources before local search.
+    await page.goto(origin + '/')
+    newerLocalIndex = true
+    await page.keyboard.press('/')
+    await page.getByRole('button', {name:'All Resources · Latest'}).click()
+    await page.fill('#doc-query', 'verification')
+    await page.locator('#doc-results h2').filter({hasText:names[resource] + ' v2.0.0'}).waitFor()
+    await page.locator('.scopes button').first().click()
+    await page.locator('#retry-search').waitFor()
+    newerLocalIndex = false
+    await page.locator('#retry-search').click()
+    await page.locator('#doc-results h2').filter({hasText:names[resource] + ' ' + local.version}).waitFor()
+    await page.keyboard.press('Escape')
+
+    // Versioned local search keeps paths within the viewed release.
+    await page.goto(origin + '/v1.0.0/' + article.slice(1))
+    await page.keyboard.press('/')
+    await page.fill('#doc-query', 'verification')
+    await page.locator('#doc-results a').first().waitFor()
+    const hrefs = await page.locator('#doc-results a').evaluateAll(nodes => nodes.map(a => a.pathname))
+    assert.ok(hrefs.every(href => href.startsWith('/v1.0.0/')))
+    await page.keyboard.press('Escape')
+
+    await page.setViewportSize({width:390, height:844})
+    await page.goto(origin + article)
+    await page.getByRole('button', {name:'☰ Menu'}).click()
+    assert.ok(await page.locator('#drawer').isVisible())
+    assert.ok(await page.locator('#drawer .editions summary').isVisible())
+    if (resource === 'handbook') {
+      const current = page.locator('#drawer .doc-nav [aria-current="page"]')
+      assert.ok(await current.isVisible(), 'Current Handbook term must be visible when the menu opens')
+      const positions = await page.evaluate(() => {
+        const current = document.querySelector('#drawer .doc-nav [aria-current="page"]').getBoundingClientRect()
+        const drawer = document.querySelector('#drawer').getBoundingClientRect()
+        const close = document.querySelector('#close-menu').getBoundingClientRect()
+        return {current: {top: current.top, bottom: current.bottom}, drawer: {top: drawer.top, bottom: drawer.bottom}, close: {top: close.top, bottom: close.bottom}}
+      })
+      assert.ok(positions.current.top >= positions.drawer.top && positions.current.bottom <= positions.drawer.bottom,
+        'Opening the Handbook menu must reveal the current term within the drawer')
+      assert.ok(positions.close.top >= positions.drawer.top && positions.close.bottom <= positions.drawer.bottom,
+        'Opening the Handbook menu must keep Close within the drawer')
+    }
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('#drawer[open]').count(), 0)
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'open-menu')
+    const mobileSearch = page.locator('.doc-tools [data-search]')
+    await mobileSearch.click()
+    assert.ok(await page.locator('#doc-search').isVisible())
+    await page.keyboard.press('Escape')
+    assert.ok(await mobileSearch.evaluate(el => el === document.activeElement))
+
+    if (resource === 'standards') {
+      const outline = page.locator('.sections')
+      const summary = outline.locator('summary')
+      const menu = page.getByRole('button', {name:'☰ Menu'})
+      const menuBefore = await menu.boundingBox()
+      const searchBefore = await mobileSearch.boundingBox()
+      await summary.click()
+      assert.ok(await outline.evaluate(el => el.open), 'Outline should open')
+      const menuAfter = await menu.boundingBox()
+      const searchAfter = await mobileSearch.boundingBox()
+      assert.ok(Math.abs(menuBefore.y - menuAfter.y) < 2 && Math.abs(searchBefore.y - searchAfter.y) < 2,
+        'Opening the mobile outline must not move Menu or Search')
+      await page.keyboard.press('Escape')
+      assert.equal(await outline.evaluate(el => el.open), false, 'Escape should close the outline')
+      assert.ok(await summary.evaluate(el => el === document.activeElement), 'Escape should restore focus to the outline')
+      await summary.click()
+      await outline.locator('a[href="#acceptance-checks"]').click()
+      await page.waitForURL(origin + article + '#acceptance-checks')
+      await page.locator('#acceptance-checks:focus').waitFor()
+      assert.equal(await outline.evaluate(el => el.open), false)
+      await page.goto(origin + article)
+    }
+
+    // Long result sets must leave the search controls available while results scroll.
+    await mobileSearch.click()
+    await page.fill('#doc-query', 'a')
+    await page.locator('#doc-results a').first().waitFor()
+    const showAll = page.locator('#doc-results button').first()
+    if (await showAll.isVisible()) await showAll.click()
+    await page.locator('#doc-results a').last().focus()
+    for (const selector of ['#doc-query', '#doc-search button[aria-label="Close search"]']) {
+      const box = await page.locator(selector).boundingBox()
+      assert.ok(box && box.y >= 0 && box.y + box.height <= 844,
+        `${selector} must stay in the viewport when results are scrolled`)
+    }
+    await page.keyboard.press('Escape')
+
+    if (resource === 'handbook') {
+      await page.setViewportSize({width:1280, height:900})
+      await page.goto(origin + '/')
+      assert.equal(await page.locator('[data-index-term]').count(), 218)
+      const initial = await page.locator('[data-index-term]:visible').count()
+      await page.locator('[data-family-filter=assurance]').uncheck()
+      assert.ok(await page.locator('[data-index-term]:visible').count() < initial)
+      await page.locator('.handbook-reset').click()
+      assert.equal(await page.locator('[data-index-term]:visible').count(), initial)
+      await page.goto(origin + '/v1.0.0/#verification')
+      await page.waitForURL(origin + '/v1.0.0/verification/')
+    }
+    if (resource === 'anki') {
+      await page.goto(origin + article)
+      const card = page.locator('.anki-card')
+      assert.equal(await card.getAttribute('open'), null)
+      await card.locator('summary').click()
+      assert.ok(await card.locator('.anki-answer').isVisible())
+      assert.equal(await page.locator('a[download]').count(), 0)
+      await page.goto(origin + '/')
+      const downloads = await page.locator('a[download]').evaluateAll(links => links.map(a => a.href))
+      assert.equal(downloads.length, 2)
+      assert.equal(downloads[0], downloads[1])
+      await page.goto(origin + '/cards/deduplication/')
+      await page.locator('.anki-card summary').click()
+      const code = page.locator('.anki-answer pre').first()
+      assert.ok(await code.evaluate(el => el.scrollWidth <= el.clientWidth), 'Long code must wrap')
     }
     if (resource === 'standards') {
-      for (const [width, height] of [[320, 460], [667, 200], [667, 320]]) {
-        await page.setViewportSize({ width, height })
-        await page.goto(origin)
-        await page.locator('.hero-actions .button').click()
-        const top = await page.locator('header').evaluate(el => el.getBoundingClientRect().bottom)
-        const heading = await page.locator('#search-heading').boundingBox()
-        const label = await page.locator('.std-search label').boundingBox()
-        const field = await page.locator('#standard-search').boundingBox()
-        assert.ok(!heading || heading.y >= top)
-        assert.ok(label.y >= top && field.y + field.height <= height)
+      await page.goto(origin + '/')
+      await page.locator('#open-menu').click()
+      await page.locator('#drawer a[href="/#reference"]').click()
+      await page.waitForURL(origin + '/#reference')
+      // macOS WebKit uses Option-Tab to include hyperlinks in keyboard traversal.
+      const nextControl = browserType === webkit && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+      await page.locator('#reference:focus').waitFor()
+      await page.keyboard.press(nextControl)
+      assert.ok(await page.locator('#reference a:focus').count(), 'Tab should continue in the selected section')
+      await page.goto(origin + article)
+      await mobileSearch.click()
+      await page.fill('#doc-query', 'acceptance checks')
+      await page.locator('#doc-results a[href$="/claims-and-evidence/#acceptance-checks"]').click()
+      await page.waitForURL(origin + article + '#acceptance-checks')
+      await page.locator('#acceptance-checks:focus').waitFor()
+      await page.keyboard.press(nextControl)
+      assert.ok(await page.locator('#copy-link:focus').count(), 'Tab should continue from the selected search result')
+      await page.goto(origin + '/make/')
+      assert.ok(await page.locator('.std-table-scroll').count() > 0)
+      for (const width of [320, 1280]) {
+        await page.setViewportSize({width, height:900})
+        await page.waitForTimeout(80)
+        const tables = await page.locator('.std-table-scroll').evaluateAll(nodes => nodes.map(node => ({
+          overflow: node.scrollWidth > node.clientWidth,
+          hint: !node.previousElementSibling.hidden
+        })))
+        assert.ok(tables.every(table => table.overflow === table.hint), `table hint at ${width}px`)
       }
     }
-    const touch = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
-    await touch.route('**/*', route => {
-      if (route.request().url() === 'https://standards.hypertrial.ai/' && route.request().isNavigationRequest() && touch.url() !== 'about:blank') return route.fulfill({ body: 'destination' })
-      return serve(route)
-    })
-    await touch.goto(origin + '/v1.0.0/')
-    await touch.locator('header .resources-menu summary').tap()
-    await touch.locator('header .resources-menu a').first().tap()
-    await touch.waitForURL('https://standards.hypertrial.ai/')
-    assert.equal(await touch.locator('body').textContent(), 'destination')
-    await touch.close()
-    if (resource !== 'anki') {
-      const fallback = await browser.newPage({ javaScriptEnabled: false })
-      await fallback.route('**/*', serve)
-      await fallback.goto(origin)
-      assert.equal(await fallback.locator('input[type=search]:visible').count(), 0)
-      await fallback.locator('.hero-actions .button').click()
-      assert.equal(new URL(fallback.url()).hash, resource === 'standards' ? '#standards' : '#search')
-      await fallback.close()
+    // Opening the sidebar at short heights must keep its close control reachable.
+    await page.setViewportSize({width: 320, height: 460})
+    await page.goto(origin + article)
+    await page.getByRole('button', {name:'☰ Menu'}).click()
+    assert.ok(await page.getByRole('button', {name:'Close ×'}).isVisible())
+    await page.getByRole('button', {name:'Close ×'}).click()
+    if (browserType === chromium) {
+      await page.emulateMedia({forcedColors:'active'})
+      await page.keyboard.press('Tab')
+      await page.getByRole('button', {name:'☰ Menu'}).focus()
+      assert.ok(await page.getByRole('button', {name:'☰ Menu'}).evaluate(el => {
+        const style = getComputedStyle(el)
+        return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
+      }), 'keyboard focus must remain visible in forced colours')
+      await page.emulateMedia({forcedColors:'none'})
     }
+    const touch = await browser.newPage({hasTouch:true, isMobile:true, viewport:{width:390, height:844}})
+    await touch.route('**/*', serve)
+    await touch.goto(origin + article)
+    await touch.locator('header .resources-menu summary').tap()
+    assert.equal(await touch.locator('header .resources-menu').evaluate(el => el.open), true)
+    assert.deepEqual(await touch.locator('header .resources-menu a').allTextContents(), ['Standards', 'Handbook', 'Anki'])
+    await touch.locator('header .resources-menu summary').tap()
+    assert.equal(await touch.locator('header .resources-menu').evaluate(el => el.open), false)
+    await touch.getByRole('button', {name:'☰ Menu'}).tap()
+    assert.ok(await touch.locator('#drawer').isVisible())
+    await touch.getByRole('button', {name:'Close ×'}).tap()
+    assert.equal(await touch.locator('#drawer[open]').count(), 0)
+    await touch.close()
+    const fallback = await browser.newPage({javaScriptEnabled:false})
+    await fallback.route('**/*', serve)
+    await fallback.goto(origin + (resource === 'handbook' ? '/v1.0.0/#verification' : article))
+    assert.equal(await fallback.locator('#doc-search[open]').count(), 0)
+    if (resource === 'handbook') {
+      const term = fallback.locator('#verification')
+      assert.ok(await term.count())
+      assert.equal(await term.getAttribute('href'), '/v1.0.0/verification/')
+    }
+    if (resource === 'anki') {
+      await fallback.locator('.anki-card summary').click()
+      assert.ok(await fallback.locator('.anki-answer').isVisible())
+    }
+    assert.ok(await fallback.locator('h1').isVisible())
+    await fallback.setViewportSize({width:390, height:844})
+    await fallback.goto(origin + article)
+    const headingBox = await fallback.locator('h1').boundingBox()
+    const fallbackNavBox = await fallback.locator('.doc-side').boundingBox()
+    assert.ok(headingBox && headingBox.y < 844 * .7,
+      'Without JavaScript, mobile readers should reach the article heading near the top')
+    assert.ok(fallbackNavBox && fallbackNavBox.y > headingBox.y,
+      'Without JavaScript, mobile navigation should follow the article')
+    await fallback.close()
+    assert.ok(local.entries.length > 0)
     assert.deepEqual(errors, [])
     console.log(resource, browserType.name(), 'passed')
-  } finally {
-    await browser.close()
-  }
+  } finally { await browser.close() }
 }
-check(chromium).then(() => check(webkit)).catch(error => {
-  console.error(error)
-  process.exitCode = 1
-})
+const browsers = process.env.RESOURCE_BROWSER ? [{chromium, webkit}[process.env.RESOURCE_BROWSER]] : [chromium, webkit]
+browsers.reduce((done, browserType) => done.then(() => check(browserType)), Promise.resolve()).catch(error => {console.error(error); process.exitCode = 1})

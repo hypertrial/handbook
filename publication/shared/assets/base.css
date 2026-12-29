@@ -46,11 +46,7 @@ button, summary { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 pre { max-width: 100%; overflow: auto; }
 .lede { font-size: 1.125rem; line-height: 1.6; color: var(--muted); }
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 6%; }
-.lab-section, .lab-hero section { padding-block: clamp(2.5rem, 5vw, 4rem); }
-.lab-card { min-width: 0; border: 1px solid var(--rule); border-radius: .75rem; padding: 1.5rem; }
-@media (min-width: 900px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .lab-card { padding: 2rem; } }
+.lab-section { padding-block: clamp(2.5rem, 5vw, 4rem); }
 .button {
   display: inline-flex;
   align-items: center;
@@ -79,7 +75,7 @@ pre { max-width: 100%; overflow: auto; }
 }
 .ht-skip:focus { transform: none; }
 .ht-header { background: var(--navy); color: white; position: sticky; top: 0; z-index: 30; }
-.site-bar, .site-bar nav, .ht-footer .wrap, .ht-footer nav, .ht-footer ul, .hero-actions { display: flex; align-items: center; flex-wrap: wrap; }
+.site-bar, .site-bar nav, .ht-footer .wrap, .ht-footer nav, .ht-footer ul { display: flex; align-items: center; flex-wrap: wrap; }
 .site-bar { min-height: var(--header-height); justify-content: space-between; row-gap: .25rem; padding-block: .5rem; }
 .site-bar :is(a, summary), .ht-footer a {
   display: inline-flex;
@@ -95,7 +91,7 @@ pre { max-width: 100%; overflow: auto; }
 .site-bar nav { max-width: 100%; font-weight: 600; column-gap: 1.5rem; }
 .site-bar nav svg { flex-shrink: 0; }
 .site-bar :is(nav a, summary):hover, .site-bar details[open] summary, .ht-footer a:hover { color: var(--sky); }
-:is(.ht-header, .lab-hero, .ht-footer) :focus-visible { outline-color: var(--sky); }
+:is(.ht-header, .ht-footer) :focus-visible { outline-color: var(--sky); }
 .site-bar details { position: relative; }
 .site-bar summary { list-style: none; }
 .site-bar summary::-webkit-details-marker { display: none; }
@@ -171,23 +167,6 @@ pre { max-width: 100%; overflow: auto; }
   }
 }
 
-/* Labs hero, including the compact labels used on small screens. */
-.lab-hero { background: radial-gradient(ellipse at 75% 48%, #30305b, transparent 54%), var(--navy); color: white; }
-.lab-hero section { align-items: center; border-top: 1px solid rgb(255 255 255 / 20%); }
-.hero-copy { container-type: inline-size; }
-.lab-hero h1 { margin: 0; font-size: clamp(1.375rem, 7.9cqi, 2.5rem); line-height: 1.1; }
-.lab-hero p { margin: 1rem 0 0; max-width: 32rem; font-size: 1.25rem; line-height: 1.5; color: rgb(255 255 255 / 85%); }
-.hero-actions { gap: .5rem 1.5rem; font-weight: 500; margin-top: 2rem; }
-.hero-actions a:not(.button) { color: white; padding-block: .75rem; text-decoration: none; }
-.hero-actions a:not(.button):hover { text-decoration: underline; }
-.assurance-graphic { display: block; width: 100%; }
-.assurance-graphic .desktop-labels { display: none; }
-@media (min-width: 480px) { .lab-hero h1 { font-size: clamp(1.875rem, 7.9cqi, 3.5rem); } }
-@media (min-width: 900px) {
-  .lab-hero p { max-width: none; }
-  .assurance-graphic .desktop-labels { display: inline; }
-  .assurance-graphic .mobile-labels { display: none; }
-}
 .version-link { display: inline-block; font-size: .9rem; padding-block: .25rem; }
 
 /* Same two link groups as the Labs footer. */
@@ -203,15 +182,5 @@ pre { max-width: 100%; overflow: auto; }
 @media print {
   .ht-header { position: static; }
   .ht-skip { display: none; }
-  .ht-header, .ht-footer, .lab-hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .lab-card { break-inside: avoid; }
-}
-
-/* Keep the field label in view on direct links to search. */
-:where(main input[type="search"][id]) { scroll-margin-top: calc(var(--header-height) + 4rem); }
-@container (19rem <= width < 40rem) {
-  :where(main input[type="search"][id]) { scroll-margin-top: 16rem; }
-}
-@container (width < 19rem) {
-  :where(main input[type="search"][id]) { scroll-margin-top: 4rem; }
+  .ht-header, .ht-footer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

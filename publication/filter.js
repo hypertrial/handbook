@@ -1,131 +1,78 @@
 (function () {
   "use strict";
 
-  document.documentElement.classList.add("js");
-  var search = document.getElementById("search-input");
-  var count = document.getElementById("count");
-  var empty = document.getElementById("empty");
-  var reset = document.getElementById("reset-filters");
-  var letters = document.querySelector(".letters");
-  var links = letters.querySelectorAll("a");
-  var action = document.querySelector('.hero-actions a[href="#search"]');
-  action.href = "#search-input";
-  action.textContent = "Search the Handbook";
-  var chips = Array.prototype.slice.call(document.querySelectorAll("button[data-filter]"));
-  var articles = Array.prototype.slice.call(document.querySelectorAll("article.term"));
-  var groups = Array.prototype.slice.call(document.querySelectorAll("section.group"));
-
-  function activeFamilies() {
-    var active = {};
-    chips.forEach(function (chip) {
-      if (chip.getAttribute("aria-pressed") === "true") {
-        active[chip.getAttribute("data-filter")] = true;
-      }
-    });
-    return active;
-  }
-
-  function matches(article, words, families) {
-    if (!families[article.getAttribute("data-family")]) {
-      return false;
-    }
-    var text = article.getAttribute("data-search");
-    return words.every(function (word) {
-      return text.indexOf(word) !== -1;
-    });
-  }
+  document.documentElement.classList.add('handbook-js');
+  var filters = Array.prototype.slice.call(document.querySelectorAll('[data-family-filter]'));
+  var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('[data-term-link]'));
+  var indexTerms = Array.prototype.slice.call(document.querySelectorAll('[data-index-term]'));
+  var count = document.querySelector('.handbook-count');
+  var reset = document.querySelector('.handbook-reset');
+  var empty = document.querySelector('.handbook-empty');
+  var overviewCount = document.querySelector('.handbook-overview-count');
+  var overviewReset = document.querySelector('.handbook-overview-reset');
+  var overviewEmpty = document.querySelector('.handbook-overview-empty');
+  var letters = document.querySelector('.letters');
 
   function apply() {
-    var words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    var families = activeFamilies();
+    var selected = filters.filter(function (filter) { return filter.checked; }).map(function (filter) { return filter.getAttribute('data-family-filter'); });
     var shown = 0;
-    articles.forEach(function (article) {
-      var visible = matches(article, words, families);
-      article.hidden = !visible;
-      if (visible) {
-        shown += 1;
-      }
+    sidebarLinks.forEach(function (link) {
+      link.hidden = selected.indexOf(link.getAttribute('data-family')) === -1;
+      if (!link.hidden) shown += 1;
     });
-    groups.forEach(function (group) {
-      group.hidden = group.querySelectorAll("article.term:not([hidden])").length === 0;
+    indexTerms.forEach(function (entry) { entry.hidden = selected.indexOf(entry.getAttribute('data-family')) === -1; });
+    document.querySelectorAll('[data-letter-group]').forEach(function (group) {
+      group.hidden = !group.querySelector('[data-term-link]:not([hidden])');
     });
-    links.forEach(function (link) {
-      link.hidden = document.getElementById(link.hash.slice(1)).hidden;
+    document.querySelectorAll('[data-index-group]').forEach(function (group) {
+      group.hidden = !group.querySelector('[data-index-term]:not([hidden])');
+      var link = document.querySelector('.letters a[href="#' + group.id + '"]');
+      if (link) link.hidden = group.hidden;
     });
-    letters.hidden = shown < 2;
-    reset.hidden = !search.value && Object.keys(families).length === chips.length;
-    count.textContent = shown + " of " + articles.length + " terms";
-    empty.hidden = shown !== 0;
+    if (count) count.textContent = shown + ' of ' + sidebarLinks.length + ' terms';
+    if (reset) reset.hidden = selected.length === filters.length;
+    if (empty) empty.hidden = shown > 0;
+    if (overviewCount) overviewCount.textContent = shown + ' of ' + sidebarLinks.length + ' terms';
+    if (overviewReset) overviewReset.hidden = selected.length === filters.length;
+    if (overviewEmpty) overviewEmpty.hidden = shown > 0;
+    if (letters) letters.hidden = shown === 0;
   }
 
   function resetFilters() {
-    search.value = "";
-    chips.forEach(function (chip) {
-      chip.setAttribute("aria-pressed", "true");
-    });
+    filters.forEach(function (filter) { filter.checked = true; });
     apply();
   }
-
-  // Turns "#gate" into "gate"; malformed escapes are not targets.
-  function fragmentId(hash) {
-    try {
-      return decodeURIComponent(hash.slice(1));
-    } catch (error) {
-      return "";
-    }
-  }
-
-  // Reveals a filtered-out term or group, then scrolls to it. Called for in-page
-  // links, including links whose hash is already current, and for hash changes.
-  function showTarget(id) {
-    var target = id ? document.getElementById(id) : null;
-    if (!target || !(target.classList.contains("term") || target.classList.contains("group"))) {
-      return;
-    }
-    if (target.hidden) {
-      resetFilters();
-    }
-    target.scrollIntoView();
-  }
-
-  reset.addEventListener("click", function () {
+  filters.forEach(function (filter) { filter.addEventListener('change', apply); });
+  if (reset) reset.addEventListener('click', function () {
     resetFilters();
-    search.focus();
+    if (filters[0]) filters[0].focus();
   });
-  search.addEventListener("input", apply);
-  search.form.addEventListener("submit", function (event) {
-    event.preventDefault();
+  if (overviewReset) overviewReset.addEventListener('click', function () {
+    resetFilters();
+    var heading = document.getElementById('top');
+    if (heading) heading.focus({ preventScroll: true });
   });
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      var pressed = chip.getAttribute("aria-pressed") === "true";
-      chip.setAttribute("aria-pressed", pressed ? "false" : "true");
-      apply();
-    });
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+
+  function followLegacyFragment() {
+    if (!window.location.hash) return;
+    var id;
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (error) { return; }
+    var target = document.getElementById(id);
+    // Only index term links are redirects. Letter and unknown anchors stay in place.
+    if (target && target.matches('[data-index-term] > a[id]')) {
+      window.location.replace(target.href);
       return;
     }
-    var target = event.target;
-    var tag = target && target.tagName ? target.tagName : "";
-    var editable = target && target.isContentEditable;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || editable) {
-      return;
+    if (target && target.matches('[data-index-group]')) {
+      if (target.hidden) resetFilters();
+      target.scrollIntoView();
     }
-    event.preventDefault();
-    search.focus();
-  });
-  document.addEventListener("click", function (event) {
-    var target = event.target;
-    var link = target && target.closest ? target.closest('a[href^="#"]') : null;
-    if (link) {
-      showTarget(fragmentId(link.getAttribute("href")));
-    }
-  });
-  window.addEventListener("hashchange", function () {
-    showTarget(fragmentId(window.location.hash));
+  }
+  window.addEventListener('hashchange', followLegacyFragment);
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href^="#group-"]');
+    if (link && link.hash === window.location.hash) followLegacyFragment();
   });
   apply();
-  showTarget(fragmentId(window.location.hash));
+  followLegacyFragment();
 })();

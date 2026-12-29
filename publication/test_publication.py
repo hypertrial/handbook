@@ -8,7 +8,6 @@ import json
 import sys
 import tempfile
 import unittest
-from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
@@ -34,8 +33,8 @@ class SiteParser(HTMLParser):
         super().__init__()
         self.ids: list[str] = []
         self.links: list[str] = []
-        self.articles: list[dict[str, str]] = []
-        self.preformatted: list[dict[str, str]] = []
+        self.terms: list[str] = []
+        self.headings = 0
 
     def handle_starttag(self, tag: str, attributes: list[tuple[str, str | None]]) -> None:
         attrs = {key: value or "" for key, value in attributes}
@@ -43,10 +42,10 @@ class SiteParser(HTMLParser):
             self.ids.append(attrs["id"])
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
-        if tag == "article":
-            self.articles.append(attrs)
-        if tag == "pre":
-            self.preformatted.append(attrs)
+            if "data-term-link" in attrs:
+                self.terms.append(attrs["href"])
+        if tag == "h1":
+            self.headings += 1
 
 
 class PublicationTests(unittest.TestCase):
@@ -55,93 +54,81 @@ class PublicationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.out = Path(self.temp.name) / "site"
 
-    def test_release_and_both_editions(self) -> None:
-        with patch.object(publication, "OUT", self.out):
+    def build_site(self, preview: bool = False) -> None:
+        with patch.object(publication, "OUT", self.out), patch.dict(
+            "os.environ", {"HYPERTRIAL_PREVIEW": "1" if preview else "0"}
+        ):
             publication.build()
+
+    def test_release_pages_and_legacy_anchors(self) -> None:
+        self.build_site()
         release = publication.RELEASE.read_bytes()
         self.assertEqual(hashlib.sha256(release).hexdigest(), publication.DIGEST)
-        self.assertEqual((self.out / "terms.json").read_bytes(), release)
-        self.assertEqual((self.out / "v1.0.0/terms.json").read_bytes(), release)
         data = json.loads(release)
-        for path in ("index.html", "v1.0.0/index.html"):
+        approvals = json.loads(publication.DECK_MANIFEST.read_text())["releases"]
+        deck = approvals.get(publication.VERSION)
+        for prefix in ("", "v1.0.0/"):
+            root = self.out / prefix
+            self.assertEqual((root / "terms.json").read_bytes(), release)
             parser = SiteParser()
-            document = (self.out / path).read_text(encoding="utf-8")
-            parser.feed(document)
-            header = document.split('</header>', 1)[0]
-            self.assertLess(header.index('<summary>Research Labs</summary>'), header.index('<summary>Resources</summary>'))
-            resources = header.split('<summary>Resources</summary>', 1)[1].split('</details>', 1)[0]
-            self.assertEqual(resources.count('<a '), 3)
-            self.assertLess(resources.index('>Standards</a>'), resources.index('>Handbook</a>'))
-            self.assertLess(resources.index('>Handbook</a>'), resources.index('>Anki</a>'))
-            for site in ('standards', 'handbook', 'anki'):
-                self.assertIn(f'href="https://{site}.hypertrial.ai/"', resources)
-            self.assertNotIn('target=', resources)
-            self.assertEqual(document.count("<h1"), 1)
-            self.assertIn("Explore the Glossary", document)
-            self.assertIn('href="#search"', document)
-            self.assertIn('id="search-input"', document)
-            self.assertIn('id="reset-filters" hidden', document)
-            self.assertIn('Browse the Handbook', document)
-            self.assertIn('placeholder="Search Terms or Press /"', document)
-            self.assertIn('aria-label="Filter by Family"', document)
-            self.assertIn('aria-label="Jump to Letter"', document)
-            self.assertIn('class="term lab-card"', document)
-            self.assertNotIn("Editions:", document)
-            self.assertTrue(parser.preformatted)
-            self.assertTrue(all(pre.get("tabindex") == "0" for pre in parser.preformatted))
-            self.assertEqual(len(parser.articles), 218)
-            self.assertEqual(Counter(a["data-family"] for a in parser.articles), {"assurance": 82, "data": 43, "standards": 93})
+            parser.feed((root / "index.html").read_text(encoding="utf-8"))
+            self.assertEqual(parser.headings, 1)
+            self.assertIn("search", parser.ids)
             self.assertEqual(len(parser.ids), len(set(parser.ids)))
-            self.assertEqual({a["id"] for a in parser.articles}, {a["id"] for a in data["terms"]})
-            self.assertTrue(all(link[1:] in parser.ids for link in parser.links if link.startswith("#")))
-            expected = {
-                f'https://standards.hypertrial.ai/v1.0.0/{term["standard"]["id"]}/#{term["standard"]["anchor"]}'
-                for term in data["terms"] if term["standard"]
-            }
-            self.assertTrue(expected.issubset(set(parser.links)))
-            self.assertIn("https://creativecommons.org/licenses/by/4.0/", parser.links)
-        self.assertIn('content="noindex,follow"', (self.out / "v1.0.0/index.html").read_text())
+            self.assertTrue({term["id"] for term in data["terms"]}.issubset(parser.ids))
+            for term in data["terms"]:
+                with self.subTest(prefix=prefix, term=term["id"]):
+                    page = (root / term["id"] / "index.html").read_text(encoding="utf-8")
+                    page_parser = SiteParser()
+                    page_parser.feed(page)
+                    self.assertEqual(page_parser.headings, 1)
+                    self.assertEqual(len(page_parser.ids), len(set(page_parser.ids)))
+                    self.assertIn(publication.render_inline(term["definition"]), page)
+                    self.assertIn('id="example"', page)
+                    if deck:
+                        url = f'https://anki.hypertrial.ai/{deck["deck_version"]}/cards/{term["id"]}/'
+                        self.assertIn(f'href="{url}">Preview in Anki</a>', page)
+                    else:
+                        self.assertNotIn("Preview in Anki", page)
+                    self.assertIn("https://creativecommons.org/licenses/by/4.0/", page)
+                    for related in term["see"]:
+                        self.assertIn(f'href="/{prefix}{related}/"', page)
+            self.assertIn('href="https://github.com/hypertrial/handbook/releases/tag/v1.0.0"', (root / "index.html").read_text())
+            index = json.loads((root / "resources-search/v1.json").read_text())
+            self.assertEqual(index["count"], len(data["terms"]))
+            self.assertEqual({entry["id"] for entry in index["entries"]}, {term["id"] for term in data["terms"]})
+            for entry in index["entries"]:
+                self.assertEqual(entry["path"], f'/{prefix}{entry["id"]}/')
+        self.assertIn('content="noindex,follow"', (self.out / "v1.0.0/verification/index.html").read_text())
 
-    def test_all_approved_editions_remain_discoverable(self) -> None:
-        _, document = publication.approved_data()
-        with patch.object(publication, "RELEASES", {"v1.0.0": {}, "v2.0.0": {}}):
-            rendered = publication.content(document, "v1.0.0")
-        self.assertIn('href="/v1.0.0/"', rendered)
-        self.assertIn('href="/v2.0.0/"', rendered)
-        self.assertIn('href="/v1.0.0/terms.json"', rendered)
-        self.assertIn('https://github.com/hypertrial/handbook/releases/tag/v1.0.0', rendered)
+    def test_production_links_require_explicit_approval(self) -> None:
+        manifest = Path(self.temp.name) / "production.json"
+        record = {
+            "deck_version": "v1.0.0",
+            "handbook_commit": publication.COMMIT,
+            "terms_sha256": publication.DIGEST,
+        }
+        for approved in (False, True):
+            with self.subTest(approved=approved), patch.object(publication, "DECK_MANIFEST", manifest):
+                releases = {publication.VERSION: record} if approved else {}
+                manifest.write_text(json.dumps({"schema": 1, "releases": releases}))
+                self.build_site()
+                for prefix in ("", "v1.0.0/"):
+                    page = (self.out / prefix / "verification/index.html").read_text()
+                    self.assertEqual("Preview in Anki" in page, approved)
+                    self.assertEqual("https://anki.hypertrial.ai/v1.0.0/cards/verification/" in page, approved)
+
+    def test_preview_links_and_incompatible_manifest(self) -> None:
+        self.build_site(preview=True)
+        page = (self.out / "v1.0.0/verification/index.html").read_text()
+        self.assertIn('href="https://anki.hypertrial.ai/v1.0.0/cards/verification/"', page)
+        bad = Path(self.temp.name) / "bad.json"
+        bad.write_text(json.dumps({"schema": 1, "releases": {"v1.0.0": {
+            "deck_version": "v1.0.0", "handbook_commit": publication.COMMIT, "terms_sha256": "bad"}}}))
+        with patch.object(publication, "DECK_MANIFEST", bad), patch.dict("os.environ", {"HYPERTRIAL_PREVIEW": "0"}), self.assertRaises(ValueError):
+            publication.decks()
 
     def test_heading_names_are_only_capitalization_changes(self) -> None:
-        _, document = publication.approved_data()
-        released = {term["term"] for version in publication.RELEASES
-                    for term in publication.approved_data(version)[1]["terms"]}
-        self.assertTrue(set(publication.HEADING_NAMES).issubset(released))
-        for original, heading in publication.HEADING_NAMES.items():
-            self.assertEqual(original.casefold(), heading.casefold())
-        rendered = publication.content(document, "v1.0.0")
-        self.assertIn('>Abstract Interpretation</a></h3>', rendered)
-        self.assertIn('>ACID</a></h3>', rendered)
-        self.assertIn('>Claims and Evidence</a>', rendered)
-        self.assertNotIn('>Claims And Evidence</a>', rendered)
-        term = next(term for term in document["terms"] if term["see"] and any(
-            related["term"] in publication.HEADING_NAMES
-            for related in document["terms"] if related["id"] in term["see"]
-        ))
-        by_id = {item["id"]: item for item in document["terms"]}
-        article = publication.article(term, by_id, document["standards"]["tag"])
-        related = next(by_id[id_]["term"] for id_ in term["see"]
-                       if by_id[id_]["term"] in publication.HEADING_NAMES)
-        self.assertIn('See Also:', article)
-        self.assertIn(f'>{publication.HEADING_NAMES[related]}</a>', article)
-
-    def test_unknown_standard_name_uses_generated_fallback(self) -> None:
-        _, document = publication.approved_data()
-        term = dict(document["terms"][0], standard={"id": "new-standard", "anchor": "scope"})
-        by_id = {item["id"]: item for item in document["terms"]}
-        rendered = publication.article(term, by_id, "v1.0.0")
-        self.assertIn('href="https://standards.hypertrial.ai/v1.0.0/new-standard/#scope">New Standard</a>', rendered)
-
-    def test_invalid_heading_name_fails_closed(self) -> None:
         for names in ({"Not a released term": "Not a Released Term"},
                       {"Abstract interpretation": "Changed meaning"}):
             with self.subTest(names=names), patch.object(publication, "HEADING_NAMES", names):

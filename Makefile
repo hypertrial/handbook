@@ -34,7 +34,7 @@ help:
 	  'format            Run ruff format on scripts/ (rewrites files)' \
 	  'format-check      Run ruff format --check on scripts/ without edits' \
 	  'typecheck         Run mypy --strict on scripts/' \
-	  'check             Run format-check, lint, typecheck, test and validate' \
+	  'check             Run format-check, lint, typecheck, test, validate and shared file checks' \
 	  'validate          Check terms/ against the pinned standards index (part of check and verify)' \
 	  'verify            Validate terms/ and check that two builds are byte-identical' \
 	  'ci                Run build, check and verify (also the pre-push gate)' \
@@ -74,6 +74,7 @@ typecheck: $(STAMP)
 	$(MYPY) --strict scripts
 
 check: format-check lint typecheck test validate
+	$(PY) publication/sync_shared.py
 
 validate:
 	$(PYTHON) scripts/validate.py
