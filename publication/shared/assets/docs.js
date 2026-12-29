@@ -113,9 +113,10 @@
   function highlight() {
     const top = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) + 4;
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const linked = outline.findIndex(link => link.hash === location.hash);
+    const linked = outline.findIndex((link, i) => link.hash === location.hash && targets[i].getClientRects().length);
     const active = atEnd ? (linked >= 0 && targets[linked].getBoundingClientRect().top >= top - 8
-      ? linked : outline.length - 1) : Math.max(0, targets.findLastIndex(el => el.getBoundingClientRect().top <= top));
+      ? linked : outline.length - 1) : Math.max(0, targets.findLastIndex(el =>
+        el.getClientRects().length && el.getBoundingClientRect().top <= top));
     if (active === highlighted) return;
     highlighted = active;
     for (const links of [outline, compact]) {
@@ -132,6 +133,8 @@
     addEventListener('scroll', highlight, { passive: true });
     addEventListener('hashchange', highlight);
     addEventListener('resize', highlight);
+    // Opening an answer from a fragment changes the outline without necessarily scrolling.
+    document.querySelectorAll('.doc-content details').forEach(el => el.addEventListener('toggle', highlight));
   }
   const copy = $('#copy-link');
   copy.hidden = false;

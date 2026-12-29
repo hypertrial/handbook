@@ -118,6 +118,77 @@ def tabs(site: str) -> str:
     )
 
 
+TITLES = {
+    "standards": "Engineering Standards",
+    "handbook": "Hypertrial Handbook",
+    "anki": "Anki Deck",
+}
+
+
+def resource_overview(
+    site: str,
+    intro: str,
+    getting_started: str,
+    browse: str,
+    reference: str,
+    versions: str,
+    *,
+    before: str = "",
+    action: str = "",
+) -> tuple[str, str]:
+    """Use the same sections for the article, desktop outline and mobile outline.
+
+    The introduction is text. Section contents, legacy anchors and actions are
+    trusted markup from the resource's release renderer.
+    """
+    browse_title = "Browse by topic" if site == "standards" else "Browse by family"
+    sections = [
+        ("getting-started", "Getting started", getting_started),
+        ("browse", browse_title, browse),
+        ("reference", "Reference", reference),
+        ("versions", "Versions and attribution", versions),
+    ]
+    body = (
+        f'{before}<h1 id="hero-heading">{TITLES[site]}</h1>'
+        f'<p class="lede">{escape(intro)}</p>{action}'
+    )
+    outline = []
+    for anchor, title, content in sections:
+        body += f'<section id="{anchor}"><h2>{title}</h2>{content}</section>'
+        outline.append(f'<a href="#{anchor}">{title}</a>')
+    return body, "".join(outline)
+
+
+def resource_nav(
+    prefix: str, browse: str, reference: str, *, home: bool = False, started: str = ""
+) -> str:
+    """Render the shared sidebar below the resource name, version and search."""
+    current = ' aria-current="page"' if home else ""
+    return (
+        f'<b>Getting started</b><a href="{escape(prefix)}/"{current}>Overview</a>{started}'
+        f"<b>Browse</b>{browse}<b>Reference</b>{reference}"
+    )
+
+
+def alphabet_nav(items: list[tuple[str, str, bool]]) -> str:
+    """Group sorted term or card links and reveal the current entry's letter."""
+    groups: dict[str, list[str]] = {}
+    selected = ""
+    for label, link, current in items:
+        first = label[:1].upper()
+        key = first if first.isascii() and first.isalpha() else "Other"
+        groups.setdefault(key, []).append(link)
+        if current:
+            selected = key
+    result = []
+    for key, links in groups.items():
+        opened = " open" if key == selected else ""
+        result.append(
+            f"<details data-letter-group{opened}><summary>{key}</summary>{''.join(links)}</details>"
+        )
+    return "".join(result)
+
+
 def reader(
     site: str,
     path: str,
@@ -128,9 +199,7 @@ def reader(
     sidebar: str,
     outline: str,
 ) -> str:
-    label = {"standards": "Engineering Standards", "handbook": "Handbook", "anki": "Anki Deck"}[
-        site
-    ]
+    label = "Handbook" if site == "handbook" else TITLES[site]
     archive = latest != version
     prefix = f"/{version}" if path.startswith(f"/{version}/") else ""
     latest_path = editions[latest]

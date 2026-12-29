@@ -12,6 +12,35 @@
   var overviewReset = document.querySelector('.handbook-overview-reset');
   var overviewEmpty = document.querySelector('.handbook-overview-empty');
   var letters = document.querySelector('.letters');
+  var overview = document.querySelector('[data-handbook-overview]');
+  function readFamilyUrl() {
+    var selectedFamilies = new URLSearchParams(window.location.search).getAll('family');
+    var validFamilies = selectedFamilies.filter(function (family) {
+      return filters.some(function (filter) { return filter.getAttribute('data-family-filter') === family; });
+    });
+    var restricted = validFamilies.length || selectedFamilies.indexOf('none') !== -1;
+    filters.forEach(function (filter) {
+      filter.checked = !restricted || validFamilies.indexOf(filter.getAttribute('data-family-filter')) !== -1;
+    });
+  }
+  readFamilyUrl();
+
+  function syncFamilyUrl() {
+    if (!letters) return;
+    var url = new URL(window.location.href);
+    url.searchParams.delete('family');
+    // A hidden letter hash would restore all families when this URL is reloaded.
+    var hash;
+    try { hash = decodeURIComponent(url.hash.slice(1)); } catch (error) { hash = ''; }
+    var target = document.getElementById(hash);
+    if (target && target.matches('[data-index-group]') && target.hidden) url.hash = '';
+    var checked = filters.filter(function (filter) { return filter.checked; });
+    if (!checked.length) url.searchParams.append('family', 'none');
+    else if (checked.length !== filters.length) checked.forEach(function (filter) {
+      url.searchParams.append('family', filter.getAttribute('data-family-filter'));
+    });
+    history.replaceState(history.state, '', url);
+  }
 
   function apply() {
     var selected = filters.filter(function (filter) { return filter.checked; }).map(function (filter) { return filter.getAttribute('data-family-filter'); });
@@ -41,8 +70,9 @@
   function resetFilters() {
     filters.forEach(function (filter) { filter.checked = true; });
     apply();
+    syncFamilyUrl();
   }
-  filters.forEach(function (filter) { filter.addEventListener('change', apply); });
+  filters.forEach(function (filter) { filter.addEventListener('change', function () { apply(); syncFamilyUrl(); }); });
   if (reset) reset.addEventListener('click', function () {
     resetFilters();
     if (filters[0]) filters[0].focus();
@@ -57,6 +87,18 @@
     if (!window.location.hash) return;
     var id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (error) { return; }
+    if (overview) {
+      var term = sidebarLinks.find(function (link) { return link.getAttribute('data-term-id') === id; });
+      if (term) {
+        window.location.replace(term.href);
+        return;
+      }
+      var groups = Array.prototype.slice.call(document.querySelectorAll('[data-letter-group] summary'));
+      if (id.indexOf('group-') === 0 && groups.some(function (item) { return 'group-' + item.textContent.trim() === id; })) {
+        window.location.replace(overview.getAttribute('data-prefix') + '/browse/#' + encodeURIComponent(id));
+      }
+      return;
+    }
     var target = document.getElementById(id);
     // Only index term links are redirects. Letter and unknown anchors stay in place.
     if (target && target.matches('[data-index-term] > a[id]')) {
@@ -68,6 +110,10 @@
       target.scrollIntoView();
     }
   }
+  window.addEventListener('popstate', function () {
+    readFamilyUrl();
+    apply();
+  });
   window.addEventListener('hashchange', followLegacyFragment);
   document.addEventListener('click', function (event) {
     var link = event.target.closest('a[href^="#group-"]');

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import render_example, render_inline  # noqa: E402
 from heading_names import HEADING_NAMES, STANDARD_NAMES  # noqa: E402
-from shared.layout import copy_assets, page, write_search  # noqa: E402
+from shared.layout import alphabet_nav, copy_assets, page, resource_nav, resource_overview, write_search  # noqa: E402
 
 VERSION = "v1.0.0"
 COMMIT = "26e571c7cef0604c3a7c727878901cd51806e7a5"
@@ -33,7 +33,7 @@ OUT = ROOT / "dist" / "site"
 DECK_MANIFEST = ROOT / "publication" / "anki-releases.json"
 PREVIEW_MANIFEST = ROOT / "publication" / "anki-preview.json"
 FAMILIES = ("assurance", "data", "standards")
-RESERVED = {"assets", "404.html", "index.html", "terms.json", "resources-search", "glossary.css", "filter.js"}
+RESERVED = {"browse", "assets", "404.html", "index.html", "terms.json", "resources-search", "glossary.css", "filter.js"}
 
 
 def approved_data(version: str = VERSION) -> tuple[bytes, dict]:
@@ -79,7 +79,7 @@ def letter(term: dict) -> str:
     return first if first.isascii() and first.isalpha() else "Other"
 
 
-def sidebar(terms: list[dict], prefix: str, active: str = "") -> str:
+def sidebar(terms: list[dict], prefix: str, active: str = "", *, browse_page: bool = False) -> str:
     e = html.escape
     counts = Counter(t["family"] for t in terms)
     families = "".join(
@@ -88,30 +88,61 @@ def sidebar(terms: list[dict], prefix: str, active: str = "") -> str:
     )
     def term_link(term: dict) -> str:
         current = ' aria-current="page"' if term["id"] == active else ""
-        return (f'<a data-term-link data-family="{e(term["family"], quote=True)}" '
+        return (f'<a data-term-link data-term-id="{e(term["id"], quote=True)}" data-family="{e(term["family"], quote=True)}" '
                 f'href="{prefix}/{e(term["id"], quote=True)}/"{current}>{e(name(term))}</a>')
 
-    groups = []
-    for key in dict.fromkeys(letter(t) for t in terms):
-        entries = [t for t in terms if letter(t) == key]
-        links = "".join(
-            term_link(t)
-            for t in entries
-        )
-        opened = " open" if any(t["id"] == active for t in entries) else ""
-        groups.append(f'<details data-letter-group{opened}><summary>{e(key)}</summary>{links}</details>')
-    current = ' aria-current="page"' if not active else ""
-    return (
-        f'<a href="{prefix}/"{current}>Overview</a>'
+    selected = ' aria-current="page"' if browse_page else ""
+    browse = (
+        f'<a href="{prefix}/browse/"{selected}>All terms ({len(terms)})</a>'
         '<fieldset class="handbook-filters"><legend>Filter by family</legend>' + families + '</fieldset>'
         f'<p class="handbook-count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>'
         '<button type="button" class="handbook-reset" hidden>Reset filters</button>'
         '<p class="handbook-empty" hidden>No terms match these filters.</p>'
-        '<b>Browse terms</b>' + "".join(groups)
+        + alphabet_nav([(name(t), term_link(t), t["id"] == active) for t in terms])
     )
+    reference = (
+        f'<a href="{prefix}/#reference">Terms and licence</a>'
+        f'<a href="{prefix}/#versions">Release history</a>'
+    )
+    return resource_nav(prefix, browse, reference, home=not active and not browse_page)
 
 
-def overview(terms: list[dict], prefix: str, version: str) -> str:
+def overview(terms: list[dict], prefix: str, version: str) -> tuple[str, str]:
+    e = html.escape
+    counts = Counter(t["family"] for t in terms)
+    started = (
+        f'<ul class="index-list overview-list"><li><a href="{prefix}/browse/">Browse all terms ({len(terms)})</a></li></ul>'
+    )
+    browse = '<ul class="index-list overview-list">' + "".join(
+        f'<li><a href="{prefix}/browse/?family={family}">{family.title()} ({counts[family]})</a></li>'
+        for family in FAMILIES
+    ) + '</ul>'
+    reference = (
+        f'<ul class="index-list overview-list"><li><a href="/{e(version, quote=True)}/terms.json">Download terms.json</a></li>'
+        f'<li><a href="https://github.com/hypertrial/handbook/releases/tag/{e(version, quote=True)}">Release notes</a></li></ul>'
+    )
+    version_links = " · ".join(
+        f'<a href="/{e(tag, quote=True)}/">Handbook {e(tag)}</a>' for tag in RELEASES
+    )
+    versions = (f'<p>{version_links}</p>'
+                '<p>Terms are by Hypertrial Labs and available under '
+                '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Site code is MIT.</p>')
+    # Bookmarks on the former single-page glossary stay actionable without scripts.
+    fallback_terms = "".join(
+        f'<a class="legacy-fallback" id="{e(t["id"], quote=True)}" href="{prefix}/{e(t["id"], quote=True)}/">Open {e(name(t))}</a>'
+        for t in terms
+    )
+    fallback_groups = "".join(
+        f'<a class="legacy-fallback" id="group-{e(key, quote=True)}" href="{prefix}/browse/#group-{e(key, quote=True)}">Browse {e(key)} terms</a>'
+        for key in dict.fromkeys(letter(t) for t in terms)
+    )
+    before = (f'<span id="search"></span><span id="top" data-handbook-overview data-prefix="{e(prefix, quote=True)}"></span>'
+              f'<noscript>{fallback_terms}{fallback_groups}</noscript>')
+    return resource_overview("handbook", "A glossary of assurance, data and engineering terms, with a definition and an example for each.",
+                             started, browse, reference, versions, before=before)
+
+
+def browse(terms: list[dict], prefix: str) -> str:
     e = html.escape
     groups = []
     for key in dict.fromkeys(letter(t) for t in terms):
@@ -122,14 +153,14 @@ def overview(terms: list[dict], prefix: str, version: str) -> str:
         )
         groups.append(f'<section data-index-group id="group-{e(key)}"><h2>{e(key)}</h2><ul class="index-list">{items}</ul></section>')
     letters = " ".join(f'<a href="#group-{e(key)}">{e(key)}</a>' for key in dict.fromkeys(letter(t) for t in terms))
-    return (f'<span id="search"></span><h1 id="top" tabindex="-1">Hypertrial Handbook</h1><p class="lede">A glossary of assurance, data and engineering terms, with a definition and an example for each.</p>'
-            f'<p>Browse {len(terms)} terms by letter<span class="filter-hint"> or filter by family<span class="filter-mobile"> in Menu</span></span>.</p>'
+    return (f'<h1 id="top" tabindex="-1">Browse terms</h1><p class="lede">Browse {len(terms)} terms by letter<span class="filter-hint"> or filter by family<span class="filter-mobile"> in Menu</span></span>.</p>'
+            '<noscript><p>Family filters require JavaScript. All terms are listed below.</p></noscript>'
             f'<div class="handbook-overview-status"><p class="handbook-overview-count" aria-live="polite">{len(terms)} of {len(terms)} terms</p>'
             '<button type="button" class="handbook-overview-reset" hidden>Reset filters</button></div>'
+            '<h2 id="browse-letters">Browse by letter</h2>'
             '<p class="handbook-overview-empty" hidden>No terms match these filters. Reset filters to see all terms.</p>'
             f'<nav class="letters" aria-label="Jump to letter">{letters}</nav>'
-            + "".join(groups)
-            + f'<div class="glossary-credit"><p>Terms are by Hypertrial Labs and available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Site code is MIT.</p><p><a href="/{e(version, quote=True)}/terms.json">Download terms.json</a> · <a href="https://github.com/hypertrial/handbook/releases/tag/{e(version, quote=True)}">Release notes</a></p></div>')
+            + "".join(groups))
 
 
 def term_page(term: dict, terms: list[dict], prefix: str, document: dict, deck: dict | None) -> str:
@@ -183,9 +214,16 @@ def build() -> None:
         target = OUT / variant
         target.mkdir(parents=True, exist_ok=True)
         editions = {tag: f"/{tag}/" for tag in RELEASES}
+        home, home_outline = overview(terms, prefix, version)
         (target / "index.html").write_text(page("handbook", "Hypertrial Handbook", "Search Hypertrial’s glossary of software and data assurance terms.",
-            f"{prefix}/", overview(terms, prefix, version), version=version, extra_head=extra,
-            sidebar=sidebar(terms, prefix), editions=editions, latest=VERSION), encoding="utf-8")
+            f"{prefix}/", home, version=version, extra_head=extra,
+            sidebar=sidebar(terms, prefix), outline=home_outline, editions=editions, latest=VERSION), encoding="utf-8")
+        browse_target = target / "browse"
+        browse_target.mkdir()
+        (browse_target / "index.html").write_text(page("handbook", "Browse terms", "Browse the Hypertrial Handbook by letter or family.",
+            f"{prefix}/browse/", browse(terms, prefix), version=version, extra_head=extra,
+            sidebar=sidebar(terms, prefix, browse_page=True), outline='<a href="#browse-letters">Browse by letter</a>',
+            editions={tag: f"/{tag}/browse/" for tag in RELEASES}, latest=VERSION), encoding="utf-8")
         (target / "terms.json").write_bytes(data)
         entries = []
         for term in terms:

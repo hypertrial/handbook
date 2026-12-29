@@ -56,6 +56,12 @@
 }
 .doc-nav a:hover, .doc-outline nav a:hover, .doc-name:hover { color:var(--blue); background:var(--paper); }
 .doc-nav a[aria-current] { background:var(--ice); color:var(--blue); font-weight:bold; border-radius:5px; }
+/* Standards topic groups and the two alphabetical indexes share one rhythm. */
+.doc-nav summary {
+  padding:.43rem .68rem; font-weight:600; color:var(--ink);
+}
+.doc-nav summary:hover { background:var(--paper); color:var(--blue); }
+.doc-nav details a { padding-left:1.65rem; }
 .doc-outline { padding:5px; }
 .doc-outline b { margin:0 0 .65rem; }
 .doc-outline nav a { border-left:2px solid var(--rule); padding:.37rem 0 .37rem .9rem; }
@@ -73,6 +79,16 @@
 .doc-content .index-list { padding-left:0; list-style:none; }
 .doc-content .index-list li { padding:0; margin:0; border-bottom:1px solid var(--rule); }
 :where(.index-list) a { display:block; padding:.55rem .25rem; min-height:2.75rem; }
+.overview-list {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  column-gap:1.5rem;
+}
+.letters { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.5rem 0; }
+.letters a {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:2.75rem; min-height:2.75rem; border:1px solid var(--rule);
+  border-radius:.375rem; font-weight:600; text-decoration:none;
+}
 .index-list a:hover, .letters a:hover { background:var(--ice); }
 .doc-content .example { background:var(--ice); border-left:3px solid var(--blue); padding:1rem 1.25rem; border-radius:0 7px 7px 0; }
 .pager { display:flex; justify-content:space-between; gap:1rem; border-top:1px solid var(--rule); margin-top:2rem; padding-top:1rem; }
@@ -139,7 +155,7 @@ html:has(dialog[open]) { overflow:hidden; }
   .doc-side { position:static; max-height:none; border:0; padding:.5rem; order:1; }
   #drawer { max-width:none; width:min(92vw,22rem); height:100dvh; max-height:none; margin:0; padding:.7rem; }
   #drawer .doc-side { height:100%; }
-  #drawer .doc-nav a, .editions a { min-height:2.75rem; padding-block:.7rem; }
+  #drawer .doc-nav :is(a,summary), .editions a { min-height:2.75rem; padding-block:.7rem; }
   #close-menu { order:1; flex:none; min-height:2.75rem; }
   .doc-content h2 { font-size:1.63rem; }
   .doc-outline { margin-top:2rem; }

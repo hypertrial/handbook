@@ -35,17 +35,34 @@ Review extra files manually. Each repository checks its own copy in `make check`
 Ignore installed packages, browser output and caches. Keep the IBM Plex Sans
 licence with the font and the Labs mark.
 
+## Shared navigation and overviews
+
+Edit the common template in Standards, then synchronize the other repositories.
+In `shared/layout.py`, `resource_nav` orders Getting started, Browse and
+Reference below the version selector and search. `resource_overview` builds the
+article and both outlines from the same four sections. Each site's
+`publication/build.py` supplies its links, release data and attribution.
+Standards groups documents by topic. Handbook and Anki use `alphabet_nav` to
+open the current term or card's letter automatically.
+
 ## Review the sites together
 
 Use the approved publication snapshots and keep the existing release files
-unchanged. Build each repository with its own environment. For a linked local
-preview, build Handbook with `HYPERTRIAL_PREVIEW=1 python3 publication/build.py`
+unchanged. Build each repository with its own environment. The default Handbook
+build uses approved Anki links from `publication/anki-releases.json`. For a
+candidate deck only, build Handbook with `HYPERTRIAL_PREVIEW=1 python3 publication/build.py`
 after checking the candidate deck against its approved release data. This selects
 `publication/anki-preview.json` without changing production approvals.
 From Standards run `python3 publication/preview.py`. Open the three loopback
 origins on ports 8310, 8311 and 8312. This serves generated files, maps resource
 links to the local sites and keeps production canonical metadata. The deployed
 origin checks must also be tested on their actual hosts.
+
+Compare the sidebar, article and On this page outline at desktop and mobile
+widths. Check the current and versioned overviews. Follow a Standards topic,
+open the Handbook glossary at `/browse/`, filter by family, then reset and
+reload. Try `/v1.0.0/#verification` and `/#group-V` with and without JavaScript.
+Check the Anki download, browse `/cards/` and follow Answer from the outline.
 
 Search in each site, then choose All Resources. Check the labels, search retry
 with a missing site, mobile navigation and the round trip from a versioned
@@ -59,7 +76,8 @@ search. The versioned equivalent serves local search on older pages.
 Record production deployment IDs and review all three previews together.
 Verify new search destinations before making them available to other origins.
 Stage the index headers and routes with existing destinations first. Promote
-Standards, then Handbook with new deck links withheld, then Anki. Verify each
+Standards, then Handbook, then Anki. Retain approved links for unchanged
+releases. Withhold new deck links until the matching cards are live and verified. Verify each
 promotion over HTTPS, including CORS with both approved origins and an unrelated
 origin. The latest search index must return the requesting sibling origin for
 the two supported sites. For any other origin, expect the index site's own

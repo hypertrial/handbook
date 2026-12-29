@@ -43,6 +43,26 @@ async function check(browserType) {
       return route.fulfill({path: file})
     }
     await page.route('**/*', serve)
+    // Both editions present the same resource navigation and overview landmarks.
+    // Check the links as well as their labels so the outline remains useful.
+    await page.setViewportSize({width: 1280, height: 900})
+    for (const prefix of ['', '/v1.0.0']) {
+      await page.goto(origin + prefix + '/')
+      assert.deepEqual(await page.locator('.doc-nav > b').allInnerTexts(),
+        ['Getting started', 'Browse', 'Reference'], `${resource} navigation order ${prefix}`)
+      const overview = page.locator('.doc-nav > a[aria-current="page"]')
+      assert.equal(await overview.getAttribute('href'), prefix + '/')
+      const headings = ['getting-started', 'browse', 'reference', 'versions']
+      assert.deepEqual(await page.locator('.doc-content h2').evaluateAll(nodes => nodes.map(node =>
+        node.id || node.closest('section[id]')?.id || '')), headings,
+      `${resource} overview sections ${prefix}`)
+      const outline = page.locator('.doc-outline nav[aria-label="On this page"] a')
+      assert.deepEqual(await outline.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))),
+        headings.map(id => '#' + id), `${resource} overview outline ${prefix}`)
+      for (const id of headings) {
+        assert.ok(await page.locator('.doc-content #' + id).count(), `${resource} missing ${id}`)
+      }
+    }
     for (const width of [320, 390, 680, 768, 900, 1280]) {
       await page.setViewportSize({width, height: 900})
       for (const route of ['/', article]) {
@@ -194,6 +214,21 @@ async function check(browserType) {
     await page.keyboard.press('Escape')
     assert.ok(await mobileSearch.evaluate(el => el === document.activeElement))
 
+    // Every overview exposes its outline on mobile, and its links reach the
+    // corresponding section without moving the toolbar controls.
+    await page.goto(origin + '/')
+    const overviewOutline = page.locator('.sections')
+    const menuBeforeOutline = await page.locator('#open-menu').boundingBox()
+    await overviewOutline.locator('summary').click()
+    assert.ok(await overviewOutline.evaluate(el => el.open), `${resource} mobile outline opens`)
+    const menuAfterOutline = await page.locator('#open-menu').boundingBox()
+    assert.ok(Math.abs(menuBeforeOutline.y - menuAfterOutline.y) < 2)
+    await overviewOutline.locator('a[href="#browse"]').click()
+    await page.waitForURL(origin + '/#browse')
+    await page.locator('#browse:focus').waitFor()
+    assert.equal(await overviewOutline.evaluate(el => el.open), false)
+    await page.goto(origin + article)
+
     if (resource === 'standards') {
       const outline = page.locator('.sections')
       const summary = outline.locator('summary')
@@ -234,18 +269,60 @@ async function check(browserType) {
     if (resource === 'handbook') {
       await page.setViewportSize({width:1280, height:900})
       await page.goto(origin + '/')
+      assert.equal(await page.locator('[data-index-term]').count(), 0,
+        'Overview should offer a concise introduction to the separate glossary')
+      await page.goto(origin + '/browse/')
       assert.equal(await page.locator('[data-index-term]').count(), 218)
       const initial = await page.locator('[data-index-term]:visible').count()
       await page.locator('[data-family-filter=assurance]').uncheck()
       assert.ok(await page.locator('[data-index-term]:visible').count() < initial)
       await page.locator('.handbook-reset').click()
       assert.equal(await page.locator('[data-index-term]:visible').count(), initial)
+      for (const filter of await page.locator('[data-family-filter]').all()) await filter.uncheck()
+      assert.equal(await page.locator('[data-index-term]:visible').count(), 0)
+      assert.ok(await page.locator('.handbook-overview-empty').isVisible())
+      await page.locator('.handbook-overview-reset').click()
+      assert.equal(await page.locator('[data-index-term]:visible').count(), initial)
+      await page.goto(origin + '/v1.0.0/browse/')
+      assert.equal(await page.locator('[data-index-term]').count(), 218)
+      assert.equal(await page.locator('#verification').getAttribute('href'), '/v1.0.0/verification/')
       await page.goto(origin + '/v1.0.0/#verification')
       await page.waitForURL(origin + '/v1.0.0/verification/')
+    }
+    if (resource === 'handbook' || resource === 'anki') {
+      // The active entry is expanded, visible, and stays within the selected
+      // edition when the reader uses the alphabetical navigation.
+      for (const prefix of ['', '/v1.0.0']) {
+        const route = prefix + article
+        await page.setViewportSize({width:1280, height:900})
+        await page.goto(origin + route)
+        const current = page.locator('.doc-nav [data-letter-group] a[aria-current="page"]')
+        assert.equal(await current.count(), 1, `${resource} active alphabet entry ${prefix}`)
+        assert.equal(await current.getAttribute('href'), route)
+        assert.ok(await current.isVisible(), `${resource} active alphabet entry is expanded`)
+        const group = page.locator('.doc-nav [data-letter-group]').filter({
+          has: page.locator('a[aria-current="page"]')
+        })
+        assert.equal(await group.locator('summary').innerText(), 'V')
+        const first = page.locator('.doc-nav [data-letter-group]').first()
+        assert.equal(await first.locator('summary').innerText(), 'A')
+        if (!await first.evaluate(node => node.open)) await first.locator('summary').click()
+        const link = first.locator('a').first()
+        const href = await link.getAttribute('href')
+        assert.ok(href.startsWith(prefix + '/'), `${resource} letter entry stays in edition`)
+        await link.click()
+        await page.waitForURL(origin + href)
+        assert.equal(await page.locator('.doc-content h1').count(), 1)
+      }
     }
     if (resource === 'anki') {
       await page.goto(origin + article)
       const card = page.locator('.anki-card')
+      assert.equal(await card.getAttribute('open'), null)
+      assert.equal(await page.locator('.doc-outline [aria-current]').getAttribute('href'), '#card')
+      await page.locator('.doc-outline [href="#answer"]').click()
+      await card.locator('.anki-answer').waitFor({state:'visible', timeout:3000})
+      await card.locator('summary').click()
       assert.equal(await card.getAttribute('open'), null)
       await card.locator('summary').click()
       assert.ok(await card.locator('.anki-answer').isVisible())
@@ -326,8 +403,17 @@ async function check(browserType) {
       const term = fallback.locator('#verification')
       assert.ok(await term.count())
       assert.equal(await term.getAttribute('href'), '/v1.0.0/verification/')
+      await fallback.goto(origin + '/browse/')
+      assert.equal(await fallback.locator('[data-index-term]').count(), 218)
+      assert.equal(await fallback.locator('#verification').getAttribute('href'), '/verification/')
+      await fallback.goto(origin + '/v1.0.0/browse/#verification')
+      assert.equal(await fallback.locator('#verification').getAttribute('href'), '/v1.0.0/verification/')
     }
     if (resource === 'anki') {
+      await fallback.locator('.doc-outline [href="#answer"]').click()
+      await fallback.locator('.anki-answer').waitFor({state:'visible', timeout:3000})
+      await fallback.locator('.anki-card summary').click()
+      assert.ok(await fallback.locator('.anki-answer').isHidden())
       await fallback.locator('.anki-card summary').click()
       assert.ok(await fallback.locator('.anki-answer').isVisible())
     }
