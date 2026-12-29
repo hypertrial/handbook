@@ -1,8 +1,8 @@
 {
   "assets/apple-touch-icon.png": "386de43e067629e07ef4be4039b118b3be5f6a6a88b51b8f1fdee8bd4c482461",
   "assets/base.css": "e82df2cc0484e5073554028eb537d610b8a58b7f759a66891df4b90f19fef8df",
-  "assets/docs.css": "b2f0720d59012ef3aa377977de9c5ed907fb87faf97436e02eaf408e82e86daa",
-  "assets/docs.js": "9772e6779295274f466a7ce573786bd7867ecfb53fa6b1e7f938e536b5ea7ceb",
+  "assets/docs.css": "32e7444b519256d2fab9d1b4c24bb11789fa390a9d94addf18ddab0f04ec8b0c",
+  "assets/docs.js": "8ec9814b79e377b86d32be61ca00577aac2c36516f2f101e0296921b2107b760",
   "assets/favicon.svg": "64ac06eaf337d5e10b9b9679f75a19b1c89e23b254fff8e28963537cba16be50",
   "assets/hypertrial-mark.svg": "87959d16a4f5bd937ffdbf7559396b8d8bb0d3097be66812b6d8b79a5ed45967",
   "assets/ibm-plex-sans-OFL.txt": "d741e57d5f865e294df801f96b7b5161a88b211df65887e4358d271c9fc5fb4f",
@@ -10,9 +10,10 @@
   "assets/og-hypertrial.png": "698007d11163f9c297bf5485db34a6cd2cac2f9415ed11d7b5c6d540f49251e6",
   "assets/plex.woff2": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
   "assurance.svg": "65098c00327987129ceb8a8391ecb51924360f628cdea1bc9bd7256613719c32",
-  "browser/check.cjs": "d9914620ed7c867033500239ec69d0fd00cabf70145a85c46a686f182c00ee99",
+  "browser/check.cjs": "fb6b17538841d8ccf4f068a83c733dcf5e19302181b79defb7aaeb5153530351",
   "browser/package-lock.json": "7ceca77e793933d05135db3273eb239105ab86485721681efd825cddad73462a",
   "browser/package.json": "90216debd7ddc3357058af620ff5c16fff5c11473a149fa1351f8d327d386d10",
   "github.svg": "8d5bee14a88bd0e6016c90bc92f90db1b6af943cb812dfc355b82528f3ecabdf",
-  "layout.py": "aabe65a85816f1c896a2f839e81b405d1c87678136ae0d02e7c268b7e45e4a87"
+  "heading_names.py": "81e8982cde972bb805364ef9c17cb8f5e2c8a93992bacbdc17d34aa4933fb7ab",
+  "layout.py": "299c884a1e6d6d8a78c98af86f05b26ba3985975a0df70c54c0bdaf175357cef"
 }

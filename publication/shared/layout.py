@@ -155,6 +155,31 @@ def resource_overview(
     return body
 
 
+def _link_grid(links: list[tuple[str, str, str | None]]) -> str:
+    """A download uses the original filename for '' or a supplied name. None navigates."""
+    rows = []
+    for label, url, filename in links:
+        attr = ""
+        if filename is not None:
+            attr = f' download="{escape(filename)}"' if filename else " download"
+        rows.append(f'<li><a href="{escape(url)}"{attr}>{escape(label)}</a></li>')
+    return f'<ul class="index-list overview-list">{"".join(rows)}</ul>'
+
+
+def reference_grid(intro: str, links: list[tuple[str, str, str | None]]) -> str:
+    """Reference starts with an introduction followed by links in reading order."""
+    return f"<p>{escape(intro)}</p>" + _link_grid(links)
+
+
+def related_resources(links: list[tuple[str, str]], *, anchor: str = "") -> str:
+    """Only include destinations approved for this edition. Keep old fragment targets."""
+    if not links:
+        return ""
+    legacy = f' id="{escape(anchor)}"' if anchor else ""
+    grid = _link_grid([(label, url, None) for label, url in links])
+    return f'<section{legacy}><h2 id="related-resources">Related resources</h2>{grid}</section>'
+
+
 def family_index(kind: Literal["terms", "cards"], families: list[tuple[str, str, int]]) -> str:
     """Render the complete index and its filtered views in the overview grid."""
     links = "".join(

@@ -93,15 +93,18 @@
 }
 .filter-label { font-weight:600; margin:0 0 .5rem; padding:0; }
 .family-options {
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
   gap:.5rem;
 }
 .family-options > * {
   display:flex; align-items:center; gap:.35rem; min-height:2.75rem; padding:.45rem .6rem;
   border:1px solid var(--rule); border-radius:.375rem; cursor:pointer; text-decoration:none;
+  color:var(--ink); accent-color:var(--blue);
 }
-.family-options > :hover { background:var(--ice); }
-.family-options [aria-current] { border-color:var(--navy); background:var(--navy); color:white; font-weight:600; }
+.family-options > :hover { border-color:var(--blue); background:var(--paper); }
+.family-options > :is([aria-current],:has(input:checked)) {
+  border-color:var(--blue); background:var(--ice); color:var(--blue); font-weight:600;
+}
 .index-count { color:var(--muted); margin:1rem 0 0; }
 .browse-list a {
   display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;

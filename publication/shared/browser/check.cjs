@@ -176,10 +176,31 @@ async function check(browserType) {
         const selected = nav.locator('details a[aria-current="page"]')
         assert.equal(await selected.count(), 1, `${resource} active detail ${prefix} at ${width}px`)
         assert.equal(await selected.getAttribute('href'), prefix + article)
+        await selected.waitFor({state:'visible', timeout:5000})
         assert.ok(await selected.isVisible(), `${resource} active detail is visible`)
         assert.equal(await nav.locator(':scope > details[open]').count(), 1,
           `${resource} opens only the active group`)
         if (width === 390) await page.locator('#close-menu').click()
+      }
+    }
+    if (resource === 'standards') {
+      await page.setViewportSize({width:1280, height:900})
+      for (const prefix of ['', '/v1.0.0']) {
+        await page.goto(origin + prefix + '/')
+        const index = page.locator('.doc-nav a[href="' + prefix + '/#browse"]')
+        const home = page.locator('.doc-nav a[href="' + prefix + '/"]').first()
+        await index.click()
+        await page.waitForURL(origin + prefix + '/#browse')
+        await page.waitForFunction(link => document.querySelector('.doc-nav a[href="' + link + '"]')?.getAttribute('aria-current') === 'location', prefix + '/#browse')
+        assert.equal(await home.getAttribute('aria-current'), null)
+        await page.locator('#assurance').evaluate(el => el.scrollIntoView())
+        await page.waitForFunction(link => document.querySelector('.doc-nav a[href="' + link + '"]')?.getAttribute('aria-current') === 'location', prefix + '/#browse')
+        await page.goBack()
+        await page.waitForFunction(link => document.querySelector('.doc-nav a[href="' + link + '"]')?.getAttribute('aria-current') === 'page', prefix + '/')
+        await page.goForward()
+        await page.waitForFunction(link => document.querySelector('.doc-nav a[href="' + link + '"]')?.getAttribute('aria-current') === 'location', prefix + '/#browse')
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await page.waitForFunction(link => document.querySelector('.doc-nav a[href="' + link + '"]')?.getAttribute('aria-current') === 'page', prefix + '/')
       }
     }
     // Both editions expose matching overview landmarks and usable outlines.
@@ -202,6 +223,18 @@ async function check(browserType) {
         const download = page.locator('#getting-started a.button[download]')
         assert.equal(await download.count(), 1, 'The primary deck download is in Getting started')
         assert.ok(await download.isVisible())
+        assert.equal(await page.locator('#getting-started #import').count(), 0)
+        assert.equal(await page.locator('#reference #import').count(), 1,
+          'Import instructions and their existing anchor are in Reference')
+        assert.ok(await page.locator('#reference').getByRole('heading', {name:'Import into Anki'}).count())
+        assert.equal(await page.locator('#reference .overview-list a[href="#import"]').count(), 1)
+      } else if (resource === 'handbook') {
+        const json = page.locator('#reference .overview-list a[href="/v1.0.0/terms.json"]')
+        assert.equal(await json.count(), 1)
+        assert.notEqual(await json.getAttribute('download'), null, 'The glossary data link downloads the JSON file')
+      } else {
+        assert.equal(await page.locator('#reference .overview-list a[href="/v1.0.0/standards.json"]').count(), 1,
+          'The machine-readable index appears in the Reference list')
       }
       const font = locator => locator.evaluate(node => {
         const style = getComputedStyle(node)
@@ -237,6 +270,15 @@ async function check(browserType) {
         assert.equal(await page.locator('.doc-content h2#example + .example').count(), 1,
           `${resource} example follows its heading`)
         assert.deepEqual(await font(example), sectionStyle, `${resource} example heading uses shared typography`)
+        const expectedLink = resource === 'anki' ? 'View in Handbook' : 'Preview in Anki'
+        const related = page.locator('.doc-content #related-resources')
+        if (resource === 'anki' || await page.getByRole('link', {name:expectedLink}).count()) {
+          assert.equal(await related.count(), 1, `${resource} groups related resources`)
+          const section = related.locator('..')
+          assert.ok(await section.evaluate(node => node.nextElementSibling?.matches('nav.pager')),
+            `${resource} related resources immediately precede the pager`)
+          assert.equal(await section.getByRole('link', {name:expectedLink}).count(), 1)
+        }
       }
       if (resource === 'handbook' || resource === 'anki') {
         const browseRoutes = resource === 'handbook' ? ['/browse/'] : ['/cards/', '/cards/data/']
@@ -254,6 +296,11 @@ async function check(browserType) {
           assert.ok(await lists.count() > 0)
           assert.ok(await lists.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).display === 'grid')),
             `${resource} ${route} entries use the shared grid`)
+          assert.ok(await page.getByText(resource === 'handbook' ? 'Filter by family' : 'Choose a family', {exact:true}).count())
+          if (route === '/cards/data/') {
+            assert.ok(await page.locator('.browse-list .item-family').count() > 0,
+              'Filtered card rows retain their family label')
+          }
         }
       }
     }
@@ -502,6 +549,9 @@ async function check(browserType) {
       const navLinks = await page.locator('.doc-nav [data-term-link]').count()
       await page.locator('[data-family-filter=assurance]').uncheck()
       assert.ok(await page.locator('[data-index-term]:visible').count() < initial)
+      assert.equal(await page.locator('[data-index-term]:visible').count(),
+        await page.locator('[data-index-term]:visible .item-family:visible').count(),
+        'Filtered glossary rows retain their family labels')
       assert.equal(await page.locator('.doc-nav [data-term-link]').count(), navLinks)
       assert.equal(await page.locator('.doc-nav [data-term-link][hidden]').count(), 0,
         'Filtering the glossary must not hide sidebar links')
@@ -540,6 +590,7 @@ async function check(browserType) {
         const current = page.locator('.doc-nav [data-letter-group] a[aria-current="page"]')
         assert.equal(await current.count(), 1, `${resource} active alphabet entry ${prefix}`)
         assert.equal(await current.getAttribute('href'), route)
+        await current.waitFor({state:'visible', timeout:5000})
         assert.ok(await current.isVisible(), `${resource} active alphabet entry is expanded`)
         const group = page.locator('.doc-nav [data-letter-group]').filter({
           has: page.locator('a[aria-current="page"]')
@@ -555,15 +606,31 @@ async function check(browserType) {
         await page.waitForURL(origin + href)
         assert.equal(await page.locator('.doc-content h1').count(), 1)
       }
+      // The same term has the same display name in detail, navigation and search.
+      for (const prefix of ['', '/v1.0.0']) {
+        const target = prefix + (resource === 'handbook' ? '/acceptance-test/' : '/cards/acceptance-test/')
+        await page.goto(origin + target)
+        assert.equal(await page.locator('.doc-content h1').innerText(), 'Acceptance Test')
+        assert.equal(await page.locator('.doc-nav a[aria-current="page"]').innerText(), 'Acceptance Test')
+        await page.keyboard.press('/')
+        await page.fill('#doc-query', 'acceptance test')
+        const result = page.locator('#doc-results a[href$="' + target + '"]')
+        await result.waitFor()
+        assert.ok((await result.innerText()).includes('Acceptance Test'))
+        await page.keyboard.press('Escape')
+      }
     }
     if (resource === 'anki') {
       await page.goto(origin + article)
       const card = page.locator('.anki-card')
       assert.equal(await card.getAttribute('open'), null)
       assert.deepEqual(await page.locator('.doc-outline nav a').evaluateAll(nodes => nodes.map(a => a.hash)),
-        ['#answer', '#example'])
-      assert.equal(await page.locator('.doc-outline [aria-current]').count(), 0,
+        ['#answer', '#example', '#related-resources'])
+      assert.equal(await page.locator('.doc-outline [aria-current][href="#answer"], .doc-outline [aria-current][href="#example"]').count(), 0,
         'A closed card must not mark hidden answer sections as active')
+      await page.locator('.doc-outline [href="#related-resources"]').click()
+      await page.waitForFunction(() => document.querySelector('.doc-outline [aria-current]')?.hash === '#related-resources')
+      assert.equal(await card.getAttribute('open'), null, 'Related resources does not reveal the answer')
       await page.locator('.doc-outline [href="#answer"]').click()
       await card.locator('.anki-answer').waitFor({state:'visible', timeout:3000})
       await card.locator('summary').click()

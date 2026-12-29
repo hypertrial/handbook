@@ -110,6 +110,9 @@
   const outline = [...document.querySelectorAll('.doc-outline nav a')];
   const compact = [...document.querySelectorAll('.sections nav a')];
   const targets = outline.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  // Standards has an in-page index. The other resources have separate browse pages.
+  const indexLink = nav.querySelector(':scope > a[href$="/#browse"]');
+  const overview = indexLink && nav.querySelector(':scope > a[aria-current="page"]');
   let visible = [];
   let highlighted = -1;
   function highlight(event) {
@@ -122,9 +125,19 @@
     } else if (atEnd && scrollY > 0) {
       active = visible.at(-1);
     }
-    active ??= visible[0] ?? -1;
+    // A closed card starts with a question, before any of its answer sections.
+    active ??= visible[0] === 0 ? 0 : -1;
     if (active === highlighted && event?.type !== 'resize') return;
     highlighted = active;
+    if (overview) {
+      if (outline[active]?.hash === indexLink.hash) {
+        overview.removeAttribute('aria-current');
+        indexLink.setAttribute('aria-current', 'location');
+      } else {
+        indexLink.removeAttribute('aria-current');
+        overview.setAttribute('aria-current', 'page');
+      }
+    }
     for (const links of [outline, compact]) {
       links.forEach((link, i) => {
         if (i === active) link.setAttribute('aria-current', 'location');

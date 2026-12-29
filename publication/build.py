@@ -15,10 +15,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import render_example, render_inline  # noqa: E402
-from heading_names import HEADING_NAMES, STANDARD_NAMES  # noqa: E402
+from shared.heading_names import HEADING_NAMES, STANDARD_NAMES, display_name  # noqa: E402
 from shared.layout import (  # noqa: E402
     alphabet_nav, browse_index, copy_assets, example_section, family_index,
-    page, resource_detail, resource_nav, resource_overview, write_search,
+    page, reference_grid, related_resources, resource_detail, resource_nav,
+    resource_overview, write_search,
 )
 
 VERSION = "v1.0.0"
@@ -74,7 +75,7 @@ def decks() -> dict:
 
 
 def name(term: dict) -> str:
-    return HEADING_NAMES.get(term["term"], term["term"])
+    return display_name(term["term"])
 
 
 def letter(term: dict) -> str:
@@ -104,10 +105,12 @@ def overview(terms: list[dict], prefix: str, version: str) -> str:
         ("All terms", f"{prefix}/browse/", len(terms)),
         *((family.title(), f"{prefix}/browse/?family={family}", counts[family]) for family in FAMILIES),
     ])
-    reference = (
-        '<p>Download the glossary data or review the release notes.</p>'
-        f'<ul class="index-list overview-list"><li><a href="/{e(version, quote=True)}/terms.json">Download terms.json</a></li>'
-        f'<li><a href="https://github.com/hypertrial/handbook/releases/tag/{e(version, quote=True)}">Release notes</a></li></ul>'
+    reference = reference_grid(
+        'Download the glossary data or review the release notes.',
+        [
+            ('Download terms.json', f'/{version}/terms.json', ''),
+            ('Release notes', f'https://github.com/hypertrial/handbook/releases/tag/{version}', None),
+        ],
     )
     version_links = " · ".join(
         f'<a href="/{e(tag, quote=True)}/">{e(tag)}</a>' for tag in RELEASES
@@ -134,7 +137,7 @@ def browse(terms: list[dict], prefix: str) -> str:
     e = html.escape
     counts = Counter(t["family"] for t in terms)
     families = "".join(
-        f'<label><input type="checkbox" data-family-filter="{family}" checked> {family.title()} <span>({counts[family]})</span></label>'
+        f'<label><input type="checkbox" data-family-filter="{family}" checked> {family.title()} ({counts[family]})</label>'
         for family in FAMILIES
     )
     groups = []
@@ -162,15 +165,17 @@ def term_page(term: dict, terms: list[dict], prefix: str, document: dict, deck: 
     result = [example_section(render_example(term["example"]))]
     if related:
         result.append(f'<h2 id="related-terms">Related terms</h2><p>{related}</p>')
+    resources = []
     standard = term["standard"]
     if standard:
         tag = document["standards"]["tag"]
         url = f'https://standards.hypertrial.ai/{tag}/{standard["id"]}/#{standard["anchor"]}'
         title = STANDARD_NAMES.get(standard["id"], standard["id"].replace("-", " ").title())
-        result.append(f'<p>Standard: <a href="{e(url, quote=True)}">{e(title)}</a></p>')
+        resources.append((f'{title} Standard', url))
     if deck:
         url = f'https://anki.hypertrial.ai/{deck["deck_version"]}/cards/{term["id"]}/'
-        result.append(f'<p><a href="{e(url, quote=True)}">Preview in Anki</a></p>')
+        resources.append(('Preview in Anki', url))
+    result.append(related_resources(resources))
     pos = terms.index(term)
     previous = (name(terms[pos - 1]), f'{prefix}/{terms[pos - 1]["id"]}/') if pos else None
     following = (name(terms[pos + 1]), f'{prefix}/{terms[pos + 1]["id"]}/') if pos + 1 < len(terms) else None

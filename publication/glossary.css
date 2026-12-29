@@ -2,7 +2,6 @@
 .handbook-js .handbook-filters { display: block; }
 .handbook-filters { border: 0; padding: 0; margin: 0; min-width: 0; }
 .handbook-filters input { width: 1.125rem; height: 1.125rem; margin: 0; flex-shrink: 0; }
-.handbook-filters label span { color: var(--muted); }
 .handbook-overview-status, .handbook-overview-empty { display: none; }
 .handbook-js .handbook-overview-status { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; }
 .handbook-overview-status .index-count { margin: 0; }

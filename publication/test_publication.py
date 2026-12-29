@@ -33,6 +33,7 @@ class SiteParser(HTMLParser):
         super().__init__()
         self.ids: list[str] = []
         self.links: list[str] = []
+        self.link_attributes: list[dict[str, str | None]] = []
         self.terms: list[str] = []
         self.headings = 0
 
@@ -42,6 +43,7 @@ class SiteParser(HTMLParser):
             self.ids.append(attrs["id"])
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
+            self.link_attributes.append(dict(attributes))
             if "data-term-link" in attrs:
                 self.terms.append(attrs["href"])
         if tag == "h1":
@@ -78,6 +80,9 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(len(parser.ids), len(set(parser.ids)))
             self.assertTrue({term["id"] for term in data["terms"]}.issubset(parser.ids))
             overview = (root / "index.html").read_text(encoding="utf-8")
+            downloads = [link for link in parser.link_attributes
+                         if link.get("href") == "/v1.0.0/terms.json" and "download" in link]
+            self.assertEqual(len(downloads), 1)
             self.assertNotIn('data-family-filter=', overview)
             self.assertIn(f'href="/{prefix}browse/"', overview)
             self.assertIn(f'href="/{prefix}browse/?family=assurance"', overview)
@@ -116,9 +121,20 @@ class PublicationTests(unittest.TestCase):
                     self.assertIn('id="example"', page)
                     self.assertEqual(page.count('href="#example"'), 2)
                     self.assertEqual(page.count('href="#related-terms"'), 2 if term["see"] else 0)
+                    self.assertEqual(page.count('href="#related-resources"'), 2 if deck or term["standard"] else 0)
+                    if deck or term["standard"]:
+                        resources = page.split('<h2 id="related-resources">', 1)[1].split('<nav class="pager"', 1)[0]
+                        self.assertIn('Related resources</h2>', resources)
+                        if term["standard"]:
+                            standard = term["standard"]
+                            url = (f'https://standards.hypertrial.ai/{data["standards"]["tag"]}/'
+                                   f'{standard["id"]}/#{standard["anchor"]}')
+                            self.assertIn(f'href="{url}"', resources)
+                            if standard["id"] == "make":
+                                self.assertIn(f'href="{url}">Make Command Standard</a>', resources)
                     if deck:
                         url = f'https://anki.hypertrial.ai/{deck["deck_version"]}/cards/{term["id"]}/'
-                        self.assertIn(f'href="{url}">Preview in Anki</a>', page)
+                        self.assertIn(f'href="{url}">Preview in Anki</a>', resources)
                     else:
                         self.assertNotIn("Preview in Anki", page)
                     self.assertIn("https://creativecommons.org/licenses/by/4.0/", page)

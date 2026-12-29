@@ -51,13 +51,22 @@ renders the title, introduction, Getting started, Browse, Reference and
 Versions and attribution. Put the primary deck download in Getting started.
 Use `family_index` and `browse_index` for the term and card directories.
 Keep the family controls specific to each resource. Handbook supports
-multiple filters and Anki links to a separate page per family.
+multiple filters and Anki links to a separate page per family. Standards
+highlights All standards while the overview’s topic index is active.
+
+Use `reference_grid` for overview links. Set the download name to `None`
+for normal navigation, an empty string for the original filename or a
+filename for a renamed download. Keep deck import and update instructions
+below that grid. Use `shared/heading_names.py` for web titles in navigation,
+articles and search. Keep the underlying release data unchanged.
 
 Use `resource_detail` for standards, terms and cards. The title, links to
 the index, group and edition, introduction and previous/next navigation
 share one layout. Pass adjacent pages in sidebar order for the selected
 edition. Use `example_section` for term and card examples. The card keeps
-its definition and example inside the answer disclosure. Edit common
+its definition and example inside the answer disclosure. Put approved
+cross-site links in `related_resources` immediately before the pager.
+Omit the section when there are no compatible destinations. Edit common
 styles in `shared/assets/docs.css`.
 
 The shared `page_outline` generates the
