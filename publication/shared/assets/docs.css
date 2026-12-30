@@ -179,7 +179,8 @@ html:has(dialog[open]) { overflow:hidden; }
   .doc-meta a { pointer-events:auto; }
 }
 @container (width < 67rem) {
-  .doc-grid { grid-template-columns:14rem minmax(0,1fr); gap:1.65rem; }
+  /* A sidebar taller than the article must stretch the article's row, not the toolbar's. */
+  .doc-grid { grid-template-columns:14rem minmax(0,1fr); grid-template-rows:auto 1fr; gap:1.65rem; }
   .doc-outline { position:static; max-height:none; grid-column:2; }
   .doc-outline :is(b,nav) { display:none; }
   .doc-tools {

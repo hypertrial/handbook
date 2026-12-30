@@ -844,6 +844,20 @@ async function check(browserType) {
         nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().height))
       assert.ok(heights.length > 0 && heights.every(height => height >= 43.5), `${resource} touch ${selector} rows`)
     }
+    // A sidebar taller than the article must not push the title down the page.
+    for (const [width, height] of [[956, 330], [1032, 1376]]) {
+      await touch.setViewportSize({width, height})
+      await touch.goto(origin + article)
+      const layout = await touch.evaluate(() => {
+        const title = document.querySelector('.doc-content h1')
+        document.querySelector('.doc-content').replaceChildren(title)
+        const box = selector => document.querySelector(selector).getBoundingClientRect()
+        return {gap: title.getBoundingClientRect().top - box('.doc-tools').bottom,
+          side: box('.doc-side').bottom, footer: box('.ht-footer').top}
+      })
+      assert.ok(layout.gap < 48, `${resource} title follows the toolbar at ${width}x${height}: ${layout.gap}`)
+      assert.ok(layout.side <= layout.footer + 1, `${resource} sidebar stays above the footer`)
+    }
     await touch.close()
     const fallback = await browser.newPage({javaScriptEnabled:false})
     await fallback.route('**/*', serve)
