@@ -780,7 +780,7 @@ async function check(browserType) {
     await touch.goto(origin + article)
     for (const selector of ['.doc-meta a', '.pager a']) {
       const link = touch.locator(selector).first()
-      for (const dy of [-21, 21]) assert.ok(await reaches(link, 0, dy), `${resource} ${selector} touch height`)
+      for (const dy of [-21, -10, 10, 21]) assert.ok(await reaches(link, 0, dy), `${resource} ${selector} touch height at ${dy}`)
     }
     for (const dx of [-20, 23.5]) {
       assert.ok(await reaches(touch.locator('.ht-footer a', {hasText:/^X$/}), dx, 0), `${resource} footer touch width`)
@@ -833,9 +833,17 @@ async function check(browserType) {
     await touch.setViewportSize({width:820, height:1180})
     await touch.goto(origin + article)
     await touch.locator('.doc-side .editions summary').tap()
-    const rows = await touch.locator('.doc-side .doc-nav :is(a,summary), .editions a, .page-links > *').evaluateAll(nodes =>
+    const rows = await touch.locator('.doc-side .doc-nav :is(a,summary), .editions :is(a,summary), .doc-side [data-search], .page-links > *').evaluateAll(nodes =>
       nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().height))
     assert.ok(rows.length > 3 && rows.every(height => height >= 43.5), `${resource} touch sidebar rows`)
+    // Wider touch screens also show the outline rail.
+    await touch.setViewportSize({width:1180, height:820})
+    await touch.goto(origin + article)
+    for (const selector of ['.doc-outline nav a', '.page-links > *']) {
+      const heights = await touch.locator(selector).evaluateAll(nodes =>
+        nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().height))
+      assert.ok(heights.length > 0 && heights.every(height => height >= 43.5), `${resource} touch ${selector} rows`)
+    }
     await touch.close()
     const fallback = await browser.newPage({javaScriptEnabled:false})
     await fallback.route('**/*', serve)
