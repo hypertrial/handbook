@@ -99,7 +99,17 @@
       }
     });
     sections.addEventListener('toggle', () => {
-      if (sections.open) revealActive(sections.querySelector('nav'));
+      if (!sections.open) return;
+      const panel = sections.querySelector('nav');
+      // On short screens, scroll the toolbar up to the header to make room.
+      const hidden = panel.getBoundingClientRect().bottom - innerHeight;
+      // Only a pinned header limits the room; an unpinned one scrolls away.
+      const bar = $('.ht-header');
+      const header = getComputedStyle(bar).position === 'sticky' ?
+        Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      const room = sections.parentElement.getBoundingClientRect().top - header;
+      if (hidden > 0 && room > 0) scrollBy({top: Math.min(hidden, room), behavior: 'instant'});
+      revealActive(panel);
     });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !sections.open) return;
@@ -257,7 +267,13 @@
     link.href = origins.get(site) + entry.path;
     link.textContent = entry.section ? entry.title + ' › ' + entry.section : entry.title;
     const excerpt = document.createElement('small');
-    const content = entry.text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    // Show reading text: drop the page title and byline, then Markdown punctuation.
+    const content = entry.text.replace(/^# .*\n+(\*\*[^\n]* · v[\d.]+\*\*\n+)?/, '')
+      .replace(/^ *(```|~~~).*$/gm, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/^\|[ :|-]*-[ :|-]*\|$/gm, '')
+      .replace(/^\|(.*)\|$/gm, (_, row) => row.split('|').map(cell => cell.trim()).filter(Boolean).join(' · '))
+      .replace(/^ *([-*+]|\d+\.) +/gm, '')
       .replace(/^#+ +/gm, '').replace(/\*\*|`/g, '').replace(/\s+/g, ' ').replace(/^[# ]+/, '');
     const position = content.toLowerCase().indexOf(query);
     const start = Math.max(0, position - 36);
@@ -266,7 +282,13 @@
     else {
       const mark = document.createElement('mark');
       mark.textContent = content.slice(position, position + query.length);
-      excerpt.append((start ? '…' : '') + content.slice(start, position), mark,
+      // The first part of the lead-in is hidden while the keyboard is up.
+      const near = Math.max(start, position - 12);
+      const lead = document.createElement('span');
+      lead.className = 'lead';
+      lead.textContent = (start ? '…' : '') + content.slice(start, near);
+      if (lead.textContent) excerpt.append(lead);
+      excerpt.append(content.slice(near, position), mark,
         content.slice(position + query.length, end));
     }
     if (end < content.length) excerpt.append('…');
@@ -331,6 +353,20 @@
     input.focus();
     search();
   }
+  // The on-screen keyboard covers part of the page without resizing it.
+  // Keep the search dialog inside the part that is still visible.
+  const viewport = window.visualViewport;
+  function fitSearch() {
+    if (!viewport) return;
+    const covered = dialog.open && viewport.scale < 1.01 &&
+      document.documentElement.clientHeight - viewport.height > 100;
+    if (covered) dialog.dataset.keyboard = viewport.height < 320 ? 'short' : 'open';
+    else delete dialog.dataset.keyboard;
+    dialog.style.marginTop = covered ? viewport.offsetTop + 'px' : '';
+    dialog.style.height = dialog.style.maxHeight = covered ? viewport.height + 'px' : '';
+  }
+  viewport?.addEventListener('resize', fitSearch);
+  viewport?.addEventListener('scroll', fitSearch);
   let opener;
   function openSearch(event) {
     opener = drawer.open ? menu : event?.currentTarget || document.activeElement;
@@ -339,6 +375,7 @@
     dialog.showModal();
     setScope(false);
     input.select();
+    fitSearch();
   }
   document.querySelectorAll('[data-search]').forEach(button => {
     button.hidden = false;
@@ -357,6 +394,7 @@
   };
   dialog.addEventListener('close', () => {
     generation++;
+    fitSearch();
     if (opener?.isConnected) opener.focus({preventScroll: true});
   });
   dialog.addEventListener('keydown', e => {

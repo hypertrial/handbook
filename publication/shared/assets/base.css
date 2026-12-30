@@ -26,6 +26,8 @@
   overflow-wrap: anywhere;
 }
 *, *::before, *::after { box-sizing: border-box; }
+/* Keep Safari from enlarging some text unevenly in landscape. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; container-type: inline-size; }
 main { flex: 1; background: white; }
 main:focus { outline: none; }
@@ -167,7 +169,7 @@ pre { max-width: 100%; overflow: auto; }
   }
 }
 
-.version-link { display: inline-block; font-size: .9rem; padding-block: .25rem; }
+.version-link { display: inline-block; padding-block: .25rem; }
 
 /* Same two link groups as the Labs footer. */
 .ht-footer { background: var(--navy); border-top: 1px solid rgb(255 255 255 / 15%); }
@@ -175,6 +177,15 @@ pre { max-width: 100%; overflow: auto; }
 .ht-footer nav, .ht-footer ul { row-gap: .25rem; column-gap: 1.5rem; }
 .ht-footer ul { list-style: none; padding: 0; margin: 0; }
 .ht-footer ul:first-child a { margin-inline: -.5rem; padding-inline: .5rem; }
+/* Short words such as X still get a 44px target, without extra space. The extra
+   area sits behind all links, so where it meets a neighbour the neighbour wins.
+   It is 48px wide to leave 44px after that. */
+.ht-footer ul { isolation: isolate; }
+.ht-footer a { position: relative; }
+.ht-footer a::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; translate: -50%;
+  width: max(100%, 48px);
+}
 .ht-footer p, .ht-footer a { color: rgb(255 255 255 / 80%); font: .875rem/1.25rem Arial, sans-serif; margin-block: 0; }
 @media (min-width: 640px) {
   .ht-footer .wrap { flex-direction: row; align-items: center; justify-content: space-between; }

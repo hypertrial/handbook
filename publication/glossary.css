@@ -6,7 +6,7 @@
 .handbook-js .handbook-overview-status { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; }
 .handbook-overview-status .index-count { margin: 0; }
 .handbook-js .handbook-overview-empty { display: block; }
-.handbook-overview-reset { border: 0; background: transparent; color: var(--blue); padding: .5rem 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.handbook-overview-reset { border: 0; background: transparent; color: var(--blue); min-height: 2.75rem; padding: .5rem 0; font: inherit; text-decoration: underline; cursor: pointer; }
 .handbook-overview-empty { color: var(--muted); }
 [data-index-term] a { scroll-margin-top: 8rem; }
 [data-index-term] a:target { outline: 3px solid var(--blue); outline-offset: 3px; }
