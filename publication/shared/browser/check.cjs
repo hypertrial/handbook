@@ -853,9 +853,11 @@ async function check(browserType) {
         document.querySelector('.doc-content').replaceChildren(title)
         const box = selector => document.querySelector(selector).getBoundingClientRect()
         return {gap: title.getBoundingClientRect().top - box('.doc-tools').bottom,
+          links: box('.doc-outline').top - box('.doc-content').bottom,
           side: box('.doc-side').bottom, footer: box('.ht-footer').top}
       })
       assert.ok(layout.gap < 48, `${resource} title follows the toolbar at ${width}x${height}: ${layout.gap}`)
+      assert.ok(layout.links < 48, `${resource} page links follow the article at ${width}x${height}: ${layout.links}`)
       assert.ok(layout.side <= layout.footer + 1, `${resource} sidebar stays above the footer`)
     }
     await touch.close()
