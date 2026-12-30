@@ -377,7 +377,7 @@ def reader(
         f'<details class="sections"><summary>On this page</summary>{toc}</details>' if toc else ""
     )
     source = (
-        f'<a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub ↗</a>'
+        f'<a href="https://github.com/hypertrial/{site}" {EXTERNAL}>View on GitHub ↗&#xFE0E;</a>'
         if site in ("standards", "handbook")
         else ""
     )

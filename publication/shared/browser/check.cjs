@@ -69,7 +69,7 @@ async function check(browserType) {
         assert.equal(await actions.count(), 0, 'Anki does not expose its private repository')
       } else {
         assert.equal(await actions.count(), 1)
-        assert.equal(await actions.first().innerText(), 'View on GitHub ↗')
+        assert.equal(await actions.first().innerText(), 'View on GitHub ↗\uFE0E')
         assert.equal(await actions.first().getAttribute('href'), 'https://github.com/hypertrial/' + resource)
       }
       assert.equal(await page.locator('.doc-outline .page-links a', {hasText:'Browse all cards'}).count(), 0)
@@ -688,7 +688,21 @@ async function check(browserType) {
           hint: !node.previousElementSibling.hidden
         })))
         assert.ok(tables.every(table => table.overflow === table.hint), `table hint at ${width}px`)
+        if (width === 320) {
+          assert.ok(tables.every(table => !table.overflow), 'Two-column tables fit a narrow page')
+        }
       }
+      // Excerpts read as text, without table, list or byline markup.
+      await page.locator('.doc-side [data-search]').click()
+      await page.fill('#doc-query', 'lint')
+      await page.locator('#doc-results a small').first().waitFor()
+      for (const excerpt of await page.locator('#doc-results a small').allInnerTexts()) {
+        assert.doesNotMatch(excerpt, /\||Hypertrial Standards · v| - /)
+      }
+      await page.locator('#doc-results a[href$="/make/#commands"]').click()
+      await page.locator('#commands:focus').waitFor()
+      assert.equal(await page.locator('#commands').evaluate(el => getComputedStyle(el).outlineStyle), 'none',
+        'A fragment heading takes focus without a box')
     }
     // Opening the sidebar at short heights must keep its close control reachable.
     await page.setViewportSize({width: 320, height: 460})
@@ -718,6 +732,62 @@ async function check(browserType) {
     assert.ok(await touch.locator('#drawer').isVisible())
     await touch.getByRole('button', {name:'Close ×'}).tap()
     assert.equal(await touch.locator('#drawer[open]').count(), 0)
+    // The dialog follows the visible area when an on-screen keyboard covers the page.
+    await touch.goto(origin + article)
+    await touch.locator('.doc-tools [data-search]').tap()
+    await touch.fill('#doc-query', 'a')
+    await touch.locator('#doc-results a').nth(1).waitFor()
+    for (const [width, height, visible] of [[390, 844, 420], [844, 390, 190]]) {
+      await touch.setViewportSize({width, height})
+      await touch.evaluate(value => {
+        Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => value})
+        visualViewport.dispatchEvent(new Event('resize'))
+      }, visible)
+      const bottoms = await touch.locator('#doc-status, #doc-results a').evaluateAll(nodes =>
+        nodes.slice(0, 3).map(node => node.getBoundingClientRect().bottom))
+      assert.ok(bottoms.every(bottom => bottom <= visible),
+        `${resource} status and two results stay above the keyboard at ${width}x${height}: ${bottoms}`)
+    }
+    await touch.evaluate(() => { delete visualViewport.height })
+    await touch.setViewportSize({width:390, height:844})
+    await touch.keyboard.press('Escape')
+
+    // Short links take taps across at least 44px, although their text is smaller.
+    const reaches = (locator, dx, dy) => locator.evaluate((el, [x, y]) => {
+      el.scrollIntoView({block:'center', behavior:'instant'})
+      const box = el.getBoundingClientRect()
+      return document.elementFromPoint(box.x + box.width / 2 + x, box.y + box.height / 2 + y) === el
+    }, [dx, dy])
+    await touch.goto(origin + article)
+    for (const selector of ['.doc-meta a', '.pager a']) {
+      const link = touch.locator(selector).first()
+      for (const dy of [-21, 21]) assert.ok(await reaches(link, 0, dy), `${resource} ${selector} touch height`)
+    }
+    for (const dx of [-21, 21]) {
+      assert.ok(await reaches(touch.locator('.ht-footer a', {hasText:/^X$/}), dx, 0), `${resource} footer touch width`)
+    }
+    // Resource tab labels wrap between tabs, never inside a word.
+    await touch.setViewportSize({width:375, height:812})
+    assert.ok(await touch.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+      return [...document.querySelectorAll('.doc-band a')].every(link => {
+        const range = document.createRange()
+        range.selectNodeContents(link.lastChild)
+        return range.getClientRects().length === 1
+      }) && document.documentElement.scrollWidth <= innerWidth
+    }), `${resource} resource tabs keep whole words`)
+    // A short landscape screen still shows the whole outline panel.
+    await touch.setViewportSize({width:844, height:340})
+    await touch.goto(origin + article)
+    await touch.locator('.sections summary').tap()
+    await touch.waitForFunction(() =>
+      document.querySelector('.sections nav').getBoundingClientRect().bottom <= innerHeight + 1)
+    // Touch screens wide enough for the sidebar get full-height rows.
+    await touch.setViewportSize({width:820, height:1180})
+    await touch.goto(origin + article)
+    const rows = await touch.locator('.doc-side .doc-nav :is(a,summary)').evaluateAll(nodes =>
+      nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().height))
+    assert.ok(rows.length > 3 && rows.every(height => height >= 43.5), `${resource} touch sidebar rows`)
     await touch.close()
     const fallback = await browser.newPage({javaScriptEnabled:false})
     await fallback.route('**/*', serve)

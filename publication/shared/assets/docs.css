@@ -1,8 +1,8 @@
 .doc-band { background: var(--navy); }
-.doc-band nav { display:flex; gap:2.125rem; border-top:1px solid #ffffff35; }
+.doc-band nav { display:flex; flex-wrap:wrap; gap:2.125rem; border-top:1px solid #ffffff35; }
 .doc-band a {
   display:flex; align-items:center; gap:.55rem; padding:1rem 0 .8rem;
-  font-size:.94rem; font-weight:600; text-decoration:none; color:#ddddee;
+  font-size:.94rem; font-weight:600; text-decoration:none; color:#ddddee; white-space:nowrap;
   border-bottom:3px solid transparent;
 }
 .doc-band a:hover { color:var(--sky); }
@@ -125,12 +125,22 @@
 }
 .doc-content pre { padding:1rem; border-radius:.375rem; background:var(--ice); font-size:.9rem; }
 .doc-content pre:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+/* Fragment targets take focus to continue reading there; they are not controls. */
+.doc-content :is(h1,h2,h3,section,div,p,span)[tabindex="-1"]:focus { outline:none; }
 .example pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; }
 .example > :first-child { margin-top:0; }
 .example > :last-child { margin-bottom:0; }
 .pager { display:flex; justify-content:space-between; gap:1rem; border-top:1px solid var(--rule); margin-top:2rem; padding-top:1rem; }
 .pager > * { min-width:0; }
 .pager > :last-child { text-align:right; }
+/* A link list above already ends with a rule. */
+.doc-content section + .pager { margin-top:0; border-top:0; }
+/* Give short links a 44px target without moving anything. */
+:is(.doc-meta, .pager) a { position:relative; }
+:is(.doc-meta, .pager) a::after {
+  content:""; position:absolute; top:50%; left:50%; translate:-50% -50%;
+  width:max(100%,2.75rem); height:max(100%,2.75rem);
+}
 .doc-content code { background:var(--mist); padding:.12rem .25rem; font-size:.9em; }
 .doc-content pre code { background:none; padding:0; font-size:inherit; }
 dialog { color:var(--ink); border:0; padding:0; }
@@ -144,7 +154,7 @@ html:has(dialog[open]) { overflow:hidden; }
 #doc-search > :not(#doc-results) { flex:none; }
 #doc-search button { min-height:2.75rem; }
 #doc-search form, .scopes { display:flex; align-items:center; gap:1rem; }
-#doc-query { width:0; min-width:0; flex:1; padding:.72rem; font-size:1.06rem; border:1px solid #a2aec0; border-radius:5px; }
+#doc-query { appearance:none; -webkit-appearance:none; background:white; width:0; min-width:0; flex:1; padding:.72rem; font-size:1.06rem; border:1px solid #a2aec0; border-radius:5px; }
 .scopes { margin:1rem 0; gap:.45rem; flex-wrap:wrap; border-bottom:1px solid var(--rule); }
 #doc-search .scopes button { font-size:.92rem; padding:.5rem; color:var(--muted); border-bottom:3px solid transparent; }
 #doc-search .scopes button[aria-pressed=true] { color:var(--navy); border-color:var(--orange); font-weight:bold; }
@@ -157,6 +167,10 @@ html:has(dialog[open]) { overflow:hidden; }
 #doc-results a:focus, #doc-results:not(:focus-within) a:hover { background:var(--ice); }
 #doc-results small { display:block; color:var(--muted); margin-top:.16rem; font-size:.9rem; }
 #doc-results mark { background:#ffdfb4; color:var(--ink); }
+@media (pointer:coarse) {
+  /* Match the drawer's row height when the sidebar and outline are touched. */
+  .doc-nav :is(a,summary), .doc-outline nav a { min-height:2.75rem; padding-block:.7rem; }
+}
 @container (width < 67rem) {
   .doc-grid { grid-template-columns:14rem minmax(0,1fr); gap:1.65rem; }
   .doc-outline { position:static; max-height:none; grid-column:2; }
@@ -214,6 +228,24 @@ html:has(dialog[open]) { overflow:hidden; }
   .scopes { margin:.35rem 0; gap:0; }
   #doc-search .scopes button { width:100%; padding:.2rem; min-height:2rem; }
   #doc-results a { padding:.35rem .15rem; }
+}
+/* With the keyboard up, tighten spacing so the status and results stay visible. */
+#doc-search[data-keyboard] { padding:.5rem .75rem; }
+#doc-search[data-keyboard] .scopes { margin:.25rem 0; }
+#doc-search[data-keyboard] #doc-results:not(:empty) { min-height:0; }
+#doc-search[data-keyboard] #doc-results h2 { margin:.25rem .62rem 0; }
+#doc-search[data-keyboard] #doc-results a { padding:.25rem .65rem; }
+#doc-search[data-keyboard] #doc-results small { margin:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* A landscape phone has room for titles only. */
+#doc-search[data-keyboard=short] #doc-results { padding-block:0; }
+#doc-search[data-keyboard=short] #doc-results small { display:none; }
+@media (min-width:40rem) {
+  #doc-search[open][data-keyboard=short] {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:.75rem;
+    grid-template-rows:auto auto auto minmax(0,1fr);
+  }
+  #doc-search[data-keyboard=short] > :is(#doc-status,#retry-search,#doc-results) { grid-column:1/-1; }
+  #doc-search[data-keyboard=short] .scopes { margin:0; border:0; }
 }
 /* Keep reading controls available without covering targets or taking over short screens. */
 @media screen and (min-height:36em) {
