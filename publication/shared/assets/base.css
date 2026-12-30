@@ -177,11 +177,14 @@ pre { max-width: 100%; overflow: auto; }
 .ht-footer nav, .ht-footer ul { row-gap: .25rem; column-gap: 1.5rem; }
 .ht-footer ul { list-style: none; padding: 0; margin: 0; }
 .ht-footer ul:first-child a { margin-inline: -.5rem; padding-inline: .5rem; }
-/* Short words such as X still get a 44px target, without extra space. */
+/* Short words such as X still get a 44px target, without extra space. The extra
+   area sits behind all links, so where it meets a neighbour the neighbour wins.
+   It is 48px wide to leave 44px after that. */
+.ht-footer ul { isolation: isolate; }
 .ht-footer a { position: relative; }
 .ht-footer a::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; translate: -50%;
-  width: max(100%, 2.75rem);
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; translate: -50%;
+  width: max(100%, 48px);
 }
 .ht-footer p, .ht-footer a { color: rgb(255 255 255 / 80%); font: .875rem/1.25rem Arial, sans-serif; margin-block: 0; }
 @media (min-width: 640px) {

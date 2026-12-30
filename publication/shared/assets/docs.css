@@ -135,11 +135,13 @@
 .pager > :last-child { text-align:right; }
 /* A link list above already ends with a rule. */
 .doc-content section + .pager { margin-top:0; border-top:0; }
-/* Give short links a 44px target without moving anything. */
+/* Give short links a 44px target without moving anything. The extra area sits
+   behind all text, so it never takes a tap from a neighbouring link. */
+:is(.doc-meta, .pager) { isolation:isolate; }
 :is(.doc-meta, .pager) a { position:relative; }
 :is(.doc-meta, .pager) a::after {
-  content:""; position:absolute; top:50%; left:50%; translate:-50% -50%;
-  width:max(100%,2.75rem); height:max(100%,2.75rem);
+  content:""; position:absolute; z-index:-1; top:50%; left:50%; translate:-50% -50%;
+  width:max(100%,44px); height:max(100%,44px);
 }
 .doc-content code { background:var(--mist); padding:.12rem .25rem; font-size:.9em; }
 .doc-content pre code { background:none; padding:0; font-size:inherit; }
@@ -169,7 +171,8 @@ html:has(dialog[open]) { overflow:hidden; }
 #doc-results mark { background:#ffdfb4; color:var(--ink); }
 @media (pointer:coarse) {
   /* Match the drawer's row height when the sidebar and outline are touched. */
-  .doc-nav :is(a,summary), .doc-outline nav a { min-height:2.75rem; padding-block:.7rem; }
+  .doc-nav :is(a,summary), .doc-outline nav a, .editions a { min-height:2.75rem; padding-block:.7rem; }
+  .page-links > * { min-height:2.75rem; line-height:2.75rem; }
 }
 @container (width < 67rem) {
   .doc-grid { grid-template-columns:14rem minmax(0,1fr); gap:1.65rem; }
@@ -236,6 +239,9 @@ html:has(dialog[open]) { overflow:hidden; }
 #doc-search[data-keyboard] #doc-results h2 { margin:.25rem .62rem 0; }
 #doc-search[data-keyboard] #doc-results a { padding:.25rem .65rem; }
 #doc-search[data-keyboard] #doc-results small { margin:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* One line is left per excerpt, so drop most of the text before the match. */
+#doc-search[data-keyboard] #doc-results .lead { font-size:0; }
+#doc-search[data-keyboard] #doc-results .lead::after { content:"…"; font-size:.9rem; }
 /* A landscape phone has room for titles only. */
 #doc-search[data-keyboard=short] #doc-results { padding-block:0; }
 #doc-search[data-keyboard=short] #doc-results small { display:none; }

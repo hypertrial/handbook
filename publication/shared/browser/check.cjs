@@ -692,6 +692,15 @@ async function check(browserType) {
           assert.ok(tables.every(table => !table.overflow), 'Two-column tables fit a narrow page')
         }
       }
+      // Wider tables still scroll, and say so.
+      await page.goto(origin + '/terminology/')
+      await page.setViewportSize({width:320, height:900})
+      await page.waitForTimeout(80)
+      assert.ok(await page.locator('.std-table-scroll').evaluateAll(nodes => nodes.some(node =>
+        node.querySelector('tr').children.length > 2 && node.scrollWidth > node.clientWidth &&
+        node.previousElementSibling.getClientRects().length > 0)), 'A wide table shows its scroll hint')
+      await page.setViewportSize({width:1280, height:900})
+      await page.goto(origin + '/make/')
       // Excerpts read as text, without table, list or byline markup.
       await page.locator('.doc-side [data-search]').click()
       await page.fill('#doc-query', 'lint')
@@ -748,6 +757,16 @@ async function check(browserType) {
       assert.ok(bottoms.every(bottom => bottom <= visible),
         `${resource} status and two results stay above the keyboard at ${width}x${height}: ${bottoms}`)
     }
+    await touch.setViewportSize({width:320, height:700})
+    await touch.fill('#doc-query', 'the')
+    await touch.evaluate(() => {
+      Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => 340})
+      visualViewport.dispatchEvent(new Event('resize'))
+    })
+    await touch.locator('#doc-results mark').first().waitFor({state:'attached'})
+    assert.ok(await touch.locator('#doc-results small mark').evaluateAll(marks => marks.every(mark =>
+      mark.getBoundingClientRect().right <= mark.parentElement.getBoundingClientRect().right)),
+    `${resource} highlighted matches are not cut off`)
     await touch.evaluate(() => { delete visualViewport.height })
     await touch.setViewportSize({width:390, height:844})
     await touch.keyboard.press('Escape')
@@ -763,8 +782,30 @@ async function check(browserType) {
       const link = touch.locator(selector).first()
       for (const dy of [-21, 21]) assert.ok(await reaches(link, 0, dy), `${resource} ${selector} touch height`)
     }
-    for (const dx of [-21, 21]) {
+    for (const dx of [-20, 23.5]) {
       assert.ok(await reaches(touch.locator('.ht-footer a', {hasText:/^X$/}), dx, 0), `${resource} footer touch width`)
+    }
+    // At 200% text, links wrap but each still takes taps on its own words.
+    await touch.goto(origin + article)
+    const covered = await touch.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+      return [...document.querySelectorAll('.doc-meta a, .pager a, .ht-footer a')].filter(link => {
+        link.scrollIntoView({block:'center', behavior:'instant'})
+        const words = document.createRange()
+        words.selectNodeContents(link)
+        return [...words.getClientRects()].some(box => [2, box.height / 2, box.height - 2].some(y =>
+          [1, box.width / 2, box.width - 1].some(x =>
+            !link.contains(document.elementFromPoint(box.x + x, box.y + y)))))
+      }).map(link => link.textContent.trim())
+    })
+    assert.deepEqual(covered, [], `${resource} hit areas do not cover other links`)
+    if (resource === 'standards') {
+      await touch.goto(origin + '/make/')
+      assert.ok(await touch.evaluate(() => {
+        document.documentElement.style.fontSize = '200%'
+        return [...document.querySelectorAll('.std-table-scroll')].every(
+          table => table.scrollWidth <= table.clientWidth)
+      }), 'Two-column tables fit at 200% text')
     }
     // Resource tab labels wrap between tabs, never inside a word.
     await touch.setViewportSize({width:375, height:812})
@@ -782,10 +823,17 @@ async function check(browserType) {
     await touch.locator('.sections summary').tap()
     await touch.waitForFunction(() =>
       document.querySelector('.sections nav').getBoundingClientRect().bottom <= innerHeight + 1)
+    // With an unpinned header the panel still fits on a very short screen.
+    await touch.setViewportSize({width:320, height:256})
+    await touch.goto(origin + article)
+    await touch.locator('.sections summary').tap()
+    await touch.waitForFunction(() =>
+      document.querySelector('.sections nav').getBoundingClientRect().bottom <= innerHeight + 1)
     // Touch screens wide enough for the sidebar get full-height rows.
     await touch.setViewportSize({width:820, height:1180})
     await touch.goto(origin + article)
-    const rows = await touch.locator('.doc-side .doc-nav :is(a,summary)').evaluateAll(nodes =>
+    await touch.locator('.doc-side .editions summary').tap()
+    const rows = await touch.locator('.doc-side .doc-nav :is(a,summary), .editions a, .page-links > *').evaluateAll(nodes =>
       nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().height))
     assert.ok(rows.length > 3 && rows.every(height => height >= 43.5), `${resource} touch sidebar rows`)
     await touch.close()

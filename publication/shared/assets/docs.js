@@ -103,7 +103,10 @@
       const panel = sections.querySelector('nav');
       // On short screens, scroll the toolbar up to the header to make room.
       const hidden = panel.getBoundingClientRect().bottom - innerHeight;
-      const header = Math.max(0, $('.ht-header').getBoundingClientRect().bottom);
+      // Only a pinned header limits the room; an unpinned one scrolls away.
+      const bar = $('.ht-header');
+      const header = getComputedStyle(bar).position === 'sticky' ?
+        Math.max(0, bar.getBoundingClientRect().bottom) : 0;
       const room = sections.parentElement.getBoundingClientRect().top - header;
       if (hidden > 0 && room > 0) scrollBy({top: Math.min(hidden, room), behavior: 'instant'});
       revealActive(panel);
@@ -266,6 +269,7 @@
     const excerpt = document.createElement('small');
     // Show reading text: drop the page title and byline, then Markdown punctuation.
     const content = entry.text.replace(/^# .*\n+(\*\*[^\n]* · v[\d.]+\*\*\n+)?/, '')
+      .replace(/^ *(```|~~~).*$/gm, '')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
       .replace(/^\|[ :|-]*-[ :|-]*\|$/gm, '')
       .replace(/^\|(.*)\|$/gm, (_, row) => row.split('|').map(cell => cell.trim()).filter(Boolean).join(' · '))
@@ -278,7 +282,13 @@
     else {
       const mark = document.createElement('mark');
       mark.textContent = content.slice(position, position + query.length);
-      excerpt.append((start ? '…' : '') + content.slice(start, position), mark,
+      // The first part of the lead-in is hidden while the keyboard is up.
+      const near = Math.max(start, position - 12);
+      const lead = document.createElement('span');
+      lead.className = 'lead';
+      lead.textContent = (start ? '…' : '') + content.slice(start, near);
+      if (lead.textContent) excerpt.append(lead);
+      excerpt.append(content.slice(near, position), mark,
         content.slice(position + query.length, end));
     }
     if (end < content.length) excerpt.append('…');
